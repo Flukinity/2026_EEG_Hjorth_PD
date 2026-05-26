@@ -1,0 +1,29 @@
+[project]
+name = "eeg-pd-hjorth"
+version = "0.1.0"
+description = "Hjorth-parameter EEG experiments for PD vs control classification."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+models = [
+    "catboost",
+    "lightgbm",
+    "xgboost",
+]
+eeg = [
+    "h5py",
+    "mne",
+]
+dev = [
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
