@@ -5,7 +5,8 @@ classification using band-filtered Hjorth parameters.
 
 ## Current Baseline Assumptions
 
-- The paper-like dataset lives under `eeg_pd_newdata/`.
+- The paper-like raw data lives under `data/raw/paper_original/`.
+- The paper-like processed payload is `data/processed/paper_raw_standardized_data_v2.pkl`.
 - The working experiment in the project root may use the larger site as train
   and the smaller site as test. Do not compare that run directly with Lee et al.
   unless the split is explicitly documented.
@@ -56,6 +57,7 @@ Example raw-data audit:
 
 ```python
 print(audit_raw_payload("data/processed/raw_standardized_data.pkl"))
+print(audit_raw_payload("data/processed/paper_raw_standardized_data_v2.pkl"))
 ```
 
 Example split loading without caring whether the file is old or new schema:
@@ -84,20 +86,19 @@ X_jim_filtered = filter_subject_features(
 
 ## Notes From The 2026-05-26 Audit
 
-- `eeg_pd_newdata/data/processed*.pkl` and `processed_1/2` retain 54 UNM/Jim and
+- `data/processed/paper_raw_standardized_data_v2.pkl` retains 54 UNM/Jim and
   28 Iowa subjects.
-- `processed_3/4` contain 52 UNM/Jim subjects because one condition/subject pair
-  was removed for short signal length. That is balanced but no longer an exact
-  27/27 reproduction.
-- The old `eeg_pd_newdata/tune2.ipynb` contains per-subject robust scaling before
-  feature extraction. That can erase Activity-related variance and should be
-  treated as an abandoned experimental branch unless deliberately tested.
+- The abandoned `eeg_pd_newdata` folder was removed after moving its paper raw
+  `.mat` files and manifests into `data/raw/paper_original/`.
+- Old experimental notebooks in that removed folder included per-subject robust
+  scaling before feature extraction. That can erase Activity-related variance
+  and should only be reintroduced as a deliberate ablation.
 
 ## Raw Data Formats
 
 Two raw formats are present and should stay supported in one project:
 
-- Paper-style bundled `.mat` files under `eeg_pd_newdata/data/interim/`.
+- Paper-style bundled `.mat` files under `data/raw/paper_original/interim/`.
   These are MATLAB v7.3/HDF5 collections containing all subjects in one file.
 - Expanded raw files under `data/interim/raw/`.
   UNM-style records are `.mat`; BrainVision records are three-file sets:

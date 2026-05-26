@@ -19,9 +19,9 @@ class DatasetVersion:
 DATASET_VERSIONS = {
     "paper": DatasetVersion(
         name="paper",
-        description="Lee et al.-style split using bundled paper data: UNM/Jim train, Iowa test.",
-        train_source="eeg_pd_newdata/data/processed/raw_standardized_data.pkl",
-        test_source="eeg_pd_newdata/data/processed/raw_standardized_data.pkl",
+        description="Lee et al.-style split using paper data: UNM/Jim train, Iowa test.",
+        train_source="data/processed/paper_raw_standardized_data_v2.pkl",
+        test_source="data/processed/paper_raw_standardized_data_v2.pkl",
         train_site="UNM/Jim",
         test_site="Iowa",
         expected_train_counts=(27, 27),
