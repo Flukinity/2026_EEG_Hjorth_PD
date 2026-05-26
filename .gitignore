@@ -1,0 +1,31 @@
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+
+# Local environments
+.venv/
+venv/
+env/
+
+# Large EEG data and generated feature/model artifacts
+data/
+eeg_pd_newdata/data/
+**/catboost_info/
+**/tuning_results_cache/
+**/feature_cache/
+**/saved_models/
+*.pkl
+*.parquet
+*.mat
+*.vhdr
+*.eeg
+*.vmrk
+*.set
+*.fdt
+
+# Generated reports can be large; keep notebooks as the source of truth.
+*.html
+
+# Keep papers local unless explicitly added with -f.
+*.pdf
