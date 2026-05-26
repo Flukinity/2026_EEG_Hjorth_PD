@@ -6,9 +6,13 @@ classification using band-filtered Hjorth parameters.
 ## Current Baseline Assumptions
 
 - The paper-like dataset lives under `eeg_pd_newdata/`.
-- The working experiment in the project root may intentionally reverse the
-  institution direction when additional Iowa data are used. Do not compare that
-  run directly with Lee et al. unless the split is explicitly documented.
+- The working experiment in the project root may use the larger site as train
+  and the smaller site as test. Do not compare that run directly with Lee et al.
+  unless the split is explicitly documented.
+- New code should use `train/test` names. Old notebooks can still use
+  `jim/iowa`, but those keys are compatibility aliases only:
+  - `X_jim/y_jim` means `X_train/y_train`
+  - `X_iowa/y_iowa` means `X_test/y_test`
 - For paper reproduction, audit that the raw payload contains:
   - UNM/Jim train: 27 PD + 27 HC
   - Iowa test: 14 PD + 14 HC
@@ -39,8 +43,10 @@ from eeg_pd_hjorth.notebook_api import (
     audit_raw_payload,
     filter_subject_features,
     infer_feature_layout,
+    load_raw_payload,
     load_pickle,
     save_pickle,
+    split_xy,
 )
 from eeg_pd_hjorth.features import compute_hjorth_params, segment_and_extract
 from eeg_pd_hjorth.feature_layout import FeatureLayout
@@ -50,6 +56,18 @@ Example raw-data audit:
 
 ```python
 print(audit_raw_payload("data/processed/raw_standardized_data.pkl"))
+```
+
+Example split loading without caring whether the file is old or new schema:
+
+```python
+payload = load_raw_payload("data/processed/raw_standardized_data.pkl")
+X_train, y_train = split_xy(payload, "train")
+X_test, y_test = split_xy(payload, "test")
+
+# Legacy aliases still work while old notebooks are being cleaned:
+X_train_again, y_train_again = split_xy(payload, "jim")
+X_test_again, y_test_again = split_xy(payload, "iowa")
 ```
 
 Example channel/band filtering with explicit indexing:
@@ -74,3 +92,31 @@ X_jim_filtered = filter_subject_features(
 - The old `eeg_pd_newdata/tune2.ipynb` contains per-subject robust scaling before
   feature extraction. That can erase Activity-related variance and should be
   treated as an abandoned experimental branch unless deliberately tested.
+
+## Raw Data Formats
+
+Two raw formats are present and should stay supported in one project:
+
+- Paper-style bundled `.mat` files under `eeg_pd_newdata/data/interim/`.
+  These are MATLAB v7.3/HDF5 collections containing all subjects in one file.
+- Expanded raw files under `data/interim/raw/`.
+  UNM-style records are `.mat`; BrainVision records are three-file sets:
+  `.vhdr`, `.vmrk`, and `.eeg`. Read the `.vhdr`; it points to the paired files.
+
+Inventory the mixed raw folder:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/inventory_raw_data.py data/interim/raw
+```
+
+Upgrade an old payload so new notebooks can use `train/test` names while old
+cells keep working:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/upgrade_payload_schema.py \
+  data/processed/raw_standardized_data.pkl \
+  data/processed/raw_standardized_data_v2.pkl \
+  --dataset-version expanded \
+  --train-site expanded-train \
+  --test-site expanded-test
+```

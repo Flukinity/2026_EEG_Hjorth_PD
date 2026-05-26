@@ -7,6 +7,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .payload import normalize_payload
+
 
 @dataclass(frozen=True)
 class SplitSummary:
@@ -23,9 +25,10 @@ class SplitSummary:
 def summarize_raw_payload(payload: dict[str, Any]) -> pd.DataFrame:
     """Summarize `raw_standardized_data.pkl` without assuming a notebook state."""
 
+    payload = normalize_payload(payload)
     rows = [
-        _summarize_split("jim", payload["X_jim"], payload["y_jim"]),
-        _summarize_split("iowa", payload["X_iowa"], payload["y_iowa"]),
+        _summarize_split("train", payload["X_train"], payload["y_train"]),
+        _summarize_split("test", payload["X_test"], payload["y_test"]),
     ]
     return pd.DataFrame([row.__dict__ for row in rows])
 
@@ -55,7 +58,7 @@ def compare_expected_counts(
     """Return human-readable warnings for subject-count drift."""
 
     warnings: list[str] = []
-    expected = {"jim": expected_jim, "iowa": expected_iowa}
+    expected = {"train": expected_jim, "test": expected_iowa}
     for _, row in summary.iterrows():
         exp_pd, exp_hc = expected[row["name"]]
         if int(row["n_pd"]) != exp_pd or int(row["n_hc"]) != exp_hc:

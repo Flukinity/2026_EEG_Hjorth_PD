@@ -8,6 +8,7 @@ import numpy as np
 
 from .data_audit import format_audit_report
 from .feature_layout import FeatureLayout
+from .payload import get_split, label_to_binary, normalize_payload
 
 
 def load_pickle(path: str | Path) -> Any:
@@ -24,6 +25,17 @@ def save_pickle(obj: Any, path: str | Path) -> None:
 
 def audit_raw_payload(path: str | Path) -> str:
     return format_audit_report(load_pickle(path))
+
+
+def load_raw_payload(path: str | Path) -> dict[str, Any]:
+    """Load raw data and ensure standard `train/test` keys exist."""
+
+    return normalize_payload(load_pickle(path))
+
+
+def split_xy(payload: dict[str, Any], split: str = "train") -> tuple[list[np.ndarray], np.ndarray]:
+    x, y = get_split(payload, split)  # accepts train/test and jim/iowa aliases
+    return x, label_to_binary(y)
 
 
 def infer_feature_layout(unified_db: dict[str, Any], config_key: str, channels: list[str] | None = None) -> FeatureLayout:
