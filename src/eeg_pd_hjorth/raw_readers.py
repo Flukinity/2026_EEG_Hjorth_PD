@@ -32,7 +32,12 @@ def read_brainvision(path: str | Path) -> tuple[pd.DataFrame, int | None]:
         raise ImportError("Reading BrainVision files requires mne") from exc
 
     raw = mne.io.read_raw_brainvision(path, preload=True, verbose=False)
+    # MNE stores EEG internally in SI units (V). The BrainVision headers in
+    # the UI/Iowa dataset declare microvolt units, and the EEGLAB .mat files
+    # used for UNM/Jim are already in a microvolt-scale representation, so
+    # return BrainVision recordings in microvolts for a consistent raw scale.
     data, times = raw.get_data(return_times=True)
+    data = data * 1e6
     df = pd.DataFrame(data.T, columns=raw.ch_names)
     df.insert(0, "time", times)
     return df, int(raw.info["sfreq"])

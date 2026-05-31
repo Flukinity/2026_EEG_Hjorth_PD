@@ -1,0 +1,111 @@
+# Decision Log
+
+This log records human-controlled clinical/research decisions. If uncertain, keep the item under Open Decisions.
+
+## Decisions
+
+### 2026-05-30
+
+- **Decision:** Use binary PD vs healthy control classification as the primary task.
+- **Reason:** This is the stated project target and matches the referenced EEG PD classifier workflow.
+- **Owner:** User
+- **Impact:** Defines outcome structure, metrics, and classifier framing.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** Use subject-level validation and held-out institution testing.
+- **Reason:** EEG windows from the same subject are correlated; segment-level random splits would leak subject identity.
+- **Owner:** User/Codex
+- **Impact:** All CV and final reporting must aggregate/evaluate at subject level.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** Use 0.3-30 Hz preprocessing and 0-30 Hz 2 Hz bands for paper-faithful experiments.
+- **Reason:** The project is trying to align more closely with the referenced paper and avoid the previous 30-40 Hz ambiguity.
+- **Owner:** User
+- **Impact:** Feature DBs and band importance are tied to this range.
+- **Status:** Active unless changed by user
+
+### 2026-05-30
+
+- **Decision:** Convert BrainVision/MNE data from volts to microvolts for mixed-source raw-scale consistency.
+- **Reason:** BrainVision headers declare microvolt units, while MNE `get_data()` returns volts; UNM/Jim `.mat` values are microvolt-scale.
+- **Owner:** Codex, with user approval to check and proceed
+- **Impact:** Expanded payload was rebuilt as `expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** Use recursive one-by-one greedy adversarial channel removal for reportable channel-drop ordering.
+- **Reason:** It matches the earlier notebook logic and is methodologically cleaner than dropping top-k batches.
+- **Owner:** User
+- **Impact:** Expanded recursive drop order is `[42, 43, 44, 52, 46, 45, 36]`.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** Tentatively use `ens6_nocap_majority` as the paper-like/original split all-model-pool candidate.
+- **Reason:** Ensemble size and model-family repetition were compared using subject-wise cross-validation over saved all-model candidates. The `ens6_nocap_majority` setting avoids artificially forcing one model from each family and had the highest mean CV accuracy tied with `ens7_cap2` across the two checked seeds, with lower mean CV standard deviation.
+- **Owner:** User/Codex
+- **Impact:** Figure 5 and the Word report now use this all-model-pool candidate instead of the earlier all-six-one-each setting.
+- **Status:** Tentative; additional seeds or `n30` repeats would make the stability claim stronger.
+
+### 2026-05-30
+
+- **Decision:** Freeze the expanded split GB3 candidate as recursive `drop6`, `chcum60`, `band_k=4`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, and `ens_num=3`.
+- **Reason:** This setting balanced subject-wise CV performance, low train-validation gap, compact model-family ensemble, and held-out site performance without selecting directly on the test set.
+- **Owner:** User
+- **Impact:** This is the GB3 candidate for expanded split report Figures 6, 7, and 10.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** For the expanded split all-model comparison, recompute window/step, channel, and band selection using the all-model family rather than reusing GB3-selected features.
+- **Reason:** Reusing GB3-selected conditions would disadvantage the added RF/SVM/LogReg models and would be a controlled ablation rather than the main all-model comparison.
+- **Owner:** User
+- **Impact:** All-model expanded split selected `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz`.
+- **Status:** Active
+
+### 2026-05-30
+
+- **Decision:** Use `all6_regularized ens6` as the expanded split all-model stability-selected candidate.
+- **Reason:** The 4-member all-model variant had higher internal CV accuracy, but the 6-member all-model ensemble had better held-out-site accuracy and PD recall while retaining higher CV accuracy than the frozen GB3 ensemble.
+- **Owner:** User/Codex
+- **Impact:** This is the all-model row for expanded split Figure 10.
+- **Status:** Active, but final claim wording still needs user review
+
+### 2026-06-01
+
+- **Decision:** Move report/document polishing to a separate ChatGPT editing flow using a Word draft, figure captions, and a document-editing handoff.
+- **Reason:** The current Codex session/context was near its limit, and document editing can proceed from prepared artifacts without running additional experiments.
+- **Owner:** User
+- **Impact:** Continue from `reports/eeg_pd_figures_methods.docx`, `reports/report_figures/figure_captions.md`, and `reports/document_editing_handoff.md`.
+- **Status:** Active
+
+## Open Decisions
+
+### 2026-05-30
+
+- **Decision:** Primary metric priority.
+- **Reason:** Accuracy, PD sensitivity, specificity, and balanced reporting favor different candidates.
+- **Owner:** User
+- **Impact:** Determines model selection and final threshold rationale.
+- **Status:** Open
+
+### 2026-05-30
+
+- **Decision:** Final threshold choice.
+- **Reason:** Threshold affects PD sensitivity/specificity tradeoff and must not be tuned on held-out test.
+- **Owner:** User
+- **Impact:** Determines final reportable confusion matrix and performance claims.
+- **Status:** Open
+
+### 2026-05-30
+
+- **Decision:** Final clinical claim strength.
+- **Reason:** External held-out performance is modest and domain shift remains.
+- **Owner:** User
+- **Impact:** Determines report wording and limitations.
+- **Status:** Open
