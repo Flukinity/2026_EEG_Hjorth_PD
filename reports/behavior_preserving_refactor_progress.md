@@ -321,3 +321,29 @@ Continued the next small split from `scripts/run_drop_mode_comparison.py`.
 - Full saved-output refactor comparison was run after Batch 10 and Batch 11:
   - `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck3 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
   - Baseline vs `refactorcheck3` comparison passed for 41 saved CSV outputs.
+
+## 2026-06-01 Batch 12
+
+### Scope
+
+Started feature-subset helper extraction from `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_features.py`.
+- Moved `filter_by_channels`, `filter_feature_subset`, and `make_subject_table` into the helper module.
+- Updated direct users to import feature-subset helpers from `pipeline_features`.
+
+### Behavior-Preservation Notes
+
+- Helper bodies were copied without changing reshape order, channel indexing, band indexing, subject aggregation, or NaN handling.
+- `drop_channels_from_feature_db` was intentionally left in `run_drop_mode_comparison.py` for a later, separately validated batch.
+- No preprocessing, feature extraction definition, split, balancing, model, metric, threshold, voting, or output semantics were edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_features` reshape/subset smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck4 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+- Baseline vs `refactorcheck4` comparison passed for 41 saved CSV outputs.

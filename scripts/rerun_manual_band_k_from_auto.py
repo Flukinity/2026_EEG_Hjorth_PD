@@ -13,13 +13,13 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 
+from pipeline_features import filter_feature_subset
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
 from pipeline_tagging import parse_config_overrides, parse_list, parse_manual_band_k
 from run_grid_helpers import print_run_banner
 from run_drop_mode_comparison import (
     ensemble_cv,
     evaluate_candidates,
-    filter_feature_subset,
     final_test,
     sample_params,
     select_diverse_ensemble_candidates,

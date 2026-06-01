@@ -30,6 +30,7 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
+from pipeline_features import filter_by_channels, filter_feature_subset, make_subject_table
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
 from pipeline_tagging import (
     experiment_tag,
@@ -368,15 +369,6 @@ def second_derivative_elbow_count(values: np.ndarray, *, min_n: int) -> int:
     return max(min_n, min(elbow_idx, n))
 
 
-def filter_by_channels(data_list: list[np.ndarray], channel_indices: list[int], n_bands: int, n_channels: int) -> list[np.ndarray]:
-    filtered = []
-    for subject in data_list:
-        reshaped = subject.reshape(subject.shape[0], n_bands, n_channels, 3)
-        subset = reshaped[:, :, channel_indices, :]
-        filtered.append(subset.reshape(subject.shape[0], -1))
-    return filtered
-
-
 def band_importance(
     feature_db: dict,
     config_key: str,
@@ -483,23 +475,6 @@ def band_elbow_count(scores: np.ndarray, *, min_bands: int) -> int:
     distances = np.abs(np.cross(line, points - start) / line_norm)
     elbow_idx = int(np.argmax(distances))
     return max(min_bands, min(elbow_idx + 1, n))
-
-
-def filter_feature_subset(
-    data_list: list[np.ndarray],
-    *,
-    channel_indices: list[int],
-    band_indices: list[int],
-    n_bands: int,
-    n_channels: int,
-) -> list[np.ndarray]:
-    filtered = []
-    for subject in data_list:
-        reshaped = subject.reshape(subject.shape[0], n_bands, n_channels, 3)
-        subset = reshaped[:, band_indices, :, :]
-        subset = subset[:, :, channel_indices, :]
-        filtered.append(subset.reshape(subject.shape[0], -1))
-    return filtered
 
 
 def param_distributions(profile: str = "current") -> dict[str, dict]:
@@ -674,10 +649,6 @@ def sample_params(n_candidates: int, *, base_seed: int = 42, profile: str = "cur
     for seed_offset, (model_name, distribution) in enumerate(param_distributions(profile).items()):
         sampled[model_name] = list(ParameterSampler(distribution, n_iter=n_candidates, random_state=base_seed + seed_offset))
     return sampled
-
-
-def make_subject_table(subject_features: list[np.ndarray]) -> np.ndarray:
-    return np.nan_to_num(np.vstack([np.nanmean(subject, axis=0) for subject in subject_features]))
 
 
 def fit_boosting_model(model_name: str, params: dict, x_train: np.ndarray, y_train: np.ndarray, *, rounds: int, early: int):
