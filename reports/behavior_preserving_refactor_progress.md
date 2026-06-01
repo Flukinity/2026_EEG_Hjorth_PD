@@ -395,6 +395,32 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 31
+
+### Scope
+
+Moved saved-ensemble variant evaluation helpers out of `scripts/evaluate_saved_ensemble_variants.py`.
+
+### Changes
+
+- Added `scripts/pipeline_saved_ensemble_eval.py`.
+- Moved candidate-parameter parsing, default variant construction, threshold sensitivity, and one-variant evaluation.
+- Kept `scripts/evaluate_saved_ensemble_variants.py` as the CLI wrapper for argument parsing, candidate table loading, repeated variant execution, and summary output.
+- Updated `docs/script_map.md` and `scripts/check_pipeline_sanity.py` to include the new helper module.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing numpy-repr parsing, parameter rank layout, default ensemble-size range, model-family caps, threshold policy, feature subset indexing, ensemble selection, thresholding, final-test voting, threshold sensitivity output, filenames, or summary sort order.
+- No preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_saved_ensemble_eval.py scripts/evaluate_saved_ensemble_variants.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- Reran saved ensemble evaluation with output tag `0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_savedensemble_refactor_check`.
+- Baseline `savedensemble_refactor_baseline` vs refactor-check `savedensemble_refactor_check` comparison passed for 41 saved CSV outputs.
+
 ## 2026-06-01 Batch 29
 
 ### Scope
