@@ -23,6 +23,53 @@ This backlog records cleanup candidates discovered during the behavior-preservin
 - Refactor `make_report_figures.py` only with figure-output snapshot checks.
 - Refactor payload rebuild scripts only with before/after payload schema and subject-count checks.
 
+## Next Refactor Target: `rerun_manual_band_k_from_auto.py`
+
+Baseline outputs were generated before refactoring with:
+
+```bash
+MPLCONFIGDIR=/private/tmp/matplotlib PYTHONWARNINGS=ignore \
+  .venv/bin/python scripts/rerun_manual_band_k_from_auto.py \
+  --output-run-tag manualk_refactor_baseline \
+  > reports/run_logs/manualk_refactor_baseline.log 2>&1
+```
+
+Baseline summary:
+
+- Summary CSV: `data/processed/drop_compare_summary_0p3_30hz_0_30hz_manualk_refactor_baseline.csv`
+- Baseline output glob: `data/processed/*manualk_refactor_baseline*`
+- Output count observed after completion: 25 files
+- Run log: `reports/run_logs/manualk_refactor_baseline.log`
+- drop4: `w50_s37.5`, 26 channels, 4 bands, CV 0.8145, test 0.7143, PD recall 0.5714
+- drop7: `w20_s5`, 25 channels, 3 bands, CV 0.7436, test 0.7857, PD recall 0.6429
+- drop6: `w40_s40`, 33 channels, 3 bands, CV 0.7055, test 0.7857, PD recall 0.5714
+
+Recommended split plan:
+
+1. Move manual band-k config resolution into a helper, preserving `resolve_config_key` behavior.
+2. Move source-tag/out-tag construction into a helper.
+3. Move reused channel and manual band selection into a helper.
+4. Move feature-subset preparation into a helper using the existing `filter_feature_subset` call unchanged.
+5. Move candidate/ensemble/final-test block only after the smaller helpers pass checks.
+6. Keep `parse_args` and `main` unchanged until the run logic is stable; split CLI args only after `--help` output can be compared.
+
+Required checks after refactor:
+
+1. `py_compile` for the touched scripts.
+2. `scripts/check_pipeline_sanity.py`.
+3. `scripts/check_cli_help.py` if CLI code moves.
+4. Rerun with a different tag, for example `--output-run-tag manualk_refactor_check`.
+5. Compare baseline vs refactor-check CSV/JSON outputs with exact or tight numeric tolerance.
+6. Do not compare against the interrupted first attempt; use only the completed `manualk_refactor_baseline` run.
+
+Do not change during this refactor:
+
+- Manual band-k defaults.
+- Config selection sorting.
+- Selected channel reuse.
+- Feature subset indexing.
+- Candidate parameters, model registry, early stopping, ensemble selection, thresholding, final-test voting, or output schemas.
+
 ## Requires User Approval Before Changing
 
 - Preprocessing order or scaling protocol.
@@ -48,3 +95,4 @@ This backlog records cleanup candidates discovered during the behavior-preservin
 - `Codex Refactoring Overnight Instructio.md`
 - `reports/eeg_pd_figures.docx`
 - `reports/figures/`
+- `reports/run_logs/`

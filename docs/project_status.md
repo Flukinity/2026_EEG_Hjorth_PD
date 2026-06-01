@@ -91,6 +91,8 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Original/paper-like all-model ensemble-size/model-family-cap variants were evaluated from saved candidates; `ens6_nocap_majority` was selected as the tentative all-model-pool candidate for Figure 5.
 - Figures 1-10, figure captions, and two Methods drafts were packaged into `reports/eeg_pd_figures_methods.docx`.
 - A document-editing handoff was created at `reports/document_editing_handoff.md` for continuing report writing outside this session.
+- Behavior-preserving refactor split the drop-mode comparison pipeline into helper modules through `param/model/evaluate/ensemble/final_test/drop runner/drop comparison/CLI args`.
+- `rerun_manual_band_k_from_auto.py` pre-refactor baseline outputs were generated with tag `manualk_refactor_baseline` for the next refactor-equivalence check.
 
 ## Known Leakage Risks
 
@@ -117,12 +119,13 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Some output filenames encode legacy drop names that do not exactly match recursive drop count.
 - Report figure generation and expanded split figure numbering should be kept synchronized.
 - `all6_regularized ens6` has higher CV accuracy than frozen GB3 but lower held-out test performance; report wording should describe this as an internal-CV vs external-site generalization tradeoff.
+- `rerun_manual_band_k_from_auto.py` still contains a large `run_one` flow; refactor it next using `manualk_refactor_baseline` as the comparison target.
 
 ## Next 3 Recommended Actions
 
-1. Continue editing `reports/eeg_pd_figures_methods.docx` using `reports/document_editing_handoff.md` and `reports/report_figures/figure_captions.md`.
-2. Decide final metric priority and claim strength for reporting GB3 vs all-model comparisons.
-3. If no more tuning is needed, commit the frozen scripts, docs, and report figures separately from large generated data.
+1. Refactor `scripts/rerun_manual_band_k_from_auto.py` in small behavior-preserving steps and compare against `manualk_refactor_baseline`.
+2. Then refactor `scripts/evaluate_saved_ensemble_variants.py` parsing/output helpers.
+3. After structural refactors, do warning/output cleanup and legacy/report file cleanup as a separate cosmetic pass.
 
 ## Do Not Do / Caution List
 
