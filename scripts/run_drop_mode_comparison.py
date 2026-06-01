@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import os
 import warnings
@@ -9,19 +8,10 @@ from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib")
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from catboost import CatBoostClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from lightgbm import LGBMClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, classification_report
-from sklearn.model_selection import StratifiedKFold, train_test_split
-from sklearn.svm import SVC
-from xgboost import XGBClassifier
+from sklearn.model_selection import StratifiedKFold
 
 from script_bootstrap import add_project_paths
 
@@ -43,6 +33,7 @@ from pipeline_tagging import (
     parse_list,
     parse_manual_band_k,
 )
+from pipeline_training import fit_boosting_model
 from pipeline_window_search import step1_window_search
 
 warnings.filterwarnings("ignore")
@@ -56,54 +47,6 @@ DROP_CHANNEL_PRESETS = {
     "drop7": [44, 38, 6, 17, 12, 43, 5],
     "drop8": [44, 38, 6, 17, 12, 43, 5, 32],
 }
-
-def fit_boosting_model(model_name: str, params: dict, x_train: np.ndarray, y_train: np.ndarray, *, rounds: int, early: int):
-    clean = copy.deepcopy(params)
-    clean.pop("verbose", None)
-    clean.pop("n_estimators", None)
-    clean.pop("iterations", None)
-    clean.pop("random_state", None)
-    clean.pop("early_stopping_rounds", None)
-
-    try:
-        x_t, x_v, y_t, y_v = train_test_split(x_train, y_train, test_size=0.20, stratify=y_train, random_state=42)
-    except ValueError:
-        x_t, x_v, y_t, y_v = train_test_split(x_train, y_train, test_size=0.20, random_state=42)
-
-    if model_name == "LGBM":
-        model = LGBMClassifier(**clean, n_estimators=rounds, random_state=42, verbose=-1)
-        model.fit(
-            x_t,
-            y_t,
-            eval_set=[(x_v, y_v)],
-            callbacks=[lgb.early_stopping(stopping_rounds=early, verbose=False), lgb.log_evaluation(period=0)],
-        )
-        return model
-    if model_name == "XGB":
-        model = XGBClassifier(**clean, n_estimators=rounds, early_stopping_rounds=early, random_state=42)
-        model.fit(x_t, y_t, eval_set=[(x_v, y_v)], verbose=False)
-        return model
-    if model_name == "CatBoost":
-        model = CatBoostClassifier(**clean, iterations=rounds, early_stopping_rounds=early, random_state=42, verbose=0)
-        model.fit(x_t, y_t, eval_set=(x_v, y_v))
-        return model
-    if model_name == "RF":
-        model = RandomForestClassifier(**clean, random_state=42, n_jobs=-1)
-        model.fit(x_train, y_train)
-        return model
-    if model_name == "SVM":
-        model = make_pipeline(StandardScaler(), SVC(**clean, probability=False, random_state=42))
-        model.fit(x_train, y_train)
-        return model
-    if model_name == "LogReg":
-        model = make_pipeline(
-            StandardScaler(),
-            LogisticRegression(**clean, random_state=42, max_iter=2000),
-        )
-        model.fit(x_train, y_train)
-        return model
-    raise ValueError(f"Unknown model: {model_name}")
-
 
 def evaluate_candidates(
     x_subjects: list[np.ndarray],

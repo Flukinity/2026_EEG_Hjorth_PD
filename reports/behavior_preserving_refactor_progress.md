@@ -569,3 +569,32 @@ Started high-risk model pipeline extraction with parameter distributions only.
 ### Notes
 
 - The parameter smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+
+## 2026-06-01 Batch 21
+
+### Scope
+
+Moved model fitting/training helper out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_training.py`.
+- Moved `fit_boosting_model`.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing parameter cleanup, internal train/validation split, random states, early stopping, model constructors, RF/SVM/LogReg handling, or fallback behavior.
+- No candidate scoring, ensemble selection, thresholding, final test, preprocessing, feature extraction definition, split policy, or metric logic was intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_training.py scripts/pipeline_params.py scripts/pipeline_importance.py scripts/pipeline_window_search.py scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_training.fit_boosting_model` LogReg smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck6 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+- Baseline vs `refactorcheck6` comparison passed for 41 saved CSV outputs.
+
+### Notes
+
+- The smoke check emitted a Matplotlib cache-directory warning and a scikit-learn future warning for `penalty`; these did not affect project outputs.
