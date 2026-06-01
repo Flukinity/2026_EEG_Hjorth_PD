@@ -42,6 +42,24 @@ The active analysis pipeline is:
 8. Channel and band selection.
 9. Subject-level model training, ensemble voting, and held-out testing.
 
+## Current Script-First Workflow
+
+The notebooks remain useful for visual inspection and manual choices, but the
+current reproducible workflow is script-first:
+
+1. Rebuild a raw payload only when needed:
+   - Paper-like: `scripts/rebuild_paper_payload.py`
+   - Expanded Iowa-train/Jim-test: `scripts/rebuild_expanded_iowa_train_payload.py`
+2. Build unified Hjorth feature DBs with `scripts/build_unified_features_from_payload.py`.
+3. Run adversarial/site channel ranking with `scripts/run_adversarial_channel_ranking.py`.
+4. Run drop/window/channel/band/model comparisons with `scripts/run_drop_mode_comparison.py`.
+5. Reuse saved outputs for manual band-k or ensemble checks with:
+   - `scripts/rerun_manual_band_k_from_auto.py`
+   - `scripts/evaluate_saved_ensemble_variants.py`
+6. Generate report figures with `scripts/make_report_figures.py`.
+
+For exact script responsibilities, see `docs/script_map.md`.
+
 ## Reproducing Experiments
 
 The full experiments can be expensive and should not be rerun casually. Use saved
@@ -81,7 +99,12 @@ Report artifacts can be regenerated with:
 ## Current Baseline Assumptions
 
 - The paper-like raw data lives under `data/raw/paper_original/`.
-- The paper-like processed payload is `data/processed/paper_raw_standardized_data_v2.pkl`.
+- The current paper-like processed payload is
+  `data/processed/paper_raw_standardized_data_0p3_30.pkl`.
+- `data/processed/paper_raw_standardized_data_v2.pkl` is a legacy artifact and
+  should not be treated as the active baseline without auditing it first.
+- The current expanded processed payload for report experiments is
+  `data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`.
 - The working experiment in the project root may use the larger site as train
   and the smaller site as test. Do not compare that run directly with Lee et al.
   unless the split is explicitly documented.
@@ -110,7 +133,11 @@ visual inspection:
 4. `Adversarial_Validatio.ipynb`: check institution/domain separability.
 
 Prefer keeping this order. Shared code that used to be repeated in notebooks
-now lives in `src/eeg_pd_hjorth/`.
+now lives in `src/eeg_pd_hjorth/` and `scripts/`.
+
+Several notebooks contain historical exploratory cells and old outputs. Treat
+them as review workspaces unless the first markdown cell says otherwise. Do not
+delete or reorder executable cells without a separate reproducibility pass.
 
 ## Useful Imports For Notebooks
 
@@ -131,8 +158,8 @@ from eeg_pd_hjorth.feature_layout import FeatureLayout
 Example raw-data audit:
 
 ```python
-print(audit_raw_payload("data/processed/raw_standardized_data.pkl"))
-print(audit_raw_payload("data/processed/paper_raw_standardized_data_v2.pkl"))
+print(audit_raw_payload("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
+print(audit_raw_payload("data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl"))
 ```
 
 Example split loading without caring whether the file is old or new schema:
@@ -161,7 +188,7 @@ X_jim_filtered = filter_subject_features(
 
 ## Notes From The 2026-05-26 Audit
 
-- `data/processed/paper_raw_standardized_data_v2.pkl` retains 54 UNM/Jim and
+- `data/processed/paper_raw_standardized_data_0p3_30.pkl` retains 54 UNM/Jim and
   28 Iowa subjects.
 - The abandoned `eeg_pd_newdata` folder was removed after moving its paper raw
   `.mat` files and manifests into `data/raw/paper_original/`.
@@ -196,3 +223,15 @@ PYTHONPATH=src .venv/bin/python scripts/upgrade_payload_schema.py \
   --train-site expanded-train \
   --test-site expanded-test
 ```
+
+## Payload Refactor Safety
+
+Payload rebuild internals were refactored with read-only snapshots under
+`reports/payload_snapshots/`. The rebuild scripts intentionally keep paper and
+expanded preprocessing modes separate:
+
+- Paper-like payload: MNE FIR filter, then site-wise global robust scaling.
+- Expanded payload: unit alignment, MNE FIR filter, then site-wise channel-wise
+  robust scaling.
+
+Use `scripts/snapshot_raw_payload.py` for future behavior-preserving checks.
