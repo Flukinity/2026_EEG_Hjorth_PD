@@ -318,4 +318,6 @@ Continued the next small split from `scripts/run_drop_mode_comparison.py`.
 
 ### Notes
 
-- Full saved-output refactor comparison was still deferred because this batch only moved pure helper bodies.
+- Full saved-output refactor comparison was run after Batch 10 and Batch 11:
+  - `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck3 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+  - Baseline vs `refactorcheck3` comparison passed for 41 saved CSV outputs.
