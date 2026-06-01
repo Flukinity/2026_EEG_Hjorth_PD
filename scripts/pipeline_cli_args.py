@@ -152,3 +152,27 @@ def parse_upgrade_payload_schema_args() -> argparse.Namespace:
     parser.add_argument("--train-site", default=None)
     parser.add_argument("--test-site", default=None)
     return parser.parse_args()
+
+
+def parse_audit_raw_payload_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Audit an EEG raw_standardized_data.pkl payload.")
+    parser.add_argument("payload", help="Path to raw_standardized_data.pkl")
+    return parser.parse_args()
+
+
+def parse_inventory_raw_data_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Summarize raw EEG files in one directory.")
+    parser.add_argument("raw_dir", nargs="?", default="data/interim/raw")
+    parser.add_argument("--csv", help="Optional CSV path for the detailed inventory table.")
+    return parser.parse_args()
+
+
+def parse_build_unified_features_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build unified Hjorth feature DB from a train/test raw payload.")
+    parser.add_argument("--payload", type=Path, required=True)
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--output-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--low-band", type=int, default=0)
+    parser.add_argument("--high-band", type=int, default=30)
+    parser.add_argument("--band-width", type=int, default=2)
+    return parser.parse_args()

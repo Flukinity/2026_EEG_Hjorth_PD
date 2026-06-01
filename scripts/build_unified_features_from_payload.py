@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import argparse
 import gc
 import pickle
-from pathlib import Path
 
 import numpy as np
 
@@ -13,6 +11,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.features import cheby2_bandpass_filter, compute_hjorth_params
 from eeg_pd_hjorth.payload import normalize_payload
+from pipeline_cli_args import parse_build_unified_features_args
 from pipeline_tagging import make_config_key
 
 
@@ -61,14 +60,7 @@ def concat_chunks(chunks: dict[str, list[list[np.ndarray]]]) -> dict[str, list[n
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build unified Hjorth feature DB from a train/test raw payload.")
-    parser.add_argument("--payload", type=Path, required=True)
-    parser.add_argument("--tag", required=True)
-    parser.add_argument("--output-dir", type=Path, default=Path("data/processed"))
-    parser.add_argument("--low-band", type=int, default=0)
-    parser.add_argument("--high-band", type=int, default=30)
-    parser.add_argument("--band-width", type=int, default=2)
-    args = parser.parse_args()
+    args = parse_build_unified_features_args()
 
     with args.payload.open("rb") as f:
         payload = normalize_payload(pickle.load(f))

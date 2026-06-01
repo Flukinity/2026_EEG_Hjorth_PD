@@ -21,6 +21,8 @@ CLI_SCRIPTS = [
     "scripts/rebuild_expanded_iowa_train_payload.py",
     "scripts/make_swapped_expanded_payload.py",
     "scripts/upgrade_payload_schema.py",
+    "scripts/audit_raw_payload.py",
+    "scripts/inventory_raw_data.py",
 ]
 
 

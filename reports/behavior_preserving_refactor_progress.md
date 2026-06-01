@@ -395,6 +395,30 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 32
+
+### Scope
+
+Moved small utility script argument parsing into the shared CLI helper.
+
+### Changes
+
+- Added parser helpers for `audit_raw_payload.py`, `inventory_raw_data.py`, and `build_unified_features_from_payload.py`.
+- Added audit/inventory scripts to `scripts/check_cli_help.py`.
+
+### Behavior-Preservation Notes
+
+- This is parser-only cleanup. Raw inventory, payload audit, feature extraction, filtering, Hjorth computation, window/step grid, output filenames, and payload schema handling were intentionally left unchanged.
+- Before/after `--help` output was compared for all three scripts.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/audit_raw_payload.py scripts/inventory_raw_data.py scripts/build_unified_features_from_payload.py scripts/check_cli_help.py`
+- `diff -u` before/after `--help` output for the three scripts
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 31
 
 ### Scope

@@ -1,20 +1,16 @@
 #!/usr/bin/env python
 from __future__ import annotations
 
-import argparse
-
 from script_bootstrap import add_project_paths
 
 add_project_paths(__file__)
 
 from eeg_pd_hjorth.raw_inventory import inventory_dataframe, summarize_inventory
+from pipeline_cli_args import parse_inventory_raw_data_args
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Summarize raw EEG files in one directory.")
-    parser.add_argument("raw_dir", nargs="?", default="data/interim/raw")
-    parser.add_argument("--csv", help="Optional CSV path for the detailed inventory table.")
-    args = parser.parse_args()
+    args = parse_inventory_raw_data_args()
 
     print(summarize_inventory(args.raw_dir))
     if args.csv:
