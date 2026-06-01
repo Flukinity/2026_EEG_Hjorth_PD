@@ -686,3 +686,32 @@ Moved final held-out test evaluation out of `scripts/run_drop_mode_comparison.py
 ### Notes
 
 - The saved-output run emitted sklearn feature-name warnings that were previously hidden indirectly by importing `run_drop_mode_comparison.py`; this is output noise from the refactor boundary, not a saved-result change.
+
+## 2026-06-01 Batch 25
+
+### Scope
+
+Moved drop-mode experiment orchestration out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_drop_runner.py`.
+- Moved `DROP_CHANNEL_PRESETS` and `run_one_drop_mode`.
+- Kept `scripts/run_drop_mode_comparison.py` as the CLI wrapper containing `parse_args` and `main`.
+
+### Behavior-Preservation Notes
+
+- `run_one_drop_mode` was copied without changing drop presets, output filenames, window/step selection, channel/band selection, candidate evaluation, ensemble selection, final test evaluation, summary JSON schema, or printed status lines.
+- No preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_drop_runner.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py`
+- `pipeline_drop_runner.run_one_drop_mode` synthetic fixture smoke check with monkeypatched heavy helpers.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- The synthetic smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+- Full saved-output comparison was not rerun for this batch because exercising `run_one_drop_mode` end-to-end would start expensive training jobs.
