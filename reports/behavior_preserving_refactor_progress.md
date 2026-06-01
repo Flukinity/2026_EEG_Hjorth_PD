@@ -373,3 +373,30 @@ Finished feature-layout helper extraction from `scripts/run_drop_mode_comparison
 ### Notes
 
 - Full saved-output comparison was not rerun for this batch because the saved-ensemble evaluator does not call the drop-channel DB construction path. The moved function was validated with a direct shape/order smoke check.
+
+## 2026-06-01 Batch 14
+
+### Scope
+
+Moved selection-rule helpers out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_selection.py`.
+- Moved `select_channel_count`, `curve_elbow_count`, `second_derivative_elbow_count`, and `band_elbow_count`.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing threshold clipping, tie behavior, elbow distance calculation, cumulative fallback, or min-count handling.
+- No preprocessing, feature extraction definition, split, balancing, model, metric, threshold, voting, or output semantics were edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_selection` count/elbow smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- Full saved-output comparison was not rerun for this batch because saved-ensemble evaluation does not call channel/band selection-rule code. The moved functions were validated with direct count/elbow smoke checks.
