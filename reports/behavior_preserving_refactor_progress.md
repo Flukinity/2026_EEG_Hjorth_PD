@@ -459,3 +459,31 @@ Moved relatively safe model registry helpers and started medium-risk helper extr
 ### Notes
 
 - The registry smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+
+## 2026-06-01 Batch 17
+
+### Scope
+
+Started medium-risk orchestration extraction by moving only Step 1 window/step search.
+
+### Changes
+
+- Added `scripts/pipeline_window_search.py`.
+- Moved `step1_window_search` out of `scripts/run_drop_mode_comparison.py`.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing config iteration, subject aggregation option, group split setup, hard-voting rule, scoring equation, CSV output, or final sort order.
+- No preprocessing, feature extraction definition, split policy, balancing, model hyperparameters, metric definitions, threshold rules, or voting semantics were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_window_search.py scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_window_search.step1_window_search` synthetic fixture smoke check with a dummy model factory.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- The first inline fixture command had a Python syntax error due to defining a class after semicolons; it did not execute project code. The corrected fixture smoke check passed.
+- The fixture smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.

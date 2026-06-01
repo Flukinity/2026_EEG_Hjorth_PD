@@ -44,6 +44,7 @@ from pipeline_tagging import (
     parse_list,
     parse_manual_band_k,
 )
+from pipeline_window_search import step1_window_search
 
 warnings.filterwarnings("ignore")
 warnings.filterwarnings("ignore", message=".*sklearn.utils.parallel.delayed.*")
@@ -56,103 +57,6 @@ DROP_CHANNEL_PRESETS = {
     "drop7": [44, 38, 6, 17, 12, 43, 5],
     "drop8": [44, 38, 6, 17, 12, 43, 5, 32],
 }
-
-def step1_window_search(
-    feature_db: dict,
-    y_train_subjects: np.ndarray,
-    *,
-    output_path: Path,
-    step_gap_penalty_weight: float = 0.35,
-    segment_count_penalty_weight: float = 0.02,
-    use_subject_aggregates: bool = False,
-) -> tuple[pd.DataFrame, pd.Series]:
-    configs = [key for key in feature_db if key != "common_channels"]
-    n_subjects = len(y_train_subjects)
-    n_splits = min(9, int(np.bincount(y_train_subjects).min()))
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
-
-    rows = []
-    templates = model_templates_for_importance()
-    print(f"Step 1: {len(configs)} configs x {len(templates)} models")
-    for config in configs:
-        jim_data = feature_db[config]["jim"]
-        if use_subject_aggregates:
-            x_all = make_subject_table(jim_data)
-            y_all = y_train_subjects
-            groups = np.arange(n_subjects)
-        else:
-            x_all = np.nan_to_num(np.concatenate(jim_data, axis=0))
-            y_all = np.concatenate([[y_train_subjects[i]] * len(jim_data[i]) for i in range(n_subjects)])
-            groups = np.concatenate([[i] * len(jim_data[i]) for i in range(n_subjects)])
-        mean_segments = float(np.mean([len(subject) for subject in jim_data]))
-
-        for model_name, factory in templates.items():
-            print(f"  Step 1 {config}: {model_name}", flush=True)
-            cv_scores = []
-            train_scores = []
-            for train_idx, val_idx in sgkf.split(x_all, y_all, groups=groups):
-                model = factory().fit(x_all[train_idx], y_all[train_idx])
-
-                if use_subject_aggregates:
-                    train_scores.append(accuracy_score(y_all[train_idx], model.predict(x_all[train_idx])))
-                    cv_scores.append(accuracy_score(y_all[val_idx], model.predict(x_all[val_idx])))
-                else:
-                    train_groups = groups[train_idx]
-                    train_preds = []
-                    train_true = []
-                    for subject_id in np.unique(train_groups):
-                        mask = train_groups == subject_id
-                        train_preds.append(1 if np.mean(model.predict(x_all[train_idx][mask])) > 0.5 else 0)
-                        train_true.append(y_all[train_idx][mask][0])
-                    train_scores.append(accuracy_score(train_true, train_preds))
-
-                    val_groups = groups[val_idx]
-                    val_preds = []
-                    val_true = []
-                    for subject_id in np.unique(val_groups):
-                        mask = val_groups == subject_id
-                        val_preds.append(1 if np.mean(model.predict(x_all[val_idx][mask])) > 0.5 else 0)
-                        val_true.append(y_all[val_idx][mask][0])
-                    cv_scores.append(accuracy_score(val_true, val_preds))
-
-            avg_cv = float(np.mean(cv_scores))
-            avg_train = float(np.mean(train_scores))
-            gap = avg_train - avg_cv
-            segment_penalty = np.log1p(mean_segments) / 10.0
-            score = avg_cv - step_gap_penalty_weight * max(gap, 0) - segment_count_penalty_weight * segment_penalty
-            window = float(config.split("_")[0][1:])
-            step = float(config.split("_")[1][1:])
-            rows.append(
-                {
-                    "Config": config,
-                    "Window": window,
-                    "Step": step,
-                    "Overlap_Ratio": 1.0 - (step / window),
-                    "Mean_Segments_Per_Subject": mean_segments,
-                    "Model": model_name,
-                    "Train_Acc": avg_train,
-                    "Avg_CV_Acc": avg_cv,
-                    "Gap": gap,
-                    "Selection_Score": score,
-                }
-            )
-
-    df = pd.DataFrame(rows)
-    df.to_csv(output_path, index=False)
-    summary = (
-        df.groupby(["Config", "Window", "Step"])
-        .agg(
-            Avg_CV_Acc=("Avg_CV_Acc", "mean"),
-            Train_Acc=("Train_Acc", "mean"),
-            Gap=("Gap", "mean"),
-            Selection_Score=("Selection_Score", "mean"),
-            Mean_Segments_Per_Subject=("Mean_Segments_Per_Subject", "mean"),
-        )
-        .reset_index()
-        .sort_values(["Selection_Score", "Avg_CV_Acc", "Gap"], ascending=[False, False, True])
-    )
-    return df, summary.iloc[0]
-
 
 def channel_importance(
     feature_db: dict,
