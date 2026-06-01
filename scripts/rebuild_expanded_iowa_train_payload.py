@@ -3,7 +3,6 @@ from __future__ import annotations
 import pickle
 from pathlib import Path
 
-import mne
 import numpy as np
 import pandas as pd
 
@@ -15,37 +14,7 @@ from eeg_pd_hjorth.payload import SplitData, make_payload
 from pipeline_cli_args import parse_rebuild_expanded_iowa_train_payload_args
 from payload_expanded_selection import common_valid_channels, get_balanced_subject_ids
 from payload_rebuild_helpers import summarize_site_stage
-
-
-def mne_filter(data: np.ndarray, *, fs: int, low_hz: float, high_hz: float) -> np.ndarray:
-    return mne.filter.filter_data(
-        np.nan_to_num(data.astype(np.float64)),
-        sfreq=fs,
-        l_freq=low_hz,
-        h_freq=high_hz,
-        verbose=False,
-    ).astype(np.float32)
-
-
-def site_robust_scale_by_channel(subjects: list[np.ndarray]) -> tuple[list[np.ndarray], dict[str, float]]:
-    if not subjects:
-        return [], {}
-    concat = np.concatenate(subjects, axis=1)
-    med = np.median(concat, axis=1, keepdims=True)
-    q75, q25 = np.percentile(concat, [75, 25], axis=1)
-    iqr = (q75 - q25).reshape(-1, 1)
-    iqr[iqr == 0] = 1.0
-    stats = {
-        "site_scaler_median_abs_iqr": float(np.median(np.abs(iqr))),
-        "site_scaler_min_abs_iqr": float(np.min(np.abs(iqr))),
-        "site_scaler_max_abs_iqr": float(np.max(np.abs(iqr))),
-    }
-    print(
-        f"  site scaling: channels={concat.shape[0]}, samples={concat.shape[1]}, "
-        f"median(|iqr|)={stats['site_scaler_median_abs_iqr']:.6g}"
-    )
-    scaled = [((subject - med) / iqr).astype(np.float32) for subject in subjects]
-    return scaled, stats
+from payload_signal_processing import mne_bandpass_filter_expanded, site_robust_scale_by_channel
 
 
 def process_site(
@@ -70,7 +39,7 @@ def process_site(
         raw_subjects.append(signal.astype(np.float32))
         label_raw = str(subject_df["label"].iloc[0]).upper()
         labels.append("PD" if "PD" in label_raw else "HC")
-        filtered_subjects.append(mne_filter(signal, fs=fs, low_hz=low_hz, high_hz=high_hz))
+        filtered_subjects.append(mne_bandpass_filter_expanded(signal, fs=fs, low_hz=low_hz, high_hz=high_hz))
     summarize_site_stage(site_name, "raw_unit_aligned", raw_subjects)
     summarize_site_stage(site_name, "filtered", filtered_subjects)
     scaled_subjects, scaler_stats = site_robust_scale_by_channel(filtered_subjects)

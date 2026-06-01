@@ -286,6 +286,8 @@ Batch P4:
 2. Rebuild both payloads to temporary outputs.
 3. Compare snapshots and array-level equality.
 
+Status: completed as Batch 39. Paper snapshot matched exactly after excluding the expected `payload_path` field. Expanded snapshot matched within tolerance after excluding `payload_path` and `notes`; the only observed numeric snapshot-stat difference was `1.52587890625e-05` in `/train/first_subject/max`.
+
 ## Stop Conditions
 
 Stop and report if:

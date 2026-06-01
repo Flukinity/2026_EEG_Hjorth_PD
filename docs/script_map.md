@@ -79,6 +79,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Paper-style MATLAB channel-name and subject extraction helpers.
 - `scripts/payload_expanded_selection.py`
   - Expanded-payload subject balancing and common-channel selection helpers.
+- `scripts/payload_signal_processing.py`
+  - Explicit paper/expanded MNE filtering wrappers and site-wise scaling helpers.
 - `scripts/build_unified_features_from_payload.py`
   - Builds unified feature DBs from saved raw payloads.
 - `scripts/audit_raw_payload.py`

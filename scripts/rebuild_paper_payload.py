@@ -3,8 +3,6 @@ from __future__ import annotations
 import pickle
 from pathlib import Path
 
-import numpy as np
-
 from script_bootstrap import add_project_paths
 
 PROJECT_ROOT = add_project_paths(__file__)
@@ -14,28 +12,7 @@ from eeg_pd_hjorth.payload import SplitData, make_payload
 from pipeline_cli_args import parse_rebuild_paper_payload_args
 from payload_paper_mat import extract_subjects, get_channel_names
 from payload_rebuild_helpers import summarize_split
-
-
-def bandpass_filter(data: np.ndarray, *, fs: int, low_hz: float, high_hz: float) -> np.ndarray:
-    import mne
-
-    return mne.filter.filter_data(
-        data.astype(np.float64),
-        sfreq=fs,
-        l_freq=low_hz,
-        h_freq=high_hz,
-        fir_design="firwin",
-        verbose=False,
-    ).astype(np.float32)
-
-
-def site_robust_scale_global(x_list: list[np.ndarray]) -> list[np.ndarray]:
-    concat = np.concatenate([x.ravel() for x in x_list])
-    median = float(np.median(concat))
-    q25, q75 = np.percentile(concat, [25, 75])
-    iqr = float(q75 - q25) or 1.0
-    print(f"  site robust stats: median={median:.6g}, iqr={iqr:.6g}, var={np.var(concat):.6g}")
-    return [((x - median) / iqr).astype(np.float32) for x in x_list]
+from payload_signal_processing import mne_bandpass_filter_paper, site_robust_scale_global
 
 
 def main() -> None:
@@ -66,7 +43,7 @@ def main() -> None:
         min_required_len=args.min_required_len,
     )
     print("Filtering UNM/Jim...")
-    x_jim_filtered = [bandpass_filter(x, fs=args.fs, low_hz=args.low_hz, high_hz=args.high_hz) for x in x_jim_raw]
+    x_jim_filtered = [mne_bandpass_filter_paper(x, fs=args.fs, low_hz=args.low_hz, high_hz=args.high_hz) for x in x_jim_raw]
     print("Scaling UNM/Jim...")
     x_jim = site_robust_scale_global(x_jim_filtered)
 
@@ -78,7 +55,7 @@ def main() -> None:
         min_required_len=args.min_required_len,
     )
     print("Filtering Iowa...")
-    x_iowa_filtered = [bandpass_filter(x, fs=args.fs, low_hz=args.low_hz, high_hz=args.high_hz) for x in x_iowa_raw]
+    x_iowa_filtered = [mne_bandpass_filter_paper(x, fs=args.fs, low_hz=args.low_hz, high_hz=args.high_hz) for x in x_iowa_raw]
     print("Scaling Iowa...")
     x_iowa = site_robust_scale_global(x_iowa_filtered)
 

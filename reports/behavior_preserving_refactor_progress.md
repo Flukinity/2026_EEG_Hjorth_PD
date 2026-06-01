@@ -395,6 +395,50 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-02 Batch 39
+
+### Scope
+
+Extracted explicit payload filtering and scaling helpers.
+
+### Changes
+
+- Added `scripts/payload_signal_processing.py`.
+- Moved paper MNE FIR filtering into `mne_bandpass_filter_paper`.
+- Moved expanded MNE FIR filtering into `mne_bandpass_filter_expanded`.
+- Moved paper global site-wise robust scaling into `site_robust_scale_global`.
+- Moved expanded channel-wise site robust scaling into `site_robust_scale_by_channel`.
+- Added the helper module to lightweight sanity checks and `docs/script_map.md`.
+
+### Behavior-Preservation Notes
+
+- Paper and expanded filtering wrappers remain separate because their preprocessing differs:
+  - paper uses `data.astype(np.float64)` and `fir_design="firwin"`;
+  - expanded uses `np.nan_to_num(data.astype(np.float64))` and the previous MNE defaults.
+- Global and channel-wise robust scaling remain separate explicit functions.
+- Subject selection, label mapping, train/test direction, channel ordering, payload schema, feature extraction, model logic, metrics, and thresholds were not changed.
+
+### Validation
+
+- Rebuilt paper payload to temporary output:
+  - `data/processed/_refactor_check_paper_raw_standardized_data_0p3_30.pkl`
+  - Snapshot matched baseline exactly after excluding `payload_path`.
+- Rebuilt expanded payload to temporary output:
+  - `data/processed/_refactor_check_expanded_iowa_train_jim_test_raw_rebuilt_0p3_30.pkl`
+  - Snapshot matched baseline within tolerance after excluding `payload_path` and `notes`.
+  - Observed max absolute snapshot-stat difference: `1.52587890625e-05` at `/train/first_subject/max`.
+  - The `notes` mismatch reflects the current rebuild script writing unit-scale notes while the existing canonical payload was created with an older note string.
+- Deleted the temporary `.pkl` rebuild outputs after validation to recover disk space.
+- Kept small JSON validation snapshots under `reports/payload_snapshots/`.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/payload_signal_processing.py scripts/rebuild_paper_payload.py scripts/rebuild_expanded_iowa_train_payload.py scripts/check_pipeline_sanity.py`
+- `diff -u` before/after `--help` output for both rebuild scripts
+- toy-array smoke check for both scaling helpers
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
 ## 2026-06-01 Batch 38
 
 ### Scope
