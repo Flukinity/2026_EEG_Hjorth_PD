@@ -22,7 +22,7 @@ from scipy.stats import randint, uniform
 from sklearn.metrics import accuracy_score, classification_report
 from sklearn.model_selection import ParameterSampler, StratifiedGroupKFold, StratifiedKFold, train_test_split
 from sklearn.preprocessing import MinMaxScaler
-from sklearn.svm import LinearSVC, SVC
+from sklearn.svm import SVC
 from xgboost import XGBClassifier
 
 from script_bootstrap import add_project_paths
@@ -32,7 +32,8 @@ PROJECT_ROOT = add_project_paths(__file__)
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 from pipeline_features import drop_channels_from_feature_db, filter_by_channels, filter_feature_subset, make_subject_table
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
-from pipeline_model_helpers import extract_feature_importance
+from pipeline_model_helpers import extract_feature_importance, subject_vote
+from pipeline_model_registry import enabled_model_types, model_templates_for_importance, set_enabled_models
 from pipeline_selection import band_elbow_count, select_channel_count
 from pipeline_tagging import (
     experiment_tag,
@@ -55,46 +56,6 @@ DROP_CHANNEL_PRESETS = {
     "drop7": [44, 38, 6, 17, 12, 43, 5],
     "drop8": [44, 38, 6, 17, 12, 43, 5, 32],
 }
-
-GB3_MODEL_TYPES = ["LGBM", "XGB", "CatBoost"]
-ALL6_MODEL_TYPES = ["LGBM", "XGB", "CatBoost", "RF", "SVM", "LogReg"]
-ENABLED_MODEL_TYPES = GB3_MODEL_TYPES.copy()
-
-
-def set_enabled_models(model_set: str) -> None:
-    global ENABLED_MODEL_TYPES
-    if model_set == "gb3":
-        ENABLED_MODEL_TYPES = GB3_MODEL_TYPES.copy()
-    elif model_set == "all6":
-        ENABLED_MODEL_TYPES = ALL6_MODEL_TYPES.copy()
-    else:
-        raise ValueError(f"Unknown model set: {model_set!r}")
-
-
-def model_templates_for_importance() -> dict[str, object]:
-    templates = {
-        "LGBM": lambda: LGBMClassifier(n_estimators=100, random_state=42, verbose=-1, n_jobs=-1),
-        "XGB": lambda: XGBClassifier(n_estimators=100, random_state=42, eval_metric="logloss", n_jobs=-1),
-        "CatBoost": lambda: CatBoostClassifier(n_estimators=100, random_state=42, verbose=0, thread_count=-1),
-        "RF": lambda: RandomForestClassifier(
-            n_estimators=200,
-            max_depth=8,
-            min_samples_leaf=3,
-            max_features="sqrt",
-            random_state=42,
-            n_jobs=-1,
-        ),
-        "SVM": lambda: make_pipeline(
-            StandardScaler(),
-            LinearSVC(C=0.2, penalty="l2", dual="auto", class_weight="balanced", random_state=42, max_iter=5000),
-        ),
-        "LogReg": lambda: make_pipeline(
-            StandardScaler(),
-            LogisticRegression(C=0.3, solver="liblinear", class_weight="balanced", random_state=42, max_iter=2000),
-        ),
-    }
-    return {name: templates[name] for name in ENABLED_MODEL_TYPES}
-
 
 def step1_window_search(
     feature_db: dict,
@@ -507,7 +468,7 @@ def param_distributions(profile: str = "current") -> dict[str, dict]:
         },
         }
     distributions.update({name: value for name, value in shared.items() if value})
-    return {name: distributions[name] for name in ENABLED_MODEL_TYPES}
+    return {name: distributions[name] for name in enabled_model_types()}
 
 
 def sample_params(n_candidates: int, *, base_seed: int = 42, profile: str = "current") -> dict[str, list[dict]]:
@@ -563,11 +524,6 @@ def fit_boosting_model(model_name: str, params: dict, x_train: np.ndarray, y_tra
         model.fit(x_train, y_train)
         return model
     raise ValueError(f"Unknown model: {model_name}")
-
-
-def subject_vote(model, subject_features: np.ndarray) -> int:
-    pred = model.predict(np.nan_to_num(subject_features))
-    return int(np.mean(pred) > 0.5)
 
 
 def evaluate_candidates(
@@ -646,7 +602,7 @@ def select_diverse_ensemble_candidates(
     use_family_cap = max_per_model_type > 0
 
     if use_family_cap:
-        for model_type in ENABLED_MODEL_TYPES:
+        for model_type in enabled_model_types():
             model_pool = primary_pool[primary_pool["Model_Type"] == model_type].sort_values(
                 ["Val_Acc", "Selection_Score", "Gap"], ascending=[False, False, True]
             )

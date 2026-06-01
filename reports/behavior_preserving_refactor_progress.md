@@ -427,3 +427,35 @@ Moved model-output inspection helper out of `scripts/run_drop_mode_comparison.py
 ### Notes
 
 - The first inline smoke command had a Python syntax error due to defining a class after semicolons; it did not execute project code. The corrected smoke check passed.
+
+## 2026-06-01 Batch 16
+
+### Scope
+
+Moved relatively safe model registry helpers and started medium-risk helper extraction.
+
+### Changes
+
+- Added `scripts/pipeline_model_registry.py`.
+- Moved `GB3_MODEL_TYPES`, `ALL6_MODEL_TYPES`, `ENABLED_MODEL_TYPES`, `set_enabled_models`, and `model_templates_for_importance`.
+- Added `enabled_model_types()` so downstream code reads the current model-set state from the registry module.
+- Moved `subject_vote` into `scripts/pipeline_model_helpers.py`.
+
+### Behavior-Preservation Notes
+
+- Model type lists, template definitions, random states, class weights, and model factory parameters were copied without intentional changes.
+- `param_distributions` and ensemble family-cap iteration now call `enabled_model_types()` instead of reading a local global list; this preserves the prior stateful behavior after `set_enabled_models()`.
+- No preprocessing, feature extraction definition, split, balancing, hyperparameter ranges, metric, threshold, or voting rule was intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_model_registry` and `subject_vote` smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck5 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+- Baseline vs `refactorcheck5` comparison passed for 41 saved CSV outputs.
+
+### Notes
+
+- The registry smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.

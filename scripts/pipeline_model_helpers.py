@@ -3,6 +3,11 @@ from __future__ import annotations
 import numpy as np
 
 
+def subject_vote(model, subject_features: np.ndarray) -> int:
+    pred = model.predict(np.nan_to_num(subject_features))
+    return int(np.mean(pred) > 0.5)
+
+
 def extract_feature_importance(model) -> np.ndarray:
     if hasattr(model, "named_steps"):
         model = list(model.named_steps.values())[-1]
