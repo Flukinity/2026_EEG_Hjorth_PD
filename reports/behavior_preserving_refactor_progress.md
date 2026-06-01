@@ -395,6 +395,36 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 38
+
+### Scope
+
+Extracted expanded-payload subject and channel selection helpers.
+
+### Changes
+
+- Added `scripts/payload_expanded_selection.py`.
+- Moved `get_balanced_subject_ids` and `common_valid_channels` out of `scripts/rebuild_expanded_iowa_train_payload.py`.
+- Added the helper module to lightweight sanity checks and `docs/script_map.md`.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing session matching, first-label selection, PD/control matching, `RandomState(seed)` balancing, metadata column exclusion, channel intersection, sorting, or return types.
+- Site assembly, unit scaling, filtering, channel-wise robust scaling, payload creation, split direction, and output defaults were not changed.
+- Full payload rebuild was not run in this batch.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/payload_expanded_selection.py scripts/rebuild_expanded_iowa_train_payload.py scripts/check_pipeline_sanity.py`
+- `diff -u` before/after `--help` output for `rebuild_expanded_iowa_train_payload.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `git diff --check`
+
+### Notes
+
+- A direct `master_df.pkl` selection smoke check was started but stopped because loading the file was slower/heavier than expected for a lightweight refactor pass. No output files were written by that check.
+
 ## 2026-06-01 Batch 37
 
 ### Scope
