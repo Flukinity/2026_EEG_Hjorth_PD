@@ -421,6 +421,29 @@ Moved manual band-k rerun execution out of `scripts/rerun_manual_band_k_from_aut
 - Reran `scripts/rerun_manual_band_k_from_auto.py --output-run-tag manualk_refactor_check` with stdout/stderr redirected to `reports/run_logs/manualk_refactor_check.log`.
 - Baseline `manualk_refactor_baseline` vs refactor-check `manualk_refactor_check` comparison passed for summary CSV, per-drop JSON files, selected channel/band pickles, sampled parameter pickles, candidate score CSVs, ensemble candidate CSVs, threshold CV CSVs, and subject prediction CSVs.
 
+## 2026-06-01 Batch 30
+
+### Scope
+
+Moved the manual band-k rerun CLI parser into the shared CLI helper module.
+
+### Changes
+
+- Added `parse_manual_band_rerun_args` to `scripts/pipeline_cli_args.py`.
+- Updated `scripts/rerun_manual_band_k_from_auto.py` to use the shared parser helper.
+
+### Behavior-Preservation Notes
+
+- Parser options, defaults, choices, help strings, and usage output were preserved.
+- No experiment logic, preprocessing, feature extraction, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python scripts/rerun_manual_band_k_from_auto.py --help` before/after comparison with `diff -u`; no differences.
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/rerun_manual_band_k_from_auto.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
 ### Notes
 
 - Full saved-output comparison was not rerun for this batch because the saved-ensemble evaluator does not call the drop-channel DB construction path. The moved function was validated with a direct shape/order smoke check.
