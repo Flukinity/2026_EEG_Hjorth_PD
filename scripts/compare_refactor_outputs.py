@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import json
 import pickle
 from pathlib import Path
@@ -8,6 +7,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from pipeline_cli_args import parse_compare_refactor_outputs_args
 
 
 def load_json(path: Path) -> Any:
@@ -117,22 +118,6 @@ def compare_file(left: Path, right: Path, *, rtol: float, atol: float) -> list[s
     return [f"file bytes differ: {left} vs {right}"]
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Compare saved outputs before/after behavior-preserving refactors."
-    )
-    parser.add_argument("left", type=Path, help="Baseline file or directory.")
-    parser.add_argument("right", type=Path, help="Refactored file or directory.")
-    parser.add_argument("--rtol", type=float, default=1e-12)
-    parser.add_argument("--atol", type=float, default=1e-12)
-    parser.add_argument(
-        "--patterns",
-        default="*.csv,*.json,*.pkl",
-        help="Comma-separated glob patterns when comparing directories.",
-    )
-    return parser.parse_args()
-
-
 def compare_directories(left: Path, right: Path, *, patterns: list[str], rtol: float, atol: float) -> list[str]:
     problems: list[str] = []
     left_files: dict[Path, Path] = {}
@@ -148,7 +133,7 @@ def compare_directories(left: Path, right: Path, *, patterns: list[str], rtol: f
 
 
 def main() -> int:
-    args = parse_args()
+    args = parse_compare_refactor_outputs_args()
     patterns = [part.strip() for part in args.patterns.split(",") if part.strip()]
 
     if args.left.is_dir() and args.right.is_dir():
@@ -168,4 +153,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

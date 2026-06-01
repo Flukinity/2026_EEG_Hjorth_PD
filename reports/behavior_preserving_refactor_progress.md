@@ -395,6 +395,30 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 33
+
+### Scope
+
+Moved remaining small wrapper/check script argument parsing into the shared CLI helper.
+
+### Changes
+
+- Added parser helpers for `run_all6_candidate_tuning.py`, `run_candidate_stability.py`, and `compare_refactor_outputs.py`.
+- Added `compare_refactor_outputs.py` to `scripts/check_cli_help.py`.
+
+### Behavior-Preservation Notes
+
+- This is parser-only cleanup. Candidate/stability orchestration commands, defaults, sort columns, summary filenames, subprocess calls, and refactor comparison logic were intentionally left unchanged.
+- Before/after `--help` output was compared for all three scripts.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/run_all6_candidate_tuning.py scripts/run_candidate_stability.py scripts/compare_refactor_outputs.py scripts/check_cli_help.py`
+- `diff -u` before/after `--help` output for the three scripts
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 32
 
 ### Scope

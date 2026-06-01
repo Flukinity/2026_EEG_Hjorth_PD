@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import argparse
 import os
 import subprocess
 import sys
-from pathlib import Path
 
+from pipeline_cli_args import parse_all6_candidate_tuning_args
 from run_grid_helpers import concat_and_sort, parse_ints, print_run_banner, read_summary_with_grid_metadata
 
 
@@ -14,11 +13,7 @@ SUMMARY_OUTPUT_NAME = "all6_candidate_tuning_summary.csv"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Tune all-six-model candidate/seed settings after all-on feature selection.")
-    parser.add_argument("--candidate-grid", default="20,25,30")
-    parser.add_argument("--seed-grid", default="42,123")
-    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
-    args = parser.parse_args()
+    args = parse_all6_candidate_tuning_args()
 
     rows = []
     for n_candidates in parse_ints(args.candidate_grid):

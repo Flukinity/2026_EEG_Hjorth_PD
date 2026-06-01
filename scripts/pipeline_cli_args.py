@@ -176,3 +176,40 @@ def parse_build_unified_features_args() -> argparse.Namespace:
     parser.add_argument("--high-band", type=int, default=30)
     parser.add_argument("--band-width", type=int, default=2)
     return parser.parse_args()
+
+
+def parse_all6_candidate_tuning_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Tune all-six-model candidate/seed settings after all-on feature selection.")
+    parser.add_argument("--candidate-grid", default="20,25,30")
+    parser.add_argument("--seed-grid", default="42,123")
+    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    return parser.parse_args()
+
+
+def parse_candidate_stability_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run candidate-count/seed stability checks for the selected drop7 pipeline.")
+    parser.add_argument("--candidate-grid", default="20,25,30")
+    parser.add_argument("--seed-grid", default="42,123,2026")
+    parser.add_argument("--drop-modes", default="drop7")
+    parser.add_argument("--source-run-tag", default="cfg_w40_s20_q25")
+    parser.add_argument("--config-overrides", default="drop7:w40_s20")
+    parser.add_argument("--manual-band-k", default="drop7:3")
+    parser.add_argument("--summary-prefix", default="drop_compare_summary_0p3_30hz_0_30hz")
+    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    return parser.parse_args()
+
+
+def parse_compare_refactor_outputs_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Compare saved outputs before/after behavior-preserving refactors."
+    )
+    parser.add_argument("left", type=Path, help="Baseline file or directory.")
+    parser.add_argument("right", type=Path, help="Refactored file or directory.")
+    parser.add_argument("--rtol", type=float, default=1e-12)
+    parser.add_argument("--atol", type=float, default=1e-12)
+    parser.add_argument(
+        "--patterns",
+        default="*.csv,*.json,*.pkl",
+        help="Comma-separated glob patterns when comparing directories.",
+    )
+    return parser.parse_args()

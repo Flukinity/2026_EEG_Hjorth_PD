@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import argparse
 import subprocess
 import sys
-from pathlib import Path
 
+from pipeline_cli_args import parse_candidate_stability_args
 from run_grid_helpers import concat_and_sort, parse_ints, print_run_banner, read_summary_with_grid_metadata
 
 
@@ -13,16 +12,7 @@ SUMMARY_OUTPUT_NAME = "candidate_seed_stability_drop7_w40_s20.csv"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run candidate-count/seed stability checks for the selected drop7 pipeline.")
-    parser.add_argument("--candidate-grid", default="20,25,30")
-    parser.add_argument("--seed-grid", default="42,123,2026")
-    parser.add_argument("--drop-modes", default="drop7")
-    parser.add_argument("--source-run-tag", default="cfg_w40_s20_q25")
-    parser.add_argument("--config-overrides", default="drop7:w40_s20")
-    parser.add_argument("--manual-band-k", default="drop7:3")
-    parser.add_argument("--summary-prefix", default="drop_compare_summary_0p3_30hz_0_30hz")
-    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
-    args = parser.parse_args()
+    args = parse_candidate_stability_args()
 
     rows = []
     for n_candidates in parse_ints(args.candidate_grid):
