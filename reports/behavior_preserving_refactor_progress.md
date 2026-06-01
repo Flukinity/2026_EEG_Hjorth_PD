@@ -347,3 +347,29 @@ Started feature-subset helper extraction from `scripts/run_drop_mode_comparison.
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 - `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck4 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
 - Baseline vs `refactorcheck4` comparison passed for 41 saved CSV outputs.
+
+## 2026-06-01 Batch 13
+
+### Scope
+
+Finished feature-layout helper extraction from `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Moved `drop_channels_from_feature_db` into `scripts/pipeline_features.py`.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing drop-index sorting, keep-index order, common-channel update, reshape order, or split names.
+- No preprocessing, feature extraction definition, split, balancing, model, metric, threshold, voting, or output semantics were edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `drop_channels_from_feature_db` reshape/drop smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- Full saved-output comparison was not rerun for this batch because the saved-ensemble evaluator does not call the drop-channel DB construction path. The moved function was validated with a direct shape/order smoke check.
