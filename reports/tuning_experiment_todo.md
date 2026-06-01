@@ -205,6 +205,18 @@ held-out test to break the tie.
 This policy is approved for the next tuning pass, but exact gate values still
 need to be reviewed per track before launching new training.
 
+Saved gate starting-point file:
+
+- `reports/tuning_gate_starting_points.csv`
+
+Notes:
+
+- These starting points were computed from saved train-CV candidate tables only.
+- `expanded_gb3` and `expanded_all6` produce relatively strict gap suggestions.
+- `orig_all6` produces a very loose gap suggestion from its saved distribution;
+  review this manually before accepting it, because that track is already the
+  most rule-sensitive and a loose gap gate may not reduce overfitting enough.
+
 ## Shared Tuning Policy For All Four Tracks
 
 ### Stage 0. Artifact and Leakage Audit
