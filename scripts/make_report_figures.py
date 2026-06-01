@@ -44,6 +44,7 @@ EXP_GB3_CONFIG = "w60_s45"
 EXP_GB3_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "14-16Hz"]
 EXP_ALL6_CONFIG = "w40_s10"
 EXP_ALL6_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "4-6Hz"]
+MODEL_LABEL_MAP = {"CatBoost": "CatB", "LogReg": "LogR"}
 
 
 def pct(x):
@@ -55,6 +56,10 @@ def pct(x):
 def compact_step(x):
     value = float(x)
     return str(int(value)) if value.is_integer() else str(value)
+
+
+def format_model_list(value):
+    return "\n".join(MODEL_LABEL_MAP.get(part, part) for part in str(value).split("|"))
 
 
 def save_table(
@@ -310,10 +315,7 @@ def make_figure5():
         )
 
     perf = pd.DataFrame(rows)
-    model_label_map = {"CatBoost": "CatB", "LogReg": "LogR"}
-    perf["Models"] = perf["Models"].map(
-        lambda x: "\n".join(model_label_map.get(part, part) for part in str(x).split("|"))
-    )
+    perf["Models"] = perf["Models"].map(format_model_list)
     perf["Experiment"] = perf["Experiment"].map(lambda x: "\n".join(textwrap.wrap(str(x), width=14)))
     path = OUT / "figure5_gb3_performance_table.png"
     save_table(
@@ -407,8 +409,7 @@ def make_figure10():
             ],
         }
     )
-    model_label_map = {"CatBoost": "CatB", "LogReg": "LogR"}
-    perf["Models"] = perf["Models"].map(lambda x: "\n".join(model_label_map.get(part, part) for part in str(x).split("|")))
+    perf["Models"] = perf["Models"].map(format_model_list)
     path = OUT / "figure10_expanded_performance_table.png"
     save_table(
         perf,

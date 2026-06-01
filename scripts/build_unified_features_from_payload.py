@@ -13,7 +13,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.features import cheby2_bandpass_filter, compute_hjorth_params
 from eeg_pd_hjorth.payload import normalize_payload
-from run_drop_mode_comparison import make_config_key
+from pipeline_tagging import make_config_key
 
 
 def config_grid() -> list[tuple[float, float, str]]:

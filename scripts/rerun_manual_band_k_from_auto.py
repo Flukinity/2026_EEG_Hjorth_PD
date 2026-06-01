@@ -14,6 +14,8 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 
+from pipeline_tagging import parse_config_overrides, parse_list, parse_manual_band_k
+from run_grid_helpers import print_run_banner
 from run_drop_mode_comparison import (
     band_names,
     channel_names,
@@ -23,8 +25,6 @@ from run_drop_mode_comparison import (
     final_test,
     infer_layout,
     load_pickle,
-    parse_manual_band_k,
-    parse_config_overrides,
     sample_params,
     save_pickle,
     select_diverse_ensemble_candidates,
@@ -32,8 +32,25 @@ from run_drop_mode_comparison import (
 )
 
 
-def parse_list(value: str) -> list[str]:
-    return [part.strip() for part in value.split(",") if part.strip()]
+SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
+
+
+def resolve_config_key(root: Path, source_tag: str, mode: str, config_overrides: dict[str, str]) -> str:
+    if mode in config_overrides:
+        return config_overrides[mode]
+
+    step1 = pd.read_csv(root / f"step1_window_step_results_{source_tag}.csv")
+    step_summary = (
+        step1.groupby(["Config", "Window", "Step"])
+        .agg(
+            Avg_CV_Acc=("Avg_CV_Acc", "mean"),
+            Gap=("Gap", "mean"),
+            Selection_Score=("Selection_Score", "mean"),
+        )
+        .reset_index()
+        .sort_values(["Selection_Score", "Avg_CV_Acc", "Gap"], ascending=[False, False, True])
+    )
+    return str(step_summary.iloc[0]["Config"])
 
 
 def run_one(args: argparse.Namespace, mode: str, y_train: np.ndarray, y_test: np.ndarray) -> dict:
@@ -45,26 +62,10 @@ def run_one(args: argparse.Namespace, mode: str, y_train: np.ndarray, y_test: np
     if mode not in manual_k:
         raise ValueError(f"{mode} is missing from --manual-band-k")
 
-    print("\n" + "=" * 80, flush=True)
-    print(f"Manual band rerun {mode}: {source_tag} -> {out_tag}", flush=True)
-    print("=" * 80, flush=True)
+    print_run_banner(f"Manual band rerun {mode}: {source_tag} -> {out_tag}")
 
     feature_db = load_pickle(root / f"unified_features_cut_bands_{source_tag}.pkl")
-    if mode in config_overrides:
-        config_key = config_overrides[mode]
-    else:
-        step1 = pd.read_csv(root / f"step1_window_step_results_{source_tag}.csv")
-        step_summary = (
-            step1.groupby(["Config", "Window", "Step"])
-            .agg(
-                Avg_CV_Acc=("Avg_CV_Acc", "mean"),
-                Gap=("Gap", "mean"),
-                Selection_Score=("Selection_Score", "mean"),
-            )
-            .reset_index()
-            .sort_values(["Selection_Score", "Avg_CV_Acc", "Gap"], ascending=[False, False, True])
-        )
-        config_key = str(step_summary.iloc[0]["Config"])
+    config_key = resolve_config_key(root, source_tag, mode, config_overrides)
 
     selected_channels = load_pickle(root / f"selected_channels_{source_tag}.pkl")
     ranked_bands = pd.read_csv(root / f"step3_band_importance_{source_tag}.csv", index_col=0).sort_values(
@@ -199,7 +200,7 @@ def main() -> None:
     y_train = label_to_binary(raw_payload["y_train"])
     y_test = label_to_binary(raw_payload["y_test"])
     results = [run_one(args, mode, y_train, y_test) for mode in parse_list(args.drop_modes)]
-    summary = pd.DataFrame(results).sort_values(["ensemble_cv_acc", "test_acc"], ascending=False)
+    summary = pd.DataFrame(results).sort_values(SUMMARY_SORT_COLUMNS, ascending=False)
     summary_path = args.processed_dir / f"drop_compare_summary_{args.base_tag}_{args.output_run_tag}.csv"
     summary.to_csv(summary_path, index=False)
     print("\nManual-k comparison summary", flush=True)

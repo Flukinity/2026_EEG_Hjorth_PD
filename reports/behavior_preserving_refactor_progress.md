@@ -217,3 +217,77 @@ Finished import-bootstrap consolidation in remaining direct-run scripts.
 ### Notes
 
 - `feature_subset_sweep.py --help` triggered a Matplotlib cache warning because the default user cache directory was not writable. This did not affect project outputs.
+
+## 2026-06-01 Batch 8
+
+### Scope
+
+Started report figure script cleanup.
+
+### Changes
+
+- Added `MODEL_LABEL_MAP` and `format_model_list()` to `scripts/make_report_figures.py`.
+- Replaced duplicated model-label formatting in Figure 5 and Figure 10 table generation.
+
+### Behavior-Preservation Notes
+
+- Formatting output should remain identical for the same model strings.
+- Existing figure files were not regenerated in this batch to avoid overwriting report artifacts during code cleanup.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/make_report_figures.py scripts/rerun_manual_band_k_from_auto.py scripts/run_drop_mode_comparison.py scripts/run_grid_helpers.py scripts/check_pipeline_sanity.py`
+- `make_report_figures.format_model_list()` smoke check.
+
+## 2026-06-01 Batch 9
+
+### Scope
+
+Cleaned `scripts/rerun_manual_band_k_from_auto.py` without changing command behavior.
+
+### Changes
+
+- Reused `parse_list` from `run_drop_mode_comparison.py`.
+- Reused `print_run_banner` from `run_grid_helpers.py`.
+- Extracted `resolve_config_key()`.
+- Added `SUMMARY_SORT_COLUMNS`.
+
+### Behavior-Preservation Notes
+
+- Config resolution sort keys are unchanged.
+- Summary sort columns are unchanged.
+- Subprocess/model/evaluation behavior is unchanged.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/make_report_figures.py scripts/rerun_manual_band_k_from_auto.py scripts/run_drop_mode_comparison.py scripts/run_grid_helpers.py scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/rerun_manual_band_k_from_auto.py --help`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+## 2026-06-01 Batch 10
+
+### Scope
+
+Started the smallest safe split from `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_tagging.py` for pure tag/config parsing helpers.
+- Moved `format_seconds_for_key`, `make_config_key`, `parse_list`, `parse_manual_band_k`, `parse_config_overrides`, `parse_int_list`, and `experiment_tag` into the helper module.
+- Updated `scripts/run_drop_mode_comparison.py`, `scripts/rerun_manual_band_k_from_auto.py`, and `scripts/build_unified_features_from_payload.py` to import those helpers.
+
+### Behavior-Preservation Notes
+
+- Helper bodies were copied without changing parsing, tag naming, or config-key formatting behavior.
+- No preprocessing, feature extraction, split, balancing, model, metric, threshold, voting, or output semantics were edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/build_unified_features_from_payload.py scripts/make_report_figures.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_tagging` parser/tag smoke check.
+- `.venv/bin/python scripts/rerun_manual_band_k_from_auto.py --help`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+### Notes
+
+- Full saved-output refactor comparison was not rerun in this batch to keep the session within the requested scope and avoid extra runtime.

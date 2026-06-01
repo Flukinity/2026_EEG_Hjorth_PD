@@ -176,6 +176,95 @@ Validation:
 - Run an agreed small or saved-output comparison.
 - Compare selected channels, selected bands, config, ensemble candidates, thresholds, predictions, and summary metrics.
 
+#### Step 5 Detailed Extraction Plan
+
+`scripts/run_drop_mode_comparison.py` should be split only in small, reversible batches. Each batch must preserve imports/defaults/call order and pass the saved-output refactor comparison target when applicable.
+
+Batch 5A. Pure naming and parsing helpers:
+
+- Candidate functions:
+  - `format_seconds_for_key`
+  - `make_config_key`
+  - `parse_list`
+  - `parse_manual_band_k`
+  - `parse_config_overrides`
+  - `parse_int_list`
+  - `experiment_tag`
+- Proposed destination: `scripts/pipeline_tagging.py` or `src/eeg_pd_hjorth/experiment_tags.py`.
+- Risk: low, but tag formatting changes would alter filenames and reproducibility. Add direct unit/smoke tests before moving.
+
+Batch 5B. File IO and feature layout helpers:
+
+- Candidate functions:
+  - `load_pickle`
+  - `save_pickle`
+  - `infer_layout`
+  - `band_names`
+  - `channel_names`
+- Proposed destination: `scripts/pipeline_io.py` or existing `src/eeg_pd_hjorth/feature_layout.py` if behavior is exactly preserved.
+- Risk: low-to-medium; layout inference changes can alter reshape assumptions, so compare selected bands/channels and candidate outputs.
+
+Batch 5C. Feature-subset filtering helpers:
+
+- Candidate functions:
+  - `drop_channels_from_feature_db`
+  - `filter_by_channels`
+  - `filter_feature_subset`
+  - `make_subject_table`
+- Proposed destination: `src/eeg_pd_hjorth/feature_selection.py` or `src/eeg_pd_hjorth/feature_layout.py`.
+- Risk: medium; indexing and reshape order are scientifically important. Require shape checks and downstream output comparison.
+
+Batch 5D. Selection-curve helpers:
+
+- Candidate functions:
+  - `select_channel_count`
+  - `curve_elbow_count`
+  - `second_derivative_elbow_count`
+  - `band_elbow_count`
+- Proposed destination: `src/eeg_pd_hjorth/selection_rules.py`.
+- Risk: medium; tie-breaking and min-count behavior must remain exact.
+
+Batch 5E. Model factory and parameter sampling:
+
+- Candidate functions:
+  - `set_enabled_models`
+  - `model_templates_for_importance`
+  - `param_distributions`
+  - `sample_params`
+  - `fit_boosting_model`
+- Proposed destination: `scripts/model_config.py` first, before considering `src/`.
+- Risk: high; random sampler order and model defaults must not change. Require candidate table equality.
+
+Batch 5F. Candidate and ensemble evaluation:
+
+- Candidate functions:
+  - `subject_vote`
+  - `evaluate_candidates`
+  - `select_diverse_ensemble_candidates`
+  - `ensemble_cv`
+  - `final_test`
+- Proposed destination: split only after Batch 5E is stable.
+- Risk: high; threshold, voting, subject aggregation, and metrics must remain exact. Require per-subject prediction equality.
+
+Batch 5G. Orchestration:
+
+- Candidate functions:
+  - `step1_window_search`
+  - `channel_importance`
+  - `band_importance`
+  - `run_one_drop_mode`
+  - `parse_args`
+  - `main`
+- Proposed approach: keep orchestration in `run_drop_mode_comparison.py` until all pure helpers are stable.
+- Risk: highest; this should be the final cleanup stage.
+
+Recommended first actual extraction from this file:
+
+1. Move only Batch 5A parsing/tag helpers.
+2. Add a smoke test that known inputs produce identical tags/parses.
+3. Run `py_compile`, sanity check, and the saved-output refactor comparison target.
+4. Stop if any output differs.
+
 ### Step 6. Notebooks
 
 Targets:
