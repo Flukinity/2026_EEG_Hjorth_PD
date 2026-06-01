@@ -24,6 +24,179 @@ Recent tuning alternates between underfitting and overfitting:
 - The current additive selection score can let one good term compensate too much
   for a weak term.
 
+## Four Main Experiment Tracks
+
+The project currently has four primary model-selection tracks. All four should
+be tuned with the same train-CV-only selection policy so that differences are
+interpretable instead of being artifacts of ad hoc tuning.
+
+1. Original/paper dataset, gradient boosting 3 models:
+   - LGBM, XGB, CatBoost.
+2. Original/paper dataset, all 6 models:
+   - LGBM, XGB, CatBoost, RF, SVM, Logistic Regression.
+3. Expanded/new dataset, gradient boosting 3 models:
+   - LGBM, XGB, CatBoost.
+4. Expanded/new dataset, all 6 models:
+   - LGBM, XGB, CatBoost, RF, SVM, Logistic Regression.
+
+For each track, record:
+
+- dataset condition and train/test institution direction;
+- model set;
+- preprocessing artifact used;
+- adversarial channel-drop mode;
+- band count/rule;
+- channel count/rule;
+- window/step;
+- candidate selection rule;
+- hyperparameter profile;
+- ensemble size/cap rule;
+- seed/stability setting;
+- final frozen validation summary.
+
+Do not compare held-out test accuracy while choosing among these settings.
+Held-out test is only for final reporting after a track is frozen.
+
+## Shared Tuning Policy For All Four Tracks
+
+### Stage 0. Artifact and Leakage Audit
+
+Before tuning each track:
+
+1. Confirm the preprocessing artifact matches the intended dataset condition.
+2. Confirm raw unit handling, filter range, site-wise scaling, and feature
+   layout are the intended frozen choices.
+3. Confirm train/test institution direction.
+4. Confirm subject-wise grouping is used in all validation steps.
+5. Confirm no selected feature, channel, band, threshold, or model choice was
+   chosen from held-out test results.
+
+Stop and ask before changing preprocessing, labels, feature definitions, split
+logic, metric definitions, thresholds, or clinical assumptions.
+
+### Stage 1. Candidate Selection Rule Freeze
+
+Use saved candidate tables first when available. Compare only train-CV-derived
+fields:
+
+- validation accuracy;
+- train-validation gap;
+- fold/seed stability when available;
+- feature count/channel count/band count as a tie-breaker;
+- model simplicity as a tie-breaker.
+
+Candidate rules to compare:
+
+- `additive_current`: current backward-compatible score.
+- `gate_additive`: require minimum validation score, maximum gap, and optional
+  minimum train score before applying additive score.
+- `multiplicative`: require both validation and generalization to be strong by
+  multiplying validation by gap/stability factors.
+- Pareto/near-tie rule: shortlist high-validation candidates, then prefer lower
+  gap and simpler settings inside a small tolerance region.
+
+Recommended freeze rule unless results argue otherwise:
+
+- Use `gate_additive` as the main ranking rule when reasonable gates can be set.
+- Use `multiplicative` as a sensitivity analysis.
+- If both pick the same or near-identical candidate, treat the choice as stable.
+- If they disagree, inspect only train-CV behavior and prefer the candidate with
+  lower gap and better seed/fold stability unless validation loss is clinically
+  or practically large.
+
+### Stage 2. Feature-Complexity Sweep
+
+Run feature-complexity choices before fine hyperparameter tuning, because model
+regularization can hide feature-set problems.
+
+For each track, compare one factor at a time:
+
+1. Channel rule:
+   - cumulative importance thresholds such as 50%, 60%, 70%, 80%;
+   - elbow candidates, including early elbows, but mark extreme values such as
+     very small channel counts as high biological-information-loss risk.
+2. Band count:
+   - manual clinically plausible choices such as 3/4/5;
+   - elbow-derived choices;
+   - avoid using held-out test to decide the count.
+3. Adversarial channel-drop mode:
+   - compare plausible drop modes such as drop4/drop5/drop6/drop7 when the
+     institution classifier remains too strong;
+   - avoid excessive drops that remove likely biological signal unless CV and
+     domain review both support it.
+4. Window/step:
+   - avoid selecting very small steps solely because they create many segments;
+   - prefer settings with good validation, smaller gap, and reasonable segment
+     density.
+
+Freeze feature-complexity settings before broad hyperparameter fine tuning.
+
+### Stage 3. Hyperparameter Fine Tuning
+
+After Stage 1-2 are frozen for a track:
+
+1. Start from the current best profile.
+2. Adjust regularization in narrow bands rather than jumping between very strict
+   and very loose ranges.
+3. Tune one axis at a time when possible:
+   - learning rate / estimator count or early stopping;
+   - depth/leaves;
+   - row/column subsampling;
+   - L1/L2 or model-specific regularization;
+   - class weighting only if approved and justified.
+4. For all6 tracks, tune the added model families rather than forcing GB3-tuned
+   assumptions onto RF/SVM/LogReg.
+5. Keep the selection rule fixed while comparing parameter profiles.
+
+Suggested stop criteria for each track:
+
+- Best candidate improves frozen train-CV selection score by less than about
+  0.5-1.0 percentage point across a narrow sweep; or
+- validation improvement comes with a clearly unacceptable gap increase; or
+- seed stability does not improve; or
+- two consecutive controlled sweeps do not change the chosen candidate class or
+  validation range meaningfully.
+
+### Stage 4. Ensemble Rule Freeze
+
+Only after feature and hyperparameter settings are fixed:
+
+- compare small ensemble sizes such as 3, 5, 7;
+- decide whether to cap per model type;
+- for all6, do not force one model from each family unless it wins under the
+  same selection rule;
+- prefer smaller ensembles when validation is near-tied and stability is not
+  worse.
+
+### Stage 5. Seed Stability and Final Freeze
+
+For each track:
+
+1. Run 3-5 seeds when compute budget allows.
+2. Record mean, minimum, and standard deviation of subject-wise CV metrics.
+3. Freeze:
+   - preprocessing artifact;
+   - adversarial drop mode;
+   - band rule/count;
+   - channel rule/count;
+   - window/step;
+   - candidate selection rule;
+   - hyperparameter profile;
+   - ensemble rule.
+4. Only then run held-out test for final reporting.
+
+### Stage 6. Cross-Track Comparison
+
+After all four tracks are frozen:
+
+- compare validation first, held-out test second;
+- separate dataset effect from model-set effect:
+  - original GB3 vs original all6 estimates model-set effect on original data;
+  - expanded GB3 vs expanded all6 estimates model-set effect on expanded data;
+  - original GB3 vs expanded GB3 estimates dataset effect under GB3;
+  - original all6 vs expanded all6 estimates dataset effect under all6.
+- Do not reinterpret tuning choices after seeing final held-out test results.
+
 ## Literature-Informed Plan
 
 ### Batch T1. Freeze A Safer Candidate Selection Rule
