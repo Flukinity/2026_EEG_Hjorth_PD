@@ -656,3 +656,33 @@ Moved ensemble candidate selection and ensemble cross-validation out of `scripts
 ### Notes
 
 - The smoke check and saved-output run emitted Matplotlib cache-directory warnings; these did not affect project outputs.
+
+## 2026-06-01 Batch 24
+
+### Scope
+
+Moved final held-out test evaluation out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_final_eval.py`.
+- Moved `final_test`.
+- Updated saved-ensemble and manual-rerun scripts to import `final_test` from the new module.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing feature subset layout, channel/band index lookup, train segment construction, model fitting call, subject vote aggregation, threshold rule, prediction table schema, classification report settings, CSV output, or return values.
+- No parameter distributions, model fitting behavior, ensemble selection, preprocessing, feature extraction definition, split policy, or metric definitions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_final_eval.py scripts/pipeline_ensemble.py scripts/pipeline_candidate_eval.py scripts/pipeline_training.py scripts/pipeline_params.py scripts/pipeline_importance.py scripts/pipeline_window_search.py scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_final_eval.final_test` synthetic fixture smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck8 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+- Baseline vs `refactorcheck8` comparison passed for 41 saved CSV outputs.
+
+### Notes
+
+- The saved-output run emitted sklearn feature-name warnings that were previously hidden indirectly by importing `run_drop_mode_comparison.py`; this is output noise from the refactor boundary, not a saved-result change.

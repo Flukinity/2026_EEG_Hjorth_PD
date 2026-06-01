@@ -16,11 +16,11 @@ from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 from pipeline_candidate_eval import evaluate_candidates
 from pipeline_ensemble import ensemble_cv, select_diverse_ensemble_candidates
 from pipeline_features import filter_feature_subset
+from pipeline_final_eval import final_test
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
 from pipeline_tagging import parse_config_overrides, parse_list, parse_manual_band_k
 from run_grid_helpers import print_run_banner
 from run_drop_mode_comparison import (
-    final_test,
     sample_params,
     set_enabled_models,
 )
