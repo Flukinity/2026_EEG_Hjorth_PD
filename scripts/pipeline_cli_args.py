@@ -213,3 +213,39 @@ def parse_compare_refactor_outputs_args() -> argparse.Namespace:
         help="Comma-separated glob patterns when comparing directories.",
     )
     return parser.parse_args()
+
+
+def parse_adversarial_channel_ranking_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Rank domain-separating channels across window/step configs.")
+    parser.add_argument("--features", type=Path, required=True)
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--output-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--max-drop", type=int, default=7)
+    parser.add_argument("--max-configs", type=int, default=20)
+    parser.add_argument("--drop-channels", default="", help="Comma-separated 0-based channels to remove before AUC evaluation.")
+    parser.add_argument("--recursive-drop", action="store_true", help="Drop channels one by one, re-ranking after each drop.")
+    parser.add_argument(
+        "--target-mean-auc",
+        type=float,
+        default=None,
+        help="Stop recursive dropping once mean adversarial AUC is at or below this value.",
+    )
+    return parser.parse_args()
+
+
+def parse_feature_subset_sweep_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Diagnostic train-CV sweep over channel and band subset sizes.")
+    parser.add_argument("--features", type=Path, required=True)
+    parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
+    parser.add_argument("--step1-results", type=Path, required=True)
+    parser.add_argument("--channels", type=Path, required=True)
+    parser.add_argument("--bands", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--config", default=None, help="Window/step config such as w60_s30. Defaults to best Step 1 row.")
+    parser.add_argument("--ch-grid", default="20,25,30,35")
+    parser.add_argument("--band-grid", default="2,3,4,5")
+    parser.add_argument("--cv-splits", type=int, default=5)
+    parser.add_argument("--random-state", type=int, default=42)
+    parser.add_argument("--overfit-penalty-weight", type=float, default=0.50)
+    parser.add_argument("--subset-penalty-weight", type=float, default=0.01)
+    return parser.parse_args()

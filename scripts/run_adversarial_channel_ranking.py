@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import pickle
 from pathlib import Path
 
@@ -14,6 +13,7 @@ from script_bootstrap import add_project_paths
 
 PROJECT_ROOT = add_project_paths(__file__)
 
+from pipeline_cli_args import parse_adversarial_channel_ranking_args
 from pipeline_runtime import configure_runtime
 
 configure_runtime()
@@ -192,16 +192,7 @@ def run_recursive_drop(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Rank domain-separating channels across window/step configs.")
-    parser.add_argument("--features", type=Path, required=True)
-    parser.add_argument("--tag", required=True)
-    parser.add_argument("--output-dir", type=Path, default=Path("data/processed"))
-    parser.add_argument("--max-drop", type=int, default=7)
-    parser.add_argument("--max-configs", type=int, default=20)
-    parser.add_argument("--drop-channels", default="", help="Comma-separated 0-based channels to remove before AUC evaluation.")
-    parser.add_argument("--recursive-drop", action="store_true", help="Drop channels one by one, re-ranking after each drop.")
-    parser.add_argument("--target-mean-auc", type=float, default=None, help="Stop recursive dropping once mean adversarial AUC is at or below this value.")
-    args = parser.parse_args()
+    args = parse_adversarial_channel_ranking_args()
 
     feature_db = load_pickle(args.features)
     configs = [key for key in feature_db.keys() if key != "common_channels"][: args.max_configs]

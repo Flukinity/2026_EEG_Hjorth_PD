@@ -395,6 +395,30 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 34
+
+### Scope
+
+Moved the last non-helper script argument parsers into the shared CLI helper.
+
+### Changes
+
+- Added parser helpers for `run_adversarial_channel_ranking.py` and `feature_subset_sweep.py`.
+- Added `feature_subset_sweep.py` to `scripts/check_cli_help.py`.
+
+### Behavior-Preservation Notes
+
+- This is parser-only cleanup. Adversarial channel ranking, recursive drop behavior, feature-subset sweep logic, model choices, metrics, selection scores, file naming, and defaults were intentionally left unchanged.
+- Before/after `--help` output was compared for both scripts.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/run_adversarial_channel_ranking.py scripts/feature_subset_sweep.py scripts/check_cli_help.py`
+- `diff -u` before/after `--help` output for the two scripts
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 33
 
 ### Scope

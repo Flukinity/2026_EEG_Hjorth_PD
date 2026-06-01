@@ -13,6 +13,7 @@ CLI_SCRIPTS = [
     "scripts/run_drop_mode_comparison.py",
     "scripts/rerun_manual_band_k_from_auto.py",
     "scripts/evaluate_saved_ensemble_variants.py",
+    "scripts/feature_subset_sweep.py",
     "scripts/run_adversarial_channel_ranking.py",
     "scripts/run_all6_candidate_tuning.py",
     "scripts/run_candidate_stability.py",

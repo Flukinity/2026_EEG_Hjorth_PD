@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import pickle
 from pathlib import Path
 
@@ -19,6 +18,7 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
+from pipeline_cli_args import parse_feature_subset_sweep_args
 
 
 def parse_int_grid(value: str) -> list[int]:
@@ -235,23 +235,5 @@ def run_sweep(args: argparse.Namespace) -> None:
     print(f"Saved: {summary_path}")
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Diagnostic train-CV sweep over channel and band subset sizes.")
-    parser.add_argument("--features", type=Path, required=True)
-    parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
-    parser.add_argument("--step1-results", type=Path, required=True)
-    parser.add_argument("--channels", type=Path, required=True)
-    parser.add_argument("--bands", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--config", default=None, help="Window/step config such as w60_s30. Defaults to best Step 1 row.")
-    parser.add_argument("--ch-grid", default="20,25,30,35")
-    parser.add_argument("--band-grid", default="2,3,4,5")
-    parser.add_argument("--cv-splits", type=int, default=5)
-    parser.add_argument("--random-state", type=int, default=42)
-    parser.add_argument("--overfit-penalty-weight", type=float, default=0.50)
-    parser.add_argument("--subset-penalty-weight", type=float, default=0.01)
-    return parser.parse_args()
-
-
 if __name__ == "__main__":
-    run_sweep(parse_args())
+    run_sweep(parse_feature_subset_sweep_args())
