@@ -57,6 +57,108 @@ For each track, record:
 Do not compare held-out test accuracy while choosing among these settings.
 Held-out test is only for final reporting after a track is frozen.
 
+## Token/Compute-Aware Execution Queue
+
+Use this queue when continuing work with limited tokens or limited overnight
+compute. Prefer saved-output analysis before launching new training.
+
+### Principle
+
+The final settings may differ across tracks because dataset size, institution
+direction, and model families differ. What must be shared is the selection
+policy, not the selected values.
+
+Shared policy:
+
+- use subject-wise train-CV only for tuning;
+- use the same candidate-selection rule family;
+- evaluate window/step, channel rule, band rule, hyperparameters, and ensemble
+  rule in the same order;
+- freeze each stage before moving to the next;
+- run held-out test only after the full track is frozen.
+
+Track-specific outputs may differ:
+
+- final window/step;
+- channel count and channel list;
+- band count and band list;
+- adversarial drop mode;
+- model-family composition;
+- hyperparameters;
+- ensemble size/cap rule.
+
+### Current Track Labels
+
+Use stable labels in filenames and reports:
+
+| Track ID | Dataset condition | Model set | Purpose |
+| --- | --- | --- | --- |
+| `orig_gb3` | Original/paper dataset | LGBM, XGB, CatBoost | Paper-faithful GB baseline |
+| `orig_all6` | Original/paper dataset | GB3 + RF, SVM, LogReg | Model-family expansion on original data |
+| `expanded_gb3` | Expanded/new dataset | LGBM, XGB, CatBoost | Main expanded-data GB baseline |
+| `expanded_all6` | Expanded/new dataset | GB3 + RF, SVM, LogReg | Model-family expansion on expanded data |
+
+### Minimal Next Pass
+
+1. Inventory saved candidate/result files for all four tracks.
+2. Re-score available candidate tables with:
+   - `additive_current`;
+   - `gate_additive`;
+   - `multiplicative`.
+3. For each track, record whether the top candidate is stable across scoring
+   rules.
+4. Only launch new training for missing or unstable tracks.
+5. If training is needed, run one track at a time in this order:
+   - `expanded_gb3`;
+   - `expanded_all6`;
+   - `orig_gb3`;
+   - `orig_all6`.
+
+Rationale for order:
+
+- expanded tracks are currently the active reporting direction;
+- GB3 is cheaper and easier to interpret than all6;
+- original tracks are important for paper comparison but should reuse the same
+  frozen selection policy once chosen.
+
+### Per-Track Checklist
+
+For each track, fill this before final test reporting:
+
+| Field | `orig_gb3` | `orig_all6` | `expanded_gb3` | `expanded_all6` |
+| --- | --- | --- | --- | --- |
+| Preprocessing artifact audited | TODO | TODO | TODO | TODO |
+| Train/test direction audited | TODO | TODO | TODO | TODO |
+| Subject-wise CV confirmed | TODO | TODO | TODO | TODO |
+| Candidate table available | TODO | TODO | TODO | TODO |
+| Selection rule chosen | TODO | TODO | TODO | TODO |
+| Window/step frozen | TODO | TODO | TODO | TODO |
+| Drop mode frozen | TODO | TODO | TODO | TODO |
+| Channel rule/count frozen | TODO | TODO | TODO | TODO |
+| Band rule/count frozen | TODO | TODO | TODO | TODO |
+| Hyperparameter profile frozen | TODO | TODO | TODO | TODO |
+| Ensemble rule frozen | TODO | TODO | TODO | TODO |
+| Seed stability checked | TODO | TODO | TODO | TODO |
+| Final test run after freeze | TODO | TODO | TODO | TODO |
+
+### Suggested Selection Defaults To Test
+
+Do not treat these as final until checked on saved train-CV tables:
+
+- main rule candidate: `gate_additive`;
+- sensitivity rule: `multiplicative`;
+- validation gate: start near the lower bound of currently acceptable CV
+  performance for that track, not from held-out test;
+- gap gate: start from the range where previous runs stopped looking obviously
+  overfit;
+- train-accuracy minimum: use only as an underfitting guard, not as a way to
+  reward memorization.
+
+If `gate_additive` and `multiplicative` pick the same or near-identical
+candidate, freeze `gate_additive` for interpretability and report
+`multiplicative` as a sensitivity check. If they disagree, do not use the
+held-out test to break the tie.
+
 ## Shared Tuning Policy For All Four Tracks
 
 ### Stage 0. Artifact and Leakage Audit
