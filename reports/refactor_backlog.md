@@ -71,7 +71,8 @@ The corresponding refactor-check tag is `manualk_refactor_check`, and the compar
 
 ## Current Untracked Files To Review Later
 
-- `Codex Refactoring Overnight Instructio.md`
-- `reports/eeg_pd_figures.docx`
-- `reports/figures/`
-- `reports/run_logs/`
+- Duplicate/generated artifacts are now ignored by `.gitignore` rather than deleted:
+  - `Codex Refactoring Overnight Instructio.md` is byte-identical to tracked `REFRACTOR_OVERNIGHT.md`.
+  - `reports/eeg_pd_figures.docx` is a generated Word artifact; tracked `reports/eeg_pd_figures_methods.docx` remains the report draft.
+  - `reports/figures/` contains generated review figures.
+  - `reports/run_logs/` contains refactor check logs.

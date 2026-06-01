@@ -26,6 +26,10 @@ eeg_pd_newdata/data/
 
 # Generated reports can be large; keep notebooks as the source of truth.
 *.html
+reports/run_logs/
+reports/figures/
+reports/eeg_pd_figures.docx
+Codex Refactoring Overnight Instructio.md
 
 # Keep papers local unless explicitly added with -f.
 *.pdf
