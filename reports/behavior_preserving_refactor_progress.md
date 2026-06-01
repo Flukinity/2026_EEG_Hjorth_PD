@@ -291,3 +291,31 @@ Started the smallest safe split from `scripts/run_drop_mode_comparison.py`.
 ### Notes
 
 - Full saved-output refactor comparison was not rerun in this batch to keep the session within the requested scope and avoid extra runtime.
+
+## 2026-06-01 Batch 11
+
+### Scope
+
+Continued the next small split from `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_io.py` for pickle IO and feature-layout helpers.
+- Moved `load_pickle`, `save_pickle`, `infer_layout`, `band_names`, and `channel_names` into the helper module.
+- Updated direct users to import these helpers from `pipeline_io`.
+
+### Behavior-Preservation Notes
+
+- Helper bodies were copied without changing pickle behavior, layout inference, band naming, or channel naming.
+- No preprocessing, feature extraction, split, balancing, model, metric, threshold, voting, or output semantics were edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/build_unified_features_from_payload.py scripts/evaluate_saved_ensemble_variants.py scripts/make_report_figures.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_io` pickle/layout smoke check.
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --help`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+### Notes
+
+- Full saved-output refactor comparison was still deferred because this batch only moved pure helper bodies.

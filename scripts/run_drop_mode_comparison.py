@@ -4,7 +4,6 @@ import argparse
 import copy
 import json
 import os
-import pickle
 import warnings
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
+from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
 from pipeline_tagging import (
     experiment_tag,
     format_seconds_for_key,
@@ -66,34 +66,6 @@ def set_enabled_models(model_set: str) -> None:
         ENABLED_MODEL_TYPES = ALL6_MODEL_TYPES.copy()
     else:
         raise ValueError(f"Unknown model set: {model_set!r}")
-
-
-def load_pickle(path: Path):
-    with path.open("rb") as f:
-        return pickle.load(f)
-
-
-def save_pickle(value, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("wb") as f:
-        pickle.dump(value, f)
-
-
-def infer_layout(feature_db: dict, config_key: str) -> tuple[int, int, int]:
-    n_channels = len(feature_db["common_channels"])
-    feature_dim = feature_db[config_key]["jim"][0].shape[1]
-    if feature_dim % (n_channels * 3) != 0:
-        raise ValueError(f"Feature layout mismatch: feature_dim={feature_dim}, channels={n_channels}")
-    n_bands = feature_dim // (n_channels * 3)
-    return n_bands, n_channels, feature_dim
-
-
-def band_names(n_bands: int) -> list[str]:
-    return [f"{2 * i}-{2 * i + 2}Hz" for i in range(n_bands)]
-
-
-def channel_names(n_channels: int) -> list[str]:
-    return [f"Channel_{i + 1}" for i in range(n_channels)]
 
 
 def drop_channels_from_feature_db(base_db: dict, drop_indices: list[int]) -> dict:
