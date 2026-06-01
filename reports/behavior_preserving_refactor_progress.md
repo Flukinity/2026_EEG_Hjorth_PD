@@ -515,3 +515,30 @@ Moved channel-importance calculation out of `scripts/run_drop_mode_comparison.py
 ### Notes
 
 - The fixture smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+
+## 2026-06-01 Batch 19
+
+### Scope
+
+Finished importance-step extraction by moving band-importance calculation.
+
+### Changes
+
+- Moved `band_importance` into `scripts/pipeline_importance.py`.
+- Removed now-unused imports from `scripts/run_drop_mode_comparison.py`.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing selected-channel filtering, subject aggregation option, StratifiedGroupKFold setup, subject-level validation voting, feature-importance summation over bands, accuracy weighting, elbow band selection, CSV output, or return values.
+- No preprocessing, feature extraction definition, split policy, balancing, model hyperparameters, metric definitions, threshold rules, or voting semantics were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_importance.py scripts/pipeline_window_search.py scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `band_importance` synthetic fixture smoke check with a dummy model factory.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- The fixture smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
