@@ -4,6 +4,10 @@ from __future__ import annotations
 import argparse
 import pickle
 
+from script_bootstrap import add_project_paths
+
+add_project_paths(__file__)
+
 from eeg_pd_hjorth.payload import normalize_payload
 
 

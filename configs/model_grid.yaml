@@ -1,0 +1,60 @@
+project:
+  name: eeg_pd_hjorth_gdbm
+  random_seed: 42
+
+dataset:
+  name: unknown
+  source: unknown
+  label_column: unknown
+  subject_id_column: unknown
+  class_names:
+    - HC
+    - PD
+  class_ratio_adjustment: unknown
+  notes: "Template only. Active model grids remain in scripts/notebooks."
+
+preprocessing:
+  steps: []
+  leakage_safe: unknown
+
+features:
+  type: hjorth
+  parameters:
+    activity: true
+    mobility: true
+    complexity: true
+
+split:
+  method: unknown
+  test_size: unknown
+  stratify: unknown
+  seed: 42
+
+model:
+  name: unknown
+  hyperparameters: {}
+  candidate_families:
+    gb3:
+      - LGBM
+      - XGB
+      - CatBoost
+    all_model_pool:
+      - LGBM
+      - XGB
+      - CatBoost
+      - RF
+      - SVM
+      - LogReg
+
+evaluation:
+  metrics:
+    - accuracy
+    - sensitivity
+    - specificity
+    - precision
+    - f1
+    - roc_auc
+  selection_score:
+    use: unknown
+    formula: unknown
+

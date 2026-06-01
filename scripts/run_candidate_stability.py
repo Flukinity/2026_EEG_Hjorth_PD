@@ -5,11 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pandas as pd
+from run_grid_helpers import concat_and_sort, parse_ints, print_run_banner, read_summary_with_grid_metadata
 
 
-def parse_ints(value: str) -> list[int]:
-    return [int(part.strip()) for part in value.split(",") if part.strip()]
+SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
+SUMMARY_OUTPUT_NAME = "candidate_seed_stability_drop7_w40_s20.csv"
 
 
 def main() -> None:
@@ -47,20 +47,14 @@ def main() -> None:
                 "--base-seed",
                 str(seed),
             ]
-            print("\n" + "=" * 80, flush=True)
-            print(f"Stability run: n_candidates={n_candidates}, seed={seed}", flush=True)
-            print("=" * 80, flush=True)
+            print_run_banner(f"Stability run: n_candidates={n_candidates}, seed={seed}")
             subprocess.run(cmd, check=True)
 
             summary_path = args.processed_dir / f"{args.summary_prefix}_{output_run_tag}.csv"
-            summary = pd.read_csv(summary_path)
-            summary["n_candidates"] = n_candidates
-            summary["base_seed"] = seed
-            rows.append(summary)
+            rows.append(read_summary_with_grid_metadata(summary_path, n_candidates=n_candidates, seed=seed))
 
-    out = pd.concat(rows, ignore_index=True)
-    out = out.sort_values(["ensemble_cv_acc", "test_acc"], ascending=False)
-    out_path = args.processed_dir / "candidate_seed_stability_drop7_w40_s20.csv"
+    out = concat_and_sort(rows, SUMMARY_SORT_COLUMNS)
+    out_path = args.processed_dir / SUMMARY_OUTPUT_NAME
     out.to_csv(out_path, index=False)
 
     metric_cols = [

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import pickle
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,10 +14,9 @@ from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_ROOT = PROJECT_ROOT / "src"
-if str(SRC_ROOT) not in sys.path:
-    sys.path.insert(0, str(SRC_ROOT))
+from script_bootstrap import add_project_paths
+
+PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 

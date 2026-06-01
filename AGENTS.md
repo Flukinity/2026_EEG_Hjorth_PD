@@ -18,12 +18,18 @@ For exploratory work, still state the planned experimental factor before changin
 ## Core Rules
 
 - Change one experimental factor at a time.
+- Do not change preprocessing, feature extraction, model, and evaluation logic in one commit.
+- Always record config path and random seed for each experiment.
 - Establish a simple baseline before complex models.
 - The test set must not be used for tuning, model selection, feature engineering, threshold selection, or debugging.
 - Preserve patient-level split unless the user explicitly approves otherwise.
 - Fit preprocessing only on training data unless the user explicitly approves a different research protocol.
 - Check leakage whenever data, labels, features, splits, preprocessing, or evaluation changes.
 - Do not change label definition, feature definition, split logic, metric definitions, or clinical assumptions without asking the user.
+- Before performance tuning, confirm the baseline result is reproducible.
+- Keep reports free of unresolved meta-comments such as "needs professor confirmation" or "should be done next"; move those notes to handoff/status docs instead.
+- Distinguish original dataset results from expanded dataset results in all outputs.
+- Do not overwrite existing result files without explicit confirmation.
 - If the user asks for something that violates these rules, warn once clearly and propose a safer alternative.
 - If a faster shortcut changes the research logic, ask before doing it.
 

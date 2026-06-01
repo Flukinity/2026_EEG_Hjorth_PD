@@ -3,6 +3,81 @@
 This repository contains notebooks and shared utilities for PD vs control EEG
 classification using band-filtered Hjorth parameters.
 
+## Project Overview
+
+This project studies EEG-based Parkinson's disease (PD) vs healthy control (HC)
+classification using Hjorth Activity, Mobility, and Complexity features. The
+current workflow emphasizes subject-level validation, institution-held-out test
+sets, and explicit separation between original/paper-like results and expanded
+Iowa/UI-train vs Jim/UNM-test results.
+
+## Dataset Description
+
+Two analysis groups are currently documented:
+
+- Original/paper-like split: used for Figures 1-5.
+- Expanded split: Iowa/UI training cohort and Jim/UNM held-out test cohort, used
+  for Figures 6-10.
+
+Raw data are local and ignored by git. Important generated artifacts live under
+`data/processed/`, also ignored by git.
+
+## Original Dataset vs Expanded Dataset
+
+Do not mix original and expanded outputs. The expanded dataset differs in cohort
+composition, train/test direction, and class-ratio handling. Report captions,
+filenames, metrics, and claims should state which dataset group is being used.
+
+## Pipeline
+
+The active analysis pipeline is:
+
+1. Raw EEG loading and unit harmonization where needed.
+2. 0.3-30 Hz filtering.
+3. Site-wise robust scaling.
+4. 0-30 Hz 2-Hz band layout.
+5. Hjorth feature extraction.
+6. Window/step selection using subject-wise CV.
+7. Adversarial channel review/removal for site dependence.
+8. Channel and band selection.
+9. Subject-level model training, ensemble voting, and held-out testing.
+
+## Reproducing Experiments
+
+The full experiments can be expensive and should not be rerun casually. Use saved
+outputs for report editing when possible. Lightweight checks:
+
+```bash
+.venv/bin/python scripts/check_pipeline_sanity.py
+.venv/bin/python -m py_compile scripts/*.py
+pytest
+```
+
+Report artifacts can be regenerated with:
+
+```bash
+.venv/bin/python scripts/make_report_figures.py
+/Users/flukinity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/build_report_docx.py
+```
+
+## Results Structure
+
+- `reports/report_figures/figure1_...` through `figure5_...`: original/paper-like figures.
+- `reports/report_figures/figure6_...` through `figure10_...`: expanded split figures.
+- `reports/report_figures/figure_captions.md`: caption source text.
+- `reports/eeg_pd_figures_methods.docx`: Word draft for report editing.
+- `reports/document_editing_handoff.md`: handoff file for continuing report editing.
+- `reports/current_project_map.md`: repository map created during refactor documentation.
+- `reports/refactor_baseline.md`: saved-output baseline for refactor safety.
+
+## Notes on Reproducibility
+
+- Do not use the held-out institution test set for tuning, feature selection,
+  threshold selection, model selection, or debugging.
+- Keep validation subject-wise.
+- Preserve exact filename tags when tracing a result.
+- Mark uncertain details as unknown rather than inferring them.
+
 ## Current Baseline Assumptions
 
 - The paper-like raw data lives under `data/raw/paper_original/`.

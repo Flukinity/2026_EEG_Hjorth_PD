@@ -4,18 +4,14 @@ import argparse
 import ast
 import json
 import re
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_ROOT = PROJECT_ROOT / "src"
-SCRIPT_ROOT = PROJECT_ROOT / "scripts"
-for path in [SRC_ROOT, SCRIPT_ROOT]:
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
+from script_bootstrap import add_project_paths
+
+PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 from run_drop_mode_comparison import (
@@ -28,6 +24,14 @@ from run_drop_mode_comparison import (
     load_pickle,
     select_diverse_ensemble_candidates,
 )
+
+
+DEFAULT_MIN_VAL_DELTA = 0.08
+DEFAULT_MAX_GAP = 0.24
+DEFAULT_THRESHOLD_POLICY = "majority"
+ENSEMBLE_SIZE_RANGE = range(3, 8)
+MODEL_FAMILY_CAPS = [(0, "nocap"), (2, "cap2")]
+SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
 
 
 def parse_numpy_repr(value: str) -> dict:
@@ -74,8 +78,8 @@ def threshold_test_sensitivity(predictions: pd.DataFrame) -> pd.DataFrame:
 
 def run_variant(args: argparse.Namespace, candidate_df: pd.DataFrame, params_by_model: dict, variant: dict) -> dict:
     root = args.processed_dir
-    tag = args.tag
-    out_tag = f"{tag}_{variant['name']}"
+    output_tag = args.output_tag or args.tag
+    out_tag = f"{output_tag}_{variant['name']}"
 
     raw = normalize_payload(load_pickle(args.raw_payload))
     y_train = label_to_binary(raw["y_train"])
@@ -157,11 +161,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
     parser.add_argument("--tag", default="0p3_30hz_0_30hz_drop7_cfg_w40_s20_full")
+    parser.add_argument("--output-tag", default="", help="Optional output tag to avoid overwriting baseline variant files.")
     parser.add_argument("--feature-tag", default="0p3_30hz_0_30hz_drop7_cfg_w40_s20_q25")
     parser.add_argument("--config", default="w40_s20")
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
     return parser.parse_args()
+
+
+def build_default_variants() -> list[dict]:
+    variants = []
+    for ens_num in ENSEMBLE_SIZE_RANGE:
+        for max_per_model_type, label in MODEL_FAMILY_CAPS:
+            variants.append(
+                {
+                    "name": f"ens{ens_num}_{label}_majority",
+                    "ens_num": ens_num,
+                    "min_val_delta": DEFAULT_MIN_VAL_DELTA,
+                    "max_gap": DEFAULT_MAX_GAP,
+                    "max_per_model_type": max_per_model_type,
+                    "threshold": DEFAULT_THRESHOLD_POLICY,
+                }
+            )
+    return variants
 
 
 def main() -> None:
@@ -170,25 +192,14 @@ def main() -> None:
     candidate_df = pd.read_csv(root / f"step4_candidate_scores_{args.tag}.csv")
     params_by_model = params_from_candidate_table(candidate_df)
 
-    variants = []
-    for ens_num in range(3, 8):
-        for max_per_model_type, label in [(0, "nocap"), (2, "cap2")]:
-            variants.append(
-                {
-                    "name": f"ens{ens_num}_{label}_majority",
-                    "ens_num": ens_num,
-                    "min_val_delta": 0.08,
-                    "max_gap": 0.24,
-                    "max_per_model_type": max_per_model_type,
-                    "threshold": "majority",
-                }
-            )
+    variants = build_default_variants()
     rows = []
     for variant in variants:
         print(f"Running ensemble variant: {variant['name']}", flush=True)
         rows.append(run_variant(args, candidate_df, params_by_model, variant))
-    summary = pd.DataFrame(rows).sort_values(["ensemble_cv_acc", "test_acc"], ascending=False)
-    out = root / f"ensemble_variant_summary_{args.tag}.csv"
+    summary = pd.DataFrame(rows).sort_values(SUMMARY_SORT_COLUMNS, ascending=False)
+    output_tag = args.output_tag or args.tag
+    out = root / f"ensemble_variant_summary_{output_tag}.csv"
     summary.to_csv(out, index=False)
     print("\nEnsemble variant summary")
     print(summary.to_string(index=False), flush=True)

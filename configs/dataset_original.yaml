@@ -1,0 +1,51 @@
+project:
+  name: eeg_pd_hjorth_gdbm
+  random_seed: 42
+
+dataset:
+  name: original_or_paper_like
+  source: data/raw/paper_original
+  label_column: unknown
+  subject_id_column: unknown
+  class_names:
+    - HC
+    - PD
+  class_ratio_adjustment: unknown
+  notes: "Figures 1-5. Verify exact payload tag before running."
+
+preprocessing:
+  steps:
+    - 0.3-30 Hz filtering
+    - site-wise robust scaling
+    - 0-30 Hz 2-Hz band layout
+  leakage_safe: unknown
+
+features:
+  type: hjorth
+  parameters:
+    activity: true
+    mobility: true
+    complexity: true
+
+split:
+  method: institution_held_out
+  test_size: unknown
+  stratify: unknown
+  seed: 42
+
+model:
+  name: unknown
+  hyperparameters: {}
+
+evaluation:
+  metrics:
+    - accuracy
+    - sensitivity
+    - specificity
+    - precision
+    - f1
+    - roc_auc
+  selection_score:
+    use: unknown
+    formula: unknown
+

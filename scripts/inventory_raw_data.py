@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import argparse
 
+from script_bootstrap import add_project_paths
+
+add_project_paths(__file__)
+
 from eeg_pd_hjorth.raw_inventory import inventory_dataframe, summarize_inventory
 
 

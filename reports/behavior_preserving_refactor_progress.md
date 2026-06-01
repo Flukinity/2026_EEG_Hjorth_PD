@@ -1,0 +1,219 @@
+# Behavior-Preserving Refactor Progress
+
+## 2026-06-01 Batch 1
+
+### Scope
+
+Started with validation infrastructure and low-risk helper extraction only.
+
+### Changes
+
+- Added `reports/behavior_preserving_refactor_plan.md`.
+- Added `scripts/compare_refactor_outputs.py` for read-only CSV/JSON/PKL comparison.
+- Refactored `scripts/evaluate_saved_ensemble_variants.py` to extract ensemble variant constants and `build_default_variants()`.
+- Refactored `scripts/check_pipeline_sanity.py` to separate config-template checks from general path checks.
+
+### Behavior-Preservation Notes
+
+- No preprocessing, feature extraction, split, balancing, model, threshold, voting, or metric logic was changed.
+- The `evaluate_saved_ensemble_variants.py` variant list remains:
+  - `ens3_nocap_majority`
+  - `ens3_cap2_majority`
+  - `ens4_nocap_majority`
+  - `ens4_cap2_majority`
+  - `ens5_nocap_majority`
+  - `ens5_cap2_majority`
+  - `ens6_nocap_majority`
+  - `ens6_cap2_majority`
+  - `ens7_nocap_majority`
+  - `ens7_cap2_majority`
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `.venv/bin/python scripts/compare_refactor_outputs.py <same CSV> <same CSV>`
+- `.venv/bin/python scripts/compare_refactor_outputs.py <same JSON> <same JSON>`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+## 2026-06-01 Batch 2
+
+### Scope
+
+Selected an executable before/after comparison target and made the evaluator write to a separate output tag.
+
+### Changes
+
+- Added `--output-tag` to `scripts/evaluate_saved_ensemble_variants.py`.
+- Documented the first before/after target in `reports/behavior_preserving_refactor_plan.md`.
+
+### Behavior-Preservation Notes
+
+- Default behavior is unchanged because `--output-tag` defaults to empty and falls back to `--tag`.
+- Existing baseline outputs are not overwritten when `--output-tag` is provided.
+
+### Planned Comparison Command
+
+```bash
+.venv/bin/python scripts/evaluate_saved_ensemble_variants.py \
+  --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 \
+  --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck \
+  --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto \
+  --config w60_s30 \
+  --early 45
+```
+
+### Completed Comparison
+
+- Ran the planned command with output tag `0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck`.
+- Compared baseline and refactorcheck summary CSVs.
+- Compared all per-variant files for:
+  - `step4_ensemble_candidates`
+  - `step4_ensemble_threshold_cv`
+  - `test_subject_predictions`
+  - `test_threshold_sensitivity`
+
+### Result
+
+- All comparisons passed.
+- This confirms that the `evaluate_saved_ensemble_variants.py` helper extraction and `--output-tag` addition preserved outputs for the selected validation target.
+
+### Next Safe Target
+
+- Continue with report/inspection scripts only:
+  - `scripts/build_report_docx.py`
+  - `scripts/make_report_figures.py`
+  - `scripts/inventory_raw_data.py`
+  - `scripts/audit_raw_payload.py`
+
+Avoid `scripts/run_drop_mode_comparison.py` until a concrete before/after comparison target is selected.
+
+## 2026-06-01 Batch 3
+
+### Scope
+
+Cleaned duplicated orchestration helpers in candidate-grid scripts.
+
+### Changes
+
+- Added `scripts/run_grid_helpers.py`.
+- Updated `scripts/run_candidate_stability.py` to use shared helpers for integer-grid parsing, banner output, summary annotation, and sorting.
+- Updated `scripts/run_all6_candidate_tuning.py` to use the same helpers.
+
+### Behavior-Preservation Notes
+
+- Subprocess command arguments are unchanged.
+- Summary output filenames are unchanged.
+- Sort columns are unchanged.
+- No tuning run was launched for this batch.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/run_grid_helpers.py scripts/run_candidate_stability.py scripts/run_all6_candidate_tuning.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `run_grid_helpers.parse_ints()` smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+## 2026-06-01 Batch 4
+
+### Scope
+
+Consolidated direct-script import path setup.
+
+### Changes
+
+- Added `scripts/script_bootstrap.py`.
+- Updated read-only and orchestration scripts to call `add_project_paths(__file__)` instead of manually editing `sys.path`.
+
+### Behavior-Preservation Notes
+
+- This changes only import bootstrap behavior for direct script execution.
+- Scientific logic and command arguments are unchanged.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/script_bootstrap.py scripts/audit_raw_payload.py scripts/inventory_raw_data.py scripts/upgrade_payload_schema.py scripts/check_pipeline_sanity.py scripts/evaluate_saved_ensemble_variants.py scripts/run_grid_helpers.py scripts/run_candidate_stability.py scripts/run_all6_candidate_tuning.py scripts/compare_refactor_outputs.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `--help` smoke checks for `inventory_raw_data.py`, `audit_raw_payload.py`, `upgrade_payload_schema.py`, and `evaluate_saved_ensemble_variants.py`.
+
+## 2026-06-01 Batch 5
+
+### Scope
+
+Expanded structural sanity coverage for the new refactor files.
+
+### Changes
+
+- Updated `scripts/check_pipeline_sanity.py` to require:
+  - `reports/behavior_preserving_refactor_plan.md`
+  - `reports/behavior_preserving_refactor_progress.md`
+  - `scripts/script_bootstrap.py`
+  - `scripts/compare_refactor_outputs.py`
+  - `scripts/run_grid_helpers.py`
+
+### Behavior-Preservation Notes
+
+- This is a read-only check expansion.
+- No pipeline execution behavior changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/check_pipeline_sanity.py scripts/script_bootstrap.py scripts/compare_refactor_outputs.py scripts/run_grid_helpers.py scripts/evaluate_saved_ensemble_variants.py scripts/run_candidate_stability.py scripts/run_all6_candidate_tuning.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+## 2026-06-01 Batch 6
+
+### Scope
+
+Applied import-bootstrap helper to the main comparison runner and manual band-k rerunner without touching pipeline logic.
+
+### Changes
+
+- Updated `scripts/run_drop_mode_comparison.py` to use `add_project_paths(__file__)`.
+- Updated `scripts/rerun_manual_band_k_from_auto.py` to use `add_project_paths(__file__)`.
+
+### Behavior-Preservation Notes
+
+- Only direct-script import path setup changed.
+- No defaults, arguments, selection logic, preprocessing, feature extraction, model fitting, metrics, or output writing behavior changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/script_bootstrap.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/run_grid_helpers.py scripts/run_candidate_stability.py scripts/run_all6_candidate_tuning.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `--help` smoke checks for `run_drop_mode_comparison.py` and `rerun_manual_band_k_from_auto.py`.
+- Re-ran the saved-output comparison target with output tag `0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck2`.
+- Compared baseline vs refactorcheck2 summary CSV.
+- Compared all per-variant candidate, threshold, prediction, and threshold-sensitivity CSVs.
+
+### Result
+
+- All comparisons passed.
+
+## 2026-06-01 Batch 7
+
+### Scope
+
+Finished import-bootstrap consolidation in remaining direct-run scripts.
+
+### Changes
+
+- Updated these scripts to use `add_project_paths(__file__)`:
+  - `scripts/build_unified_features_from_payload.py`
+  - `scripts/rebuild_paper_payload.py`
+  - `scripts/rebuild_expanded_iowa_train_payload.py`
+  - `scripts/make_swapped_expanded_payload.py`
+  - `scripts/feature_subset_sweep.py`
+
+### Behavior-Preservation Notes
+
+- Only import path setup changed.
+- No preprocessing, feature extraction, split, balancing, model, metric, or output-writing logic was edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/script_bootstrap.py scripts/build_unified_features_from_payload.py scripts/rebuild_paper_payload.py scripts/rebuild_expanded_iowa_train_payload.py scripts/make_swapped_expanded_payload.py scripts/feature_subset_sweep.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py`
+- `--help` smoke checks for `build_unified_features_from_payload.py`, `rebuild_paper_payload.py`, `make_swapped_expanded_payload.py`, `rebuild_expanded_iowa_train_payload.py`, and `feature_subset_sweep.py`.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
+### Notes
+
+- `feature_subset_sweep.py --help` triggered a Matplotlib cache warning because the default user cache directory was not writable. This did not affect project outputs.
