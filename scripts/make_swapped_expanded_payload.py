@@ -1,21 +1,17 @@
 from __future__ import annotations
 
-import argparse
 import pickle
-from pathlib import Path
 
 from script_bootstrap import add_project_paths
 
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import SplitData, make_payload
+from pipeline_cli_args import parse_make_swapped_expanded_payload_args
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Create expanded payload with Iowa as train and Jim as held-out test.")
-    parser.add_argument("--input", type=Path, default=Path("data/processed/raw_standardized_data_v2.pkl"))
-    parser.add_argument("--output", type=Path, default=Path("data/processed/expanded_iowa_train_jim_test_raw.pkl"))
-    args = parser.parse_args()
+    args = parse_make_swapped_expanded_payload_args()
 
     with args.input.open("rb") as f:
         source = pickle.load(f)

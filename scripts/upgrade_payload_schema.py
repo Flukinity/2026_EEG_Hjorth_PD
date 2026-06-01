@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 from __future__ import annotations
 
-import argparse
 import pickle
 
 from script_bootstrap import add_project_paths
@@ -9,18 +8,11 @@ from script_bootstrap import add_project_paths
 add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import normalize_payload
+from pipeline_cli_args import parse_upgrade_payload_schema_args
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Add X_train/X_test keys to an old raw_standardized_data.pkl payload."
-    )
-    parser.add_argument("input", help="Existing raw_standardized_data.pkl")
-    parser.add_argument("output", help="Output path for the upgraded payload")
-    parser.add_argument("--dataset-version", default=None)
-    parser.add_argument("--train-site", default=None)
-    parser.add_argument("--test-site", default=None)
-    args = parser.parse_args()
+    args = parse_upgrade_payload_schema_args()
 
     with open(args.input, "rb") as f:
         payload = pickle.load(f)

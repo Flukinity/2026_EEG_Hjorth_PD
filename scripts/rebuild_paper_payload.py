@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import pickle
 from pathlib import Path
 
@@ -13,6 +12,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.config import UNM_FILENAMES, UnmVariant
 from eeg_pd_hjorth.payload import SplitData, make_payload
+from pipeline_cli_args import parse_rebuild_paper_payload_args
 
 
 def get_channel_names(path: Path) -> list[str]:
@@ -106,25 +106,8 @@ def summarize_split(name: str, x_list: list[np.ndarray], y: np.ndarray) -> None:
     )
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Rebuild the paper-like UNM/Iowa raw payload.")
-    parser.add_argument("--raw-dir", default="data/raw/paper_original/interim")
-    parser.add_argument("--output", default="data/processed/paper_raw_standardized_data_0p3_30.pkl")
-    parser.add_argument("--unm-variant", choices=[v.value for v in UnmVariant], default=UnmVariant.OFF_REST.value)
-    parser.add_argument("--fs", type=int, default=500)
-    parser.add_argument("--low-hz", type=float, default=0.3)
-    parser.add_argument("--high-hz", type=float, default=30.0)
-    parser.add_argument("--min-required-len", type=int, default=5_000)
-    parser.add_argument(
-        "--include-cpz",
-        action="store_true",
-        help="Keep CPz/Pz if it is common. By default it is excluded to match the 62-channel paper payload.",
-    )
-    return parser.parse_args()
-
-
 def main() -> None:
-    args = parse_args()
+    args = parse_rebuild_paper_payload_args([v.value for v in UnmVariant], UnmVariant.OFF_REST.value)
     raw_dir = Path(args.raw_dir)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -93,3 +93,62 @@ def parse_saved_ensemble_eval_args() -> argparse.Namespace:
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
     return parser.parse_args()
+
+
+def parse_rebuild_paper_payload_args(unm_choices, default_unm_variant) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Rebuild the paper-like UNM/Iowa raw payload.")
+    parser.add_argument("--raw-dir", default="data/raw/paper_original/interim")
+    parser.add_argument("--output", default="data/processed/paper_raw_standardized_data_0p3_30.pkl")
+    parser.add_argument("--unm-variant", choices=unm_choices, default=default_unm_variant)
+    parser.add_argument("--fs", type=int, default=500)
+    parser.add_argument("--low-hz", type=float, default=0.3)
+    parser.add_argument("--high-hz", type=float, default=30.0)
+    parser.add_argument("--min-required-len", type=int, default=5_000)
+    parser.add_argument(
+        "--include-cpz",
+        action="store_true",
+        help="Keep CPz/Pz if it is common. By default it is excluded to match the 62-channel paper payload.",
+    )
+    return parser.parse_args()
+
+
+def parse_rebuild_expanded_iowa_train_payload_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Rebuild expanded Iowa-train/Jim-test payload from master_df.")
+    parser.add_argument("--master-df", type=Path, default=Path("data/processed/master_df.pkl"))
+    parser.add_argument("--output", type=Path, default=Path("data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30.pkl"))
+    parser.add_argument("--fs", type=int, default=500)
+    parser.add_argument("--low-hz", type=float, default=0.3)
+    parser.add_argument("--high-hz", type=float, default=30.0)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--iowa-input-scale",
+        type=float,
+        default=1e6,
+        help="Scale Iowa/BrainVision rows from master_df to microvolts. Current master_df stores them in volts.",
+    )
+    parser.add_argument(
+        "--jim-input-scale",
+        type=float,
+        default=1.0,
+        help="Scale Jim/UNM .mat rows from master_df. They are already microvolt-scale in the current data.",
+    )
+    return parser.parse_args()
+
+
+def parse_make_swapped_expanded_payload_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Create expanded payload with Iowa as train and Jim as held-out test.")
+    parser.add_argument("--input", type=Path, default=Path("data/processed/raw_standardized_data_v2.pkl"))
+    parser.add_argument("--output", type=Path, default=Path("data/processed/expanded_iowa_train_jim_test_raw.pkl"))
+    return parser.parse_args()
+
+
+def parse_upgrade_payload_schema_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Add X_train/X_test keys to an old raw_standardized_data.pkl payload."
+    )
+    parser.add_argument("input", help="Existing raw_standardized_data.pkl")
+    parser.add_argument("output", help="Output path for the upgraded payload")
+    parser.add_argument("--dataset-version", default=None)
+    parser.add_argument("--train-site", default=None)
+    parser.add_argument("--test-site", default=None)
+    return parser.parse_args()

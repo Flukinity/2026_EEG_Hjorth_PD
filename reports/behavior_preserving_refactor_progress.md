@@ -518,6 +518,30 @@ Centralized runtime output setup and common warning filters.
 - `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_runtime_cleanup_check.log 2>&1`
 - SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
 
+## 2026-06-01 Batch 30
+
+### Scope
+
+Moved payload rebuild script argument parsing into the shared CLI helper.
+
+### Changes
+
+- Added payload parser helpers to `scripts/pipeline_cli_args.py`.
+- Updated `scripts/rebuild_paper_payload.py`, `scripts/rebuild_expanded_iowa_train_payload.py`, `scripts/make_swapped_expanded_payload.py`, and `scripts/upgrade_payload_schema.py` to call the shared parser helpers.
+
+### Behavior-Preservation Notes
+
+- This is parser-only cleanup. The payload construction, site scaling, filtering, label handling, split policy, schema upgrade logic, and output defaults were intentionally left unchanged.
+- Before/after `--help` output was compared for all four payload scripts.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/rebuild_paper_payload.py scripts/rebuild_expanded_iowa_train_payload.py scripts/make_swapped_expanded_payload.py scripts/upgrade_payload_schema.py`
+- `diff -u` before/after `--help` output for the four payload scripts
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 29
 
 ### Scope

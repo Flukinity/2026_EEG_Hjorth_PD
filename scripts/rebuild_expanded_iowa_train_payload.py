@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import pickle
 from pathlib import Path
 
@@ -13,6 +12,7 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import SplitData, make_payload
+from pipeline_cli_args import parse_rebuild_expanded_iowa_train_payload_args
 
 
 def get_balanced_subject_ids(df: pd.DataFrame, session_keyword: str, *, seed: int) -> list[str]:
@@ -131,26 +131,7 @@ def process_site(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Rebuild expanded Iowa-train/Jim-test payload from master_df.")
-    parser.add_argument("--master-df", type=Path, default=Path("data/processed/master_df.pkl"))
-    parser.add_argument("--output", type=Path, default=Path("data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30.pkl"))
-    parser.add_argument("--fs", type=int, default=500)
-    parser.add_argument("--low-hz", type=float, default=0.3)
-    parser.add_argument("--high-hz", type=float, default=30.0)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument(
-        "--iowa-input-scale",
-        type=float,
-        default=1e6,
-        help="Scale Iowa/BrainVision rows from master_df to microvolts. Current master_df stores them in volts.",
-    )
-    parser.add_argument(
-        "--jim-input-scale",
-        type=float,
-        default=1.0,
-        help="Scale Jim/UNM .mat rows from master_df. They are already microvolt-scale in the current data.",
-    )
-    args = parser.parse_args()
+    args = parse_rebuild_expanded_iowa_train_payload_args()
 
     print(f"Loading master_df: {args.master_df}")
     with args.master_df.open("rb") as f:
