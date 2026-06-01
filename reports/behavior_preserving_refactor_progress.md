@@ -400,3 +400,30 @@ Moved selection-rule helpers out of `scripts/run_drop_mode_comparison.py`.
 ### Notes
 
 - Full saved-output comparison was not rerun for this batch because saved-ensemble evaluation does not call channel/band selection-rule code. The moved functions were validated with direct count/elbow smoke checks.
+
+## 2026-06-01 Batch 15
+
+### Scope
+
+Moved model-output inspection helper out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_model_helpers.py`.
+- Moved `extract_feature_importance`.
+
+### Behavior-Preservation Notes
+
+- Function body was copied without changing pipeline unwrapping, tree-model importance handling, linear-model coefficient handling, or error behavior.
+- Model definitions, hyperparameters, training, selection, metrics, thresholding, and voting were not edited.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_model_helpers` feature-importance smoke check.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- The first inline smoke command had a Python syntax error due to defining a class after semicolons; it did not execute project code. The corrected smoke check passed.

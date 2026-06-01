@@ -32,6 +32,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
 from pipeline_features import drop_channels_from_feature_db, filter_by_channels, filter_feature_subset, make_subject_table
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
+from pipeline_model_helpers import extract_feature_importance
 from pipeline_selection import band_elbow_count, select_channel_count
 from pipeline_tagging import (
     experiment_tag,
@@ -190,16 +191,6 @@ def step1_window_search(
         .sort_values(["Selection_Score", "Avg_CV_Acc", "Gap"], ascending=[False, False, True])
     )
     return df, summary.iloc[0]
-
-
-def extract_feature_importance(model) -> np.ndarray:
-    if hasattr(model, "named_steps"):
-        model = list(model.named_steps.values())[-1]
-    if hasattr(model, "feature_importances_"):
-        return np.asarray(model.feature_importances_)
-    if hasattr(model, "coef_"):
-        return np.abs(np.asarray(model.coef_[0]))
-    raise ValueError(f"Cannot extract feature importances from {type(model).__name__}")
 
 
 def channel_importance(
