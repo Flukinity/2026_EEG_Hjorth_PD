@@ -29,6 +29,7 @@ REQUIRED_PATHS = [
     "scripts/compare_refactor_outputs.py",
     "scripts/check_cli_help.py",
     "scripts/rescore_candidate_scores.py",
+    "scripts/summarize_tuning_inventory.py",
     "scripts/snapshot_raw_payload.py",
     "scripts/run_grid_helpers.py",
     "scripts/run_drop_mode_comparison.py",
@@ -97,6 +98,7 @@ REQUIRED_SCRIPT_MODULES = [
     "pipeline_tagging",
     "pipeline_training",
     "pipeline_window_search",
+    "summarize_tuning_inventory",
 ]
 
 CONFIG_TEMPLATES = [

@@ -20,6 +20,7 @@ CLI_SCRIPTS = [
     "scripts/build_unified_features_from_payload.py",
     "scripts/compare_refactor_outputs.py",
     "scripts/rescore_candidate_scores.py",
+    "scripts/summarize_tuning_inventory.py",
     "scripts/rebuild_paper_payload.py",
     "scripts/rebuild_expanded_iowa_train_payload.py",
     "scripts/make_swapped_expanded_payload.py",
