@@ -17,6 +17,7 @@ REQUIRED_PATHS = [
     "reports/current_project_map.md",
     "reports/refactor_baseline.md",
     "reports/refactor_backlog.md",
+    "reports/refactor_summary.md",
     "reports/leakage_checklist.md",
     "reports/behavior_preserving_refactor_plan.md",
     "reports/behavior_preserving_refactor_progress.md",
