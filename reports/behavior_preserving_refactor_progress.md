@@ -715,3 +715,31 @@ Moved drop-mode experiment orchestration out of `scripts/run_drop_mode_compariso
 
 - The synthetic smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
 - Full saved-output comparison was not rerun for this batch because exercising `run_one_drop_mode` end-to-end would start expensive training jobs.
+
+## 2026-06-01 Batch 26
+
+### Scope
+
+Moved top-level drop-mode comparison orchestration out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_drop_comparison.py`.
+- Moved model-set activation, payload loading, drop-mode validation, repeated `run_one_drop_mode` calls, comparison-summary sorting, CSV output, and summary printing.
+- Kept `scripts/run_drop_mode_comparison.py` as a CLI entry point containing `parse_args` and `main`.
+
+### Behavior-Preservation Notes
+
+- The moved function preserves drop-mode parsing, unknown-mode validation, label conversion, result sort columns/order, output filename, CSV schema, printed summary, and return value.
+- No preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_drop_comparison.py scripts/pipeline_drop_runner.py scripts/run_drop_mode_comparison.py`
+- `pipeline_drop_comparison.run_drop_mode_comparison` synthetic fixture smoke check with monkeypatched I/O and `run_one_drop_mode`.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
+### Notes
+
+- The synthetic smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
