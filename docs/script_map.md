@@ -26,6 +26,8 @@ This map documents the active script layout after the behavior-preserving refact
   - CLI argument parser helpers for refactored entry-point scripts.
 - `scripts/pipeline_drop_runner.py`
   - Runs one drop-mode experiment from dropped feature DB through final held-out test output.
+- `scripts/pipeline_manual_band_rerun.py`
+  - Runs one manual band-k rerun from saved automatic drop-mode outputs through final held-out test output.
 - `scripts/pipeline_window_search.py`
   - Window/step search utilities.
 - `scripts/pipeline_importance.py`

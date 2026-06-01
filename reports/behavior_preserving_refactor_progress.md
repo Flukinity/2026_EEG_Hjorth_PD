@@ -395,6 +395,32 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 29
+
+### Scope
+
+Moved manual band-k rerun execution out of `scripts/rerun_manual_band_k_from_auto.py`.
+
+### Changes
+
+- Added `scripts/pipeline_manual_band_rerun.py`.
+- Moved `resolve_config_key` and `run_one`.
+- Kept `scripts/rerun_manual_band_k_from_auto.py` as the CLI wrapper for argument parsing, model-set activation, payload loading, repeated mode execution, and summary output.
+- Updated `docs/script_map.md` and `scripts/check_pipeline_sanity.py` to include the new helper module.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing config selection sorting, manual band-k parsing, selected channel reuse, selected band order, feature subset indexing, candidate evaluation, ensemble selection, thresholding, final-test voting, output filenames, or output schemas.
+- No preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_manual_band_rerun.py scripts/rerun_manual_band_k_from_auto.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- Reran `scripts/rerun_manual_band_k_from_auto.py --output-run-tag manualk_refactor_check` with stdout/stderr redirected to `reports/run_logs/manualk_refactor_check.log`.
+- Baseline `manualk_refactor_baseline` vs refactor-check `manualk_refactor_check` comparison passed for summary CSV, per-drop JSON files, selected channel/band pickles, sampled parameter pickles, candidate score CSVs, ensemble candidate CSVs, threshold CV CSVs, and subject prediction CSVs.
+
 ### Notes
 
 - Full saved-output comparison was not rerun for this batch because the saved-ensemble evaluator does not call the drop-channel DB construction path. The moved function was validated with a direct shape/order smoke check.

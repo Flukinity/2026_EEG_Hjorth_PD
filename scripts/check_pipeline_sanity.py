@@ -29,6 +29,7 @@ REQUIRED_PATHS = [
     "scripts/pipeline_cli_args.py",
     "scripts/pipeline_drop_comparison.py",
     "scripts/pipeline_drop_runner.py",
+    "scripts/pipeline_manual_band_rerun.py",
     "scripts/pipeline_params.py",
     "scripts/pipeline_training.py",
     "scripts/pipeline_candidate_eval.py",
