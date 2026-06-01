@@ -468,6 +468,30 @@ Moved shared report plotting helpers out of `scripts/make_report_figures.py`.
 - `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_refactor_check.log 2>&1`
 - SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
 
+## 2026-06-01 Batch 34
+
+### Scope
+
+Moved report figure caption text out of `scripts/make_report_figures.py`.
+
+### Changes
+
+- Added `scripts/pipeline_report_captions.py`.
+- Moved the `figure_captions.md` source text into `FIGURE_CAPTIONS_TEXT`.
+- Updated `scripts/make_report_figures.py` so `write_caption_file` only writes the imported text.
+- Updated `docs/script_map.md` and `scripts/check_pipeline_sanity.py` to include the new helper module.
+
+### Behavior-Preservation Notes
+
+- Caption text and output filename were preserved exactly.
+- No figure data, model results, preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_report_captions.py scripts/make_report_figures.py`
+- `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_caption_refactor_check.log 2>&1`
+- SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
+
 ## 2026-06-01 Batch 29
 
 ### Scope

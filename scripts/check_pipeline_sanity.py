@@ -32,6 +32,7 @@ REQUIRED_PATHS = [
     "scripts/pipeline_manual_band_rerun.py",
     "scripts/pipeline_saved_ensemble_eval.py",
     "scripts/pipeline_report_plotting.py",
+    "scripts/pipeline_report_captions.py",
     "scripts/pipeline_params.py",
     "scripts/pipeline_training.py",
     "scripts/pipeline_candidate_eval.py",
