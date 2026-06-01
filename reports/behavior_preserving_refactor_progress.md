@@ -714,6 +714,32 @@ Moved drop-mode experiment orchestration out of `scripts/run_drop_mode_compariso
 ### Notes
 
 - The synthetic smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+
+## 2026-06-01 Batch 27
+
+### Scope
+
+Added lightweight documentation and checks for the refactored script layout.
+
+### Changes
+
+- Added `docs/script_map.md` to document active script responsibilities.
+- Added `reports/refactor_backlog.md` to collect safe cleanup candidates, behavior-sensitive candidates, and approval-required changes.
+- Added `scripts/check_cli_help.py` to verify selected CLI scripts still expose usable `--help` output.
+- Updated `scripts/check_pipeline_sanity.py` to require the new script-map, backlog, CLI-help check, and split pipeline modules.
+- Updated `scripts/rerun_manual_band_k_from_auto.py` to import `sample_params` and `set_enabled_models` from their new helper modules instead of relying on the thin CLI wrapper.
+
+### Behavior-Preservation Notes
+
+- No experiment logic, preprocessing, feature extraction, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+- The `rerun_manual_band_k_from_auto.py` import update restores the same helper functions from their canonical modules after the CLI wrapper was thinned.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/check_cli_help.py scripts/check_pipeline_sanity.py scripts/rerun_manual_band_k_from_auto.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
 - Full saved-output comparison was not rerun for this batch because exercising `run_one_drop_mode` end-to-end would start expensive training jobs.
 
 ## 2026-06-01 Batch 26

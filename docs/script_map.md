@@ -1,0 +1,93 @@
+# Script Map
+
+This map documents the active script layout after the behavior-preserving refactor. It is descriptive only; it does not define experiment behavior.
+
+## Main Entry Points
+
+- `scripts/run_drop_mode_comparison.py`
+  - CLI entry point for automated drop-mode experiments.
+  - Parses arguments and delegates execution to `pipeline_drop_comparison.run_drop_mode_comparison`.
+- `scripts/rerun_manual_band_k_from_auto.py`
+  - Reruns model tuning and test evaluation using previously generated automatic analysis outputs, but with manual band top-k choices.
+- `scripts/evaluate_saved_ensemble_variants.py`
+  - Re-evaluates ensemble variants from saved candidate tables without rerunning candidate search.
+- `scripts/run_adversarial_channel_ranking.py`
+  - Runs adversarial/site channel ranking and recursive channel removal.
+- `scripts/run_all6_candidate_tuning.py`
+  - Runs candidate tuning for the all6 model set.
+- `scripts/run_candidate_stability.py`
+  - Runs candidate stability checks across seeds/candidate counts.
+
+## Pipeline Helpers
+
+- `scripts/pipeline_drop_comparison.py`
+  - Loads payload/features, validates drop modes, loops over drop modes, and writes comparison summaries.
+- `scripts/pipeline_drop_runner.py`
+  - Runs one drop-mode experiment from dropped feature DB through final held-out test output.
+- `scripts/pipeline_window_search.py`
+  - Window/step search utilities.
+- `scripts/pipeline_importance.py`
+  - Channel and band importance/selection utilities.
+- `scripts/pipeline_params.py`
+  - Hyperparameter distributions and parameter sampling.
+- `scripts/pipeline_training.py`
+  - Model fitting helper for supported model families.
+- `scripts/pipeline_candidate_eval.py`
+  - Candidate evaluation with subject-level validation aggregation.
+- `scripts/pipeline_ensemble.py`
+  - Ensemble candidate selection and ensemble cross-validation.
+- `scripts/pipeline_final_eval.py`
+  - Held-out final test evaluation with subject-level voting.
+- `scripts/pipeline_features.py`
+  - Feature-subset filtering and channel-drop operations.
+- `scripts/pipeline_io.py`
+  - Pickle I/O, feature layout inference, channel/band naming.
+- `scripts/pipeline_model_registry.py`
+  - Active model-set registry for GB3 and all6 runs.
+- `scripts/pipeline_model_helpers.py`
+  - Model-family helper utilities.
+- `scripts/pipeline_selection.py`
+  - Selection/scoring helper utilities.
+- `scripts/pipeline_tagging.py`
+  - Experiment tag parsing and formatting helpers.
+
+## Data / Payload Builders
+
+- `scripts/rebuild_paper_payload.py`
+  - Rebuilds paper-like payloads.
+- `scripts/rebuild_expanded_iowa_train_payload.py`
+  - Rebuilds expanded Iowa/UI-train payloads.
+- `scripts/make_swapped_expanded_payload.py`
+  - Creates swapped expanded payload variants.
+- `scripts/upgrade_payload_schema.py`
+  - Upgrades older payload schemas.
+- `scripts/build_unified_features_from_payload.py`
+  - Builds unified feature DBs from saved raw payloads.
+- `scripts/audit_raw_payload.py`
+  - Audits saved payload structure and counts.
+- `scripts/inventory_raw_data.py`
+  - Inventories local raw data files.
+
+## Reporting
+
+- `scripts/make_report_figures.py`
+  - Builds report figures and caption sources from saved experiment outputs.
+- `scripts/build_report_docx.py`
+  - Builds the Word report draft.
+
+## Safety / Refactor Checks
+
+- `scripts/check_pipeline_sanity.py`
+  - Lightweight repository/path/import sanity check.
+- `scripts/compare_refactor_outputs.py`
+  - Compares saved output files before and after refactors.
+- `scripts/run_grid_helpers.py`
+  - Small shared run/logging helpers.
+- `scripts/script_bootstrap.py`
+  - Adds project paths for script execution.
+
+## Caution
+
+- Do not infer clinical decisions from this map.
+- Do not use held-out test results to choose channels, bands, model family, hyperparameters, ensemble size, threshold, or claims.
+- Do not change preprocessing, feature definitions, label logic, split logic, metric logic, or clinical assumptions without explicit user approval.

@@ -18,12 +18,10 @@ from pipeline_ensemble import ensemble_cv, select_diverse_ensemble_candidates
 from pipeline_features import filter_feature_subset
 from pipeline_final_eval import final_test
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
+from pipeline_model_registry import set_enabled_models
+from pipeline_params import sample_params
 from pipeline_tagging import parse_config_overrides, parse_list, parse_manual_band_k
 from run_grid_helpers import print_run_banner
-from run_drop_mode_comparison import (
-    sample_params,
-    set_enabled_models,
-)
 
 
 SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
