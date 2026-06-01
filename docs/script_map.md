@@ -77,6 +77,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Builds unified feature DBs from saved raw payloads.
 - `scripts/audit_raw_payload.py`
   - Audits saved payload structure and counts.
+- `scripts/snapshot_raw_payload.py`
+  - Writes read-only JSON snapshots of raw payload metadata, split counts, channel hashes, subject shapes, and summary stats.
 - `scripts/inventory_raw_data.py`
   - Inventories local raw data files.
 

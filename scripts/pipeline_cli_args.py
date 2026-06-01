@@ -160,6 +160,18 @@ def parse_audit_raw_payload_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def parse_payload_snapshot_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Write a read-only JSON snapshot of a raw EEG payload.")
+    parser.add_argument("payload", type=Path, help="Path to a raw payload pickle.")
+    parser.add_argument("--output", type=Path, default=None, help="Output JSON path. Defaults to reports/payload_snapshots/<payload-stem>.json.")
+    parser.add_argument(
+        "--include-array-hashes",
+        action="store_true",
+        help="Include SHA-256 hashes for every subject array. Slower, but useful for strict refactor validation.",
+    )
+    return parser.parse_args()
+
+
 def parse_inventory_raw_data_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Summarize raw EEG files in one directory.")
     parser.add_argument("raw_dir", nargs="?", default="data/interim/raw")

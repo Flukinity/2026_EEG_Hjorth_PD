@@ -395,6 +395,43 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 35
+
+### Scope
+
+Started payload rebuild refactor preparation with read-only snapshot infrastructure.
+
+### Changes
+
+- Added `reports/payload_rebuild_refactor_plan.md`.
+- Added `scripts/snapshot_raw_payload.py`.
+- Added `parse_payload_snapshot_args` to `scripts/pipeline_cli_args.py`.
+- Added the snapshot script to lightweight CLI/sanity checks and `docs/script_map.md`.
+- Wrote baseline payload snapshots under `reports/payload_snapshots/`.
+
+### Behavior-Preservation Notes
+
+- No payload rebuild internals were changed.
+- No preprocessing, filtering, scaling, subject selection, label mapping, split, feature extraction, model, metric, or threshold logic was changed.
+- Snapshot generation is read-only with respect to payload inputs.
+
+### Baseline Snapshots
+
+- `reports/payload_snapshots/paper_raw_standardized_data_0p3_30.json`: train=54, test=28, channels=62.
+- `reports/payload_snapshots/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30.json`: train=98, test=56, channels=59.
+- `reports/payload_snapshots/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.json`: train=98, test=56, channels=59.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/snapshot_raw_payload.py scripts/pipeline_cli_args.py scripts/check_cli_help.py scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/snapshot_raw_payload.py --help`
+- `.venv/bin/python scripts/snapshot_raw_payload.py data/processed/paper_raw_standardized_data_0p3_30.pkl`
+- `.venv/bin/python scripts/snapshot_raw_payload.py data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30.pkl`
+- `.venv/bin/python scripts/snapshot_raw_payload.py data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 34
 
 ### Scope
