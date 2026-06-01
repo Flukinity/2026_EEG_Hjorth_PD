@@ -30,6 +30,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Runs one manual band-k rerun from saved automatic drop-mode outputs through final held-out test output.
 - `scripts/pipeline_saved_ensemble_eval.py`
   - Parses saved candidate tables and evaluates saved ensemble variants through final held-out test output.
+- `scripts/pipeline_report_plotting.py`
+  - Shared report plotting helpers for tables, window/step heatmaps, and band-importance figures.
 - `scripts/pipeline_window_search.py`
   - Window/step search utilities.
 - `scripts/pipeline_importance.py`

@@ -444,6 +444,30 @@ Moved the saved-ensemble variant CLI parser into the shared CLI helper module.
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 33
+
+### Scope
+
+Moved shared report plotting helpers out of `scripts/make_report_figures.py`.
+
+### Changes
+
+- Added `scripts/pipeline_report_plotting.py`.
+- Moved percentage formatting, model-list formatting, table rendering, window/step heatmap rendering, and band-importance plotting.
+- Updated `scripts/make_report_figures.py` to keep figure-specific data choices, captions, and report wording while importing shared plotting helpers.
+- Updated `docs/script_map.md` and `scripts/check_pipeline_sanity.py` to include the new helper module.
+
+### Behavior-Preservation Notes
+
+- Plotting helper bodies were copied without changing figure sizes, DPI, colors, fonts, table layout, heatmap aggregation, band importance aggregation, output filenames, or caption text.
+- No model results, preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_report_plotting.py scripts/make_report_figures.py`
+- `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_refactor_check.log 2>&1`
+- SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
+
 ## 2026-06-01 Batch 29
 
 ### Scope

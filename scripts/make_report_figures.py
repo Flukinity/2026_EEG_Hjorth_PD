@@ -1,17 +1,20 @@
 from pathlib import Path
 import glob
-import os
 import textwrap
 
-os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib")
-os.environ.setdefault("MPLBACKEND", "Agg")
-
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
-import seaborn as sns
+
+from script_bootstrap import add_project_paths
+
+PROJECT_ROOT = add_project_paths(__file__)
+
+from pipeline_report_plotting import (
+    format_model_list,
+    make_band_importance_figure,
+    make_window_step_heatmap,
+    pct,
+    save_table,
+)
 
 
 ROOT = Path(".")
@@ -44,132 +47,13 @@ EXP_GB3_CONFIG = "w60_s45"
 EXP_GB3_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "14-16Hz"]
 EXP_ALL6_CONFIG = "w40_s10"
 EXP_ALL6_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "4-6Hz"]
-MODEL_LABEL_MAP = {"CatBoost": "CatB", "LogReg": "LogR"}
-
-
-def pct(x):
-    if pd.isna(x):
-        return ""
-    return f"{100 * float(x):.1f}"
-
-
-def compact_step(x):
-    value = float(x)
-    return str(int(value)) if value.is_integer() else str(value)
-
-
-def format_model_list(value):
-    return "\n".join(MODEL_LABEL_MAP.get(part, part) for part in str(value).split("|"))
-
-
-def save_table(
-    df,
-    title,
-    footnote,
-    path,
-    highlight_config=None,
-    col_widths=None,
-    font_size=9,
-    row_height=0.42,
-    fig_width=14,
-    cell_alignments=None,
-):
-    fig_h = max(3.2, 1.25 + row_height * len(df))
-    fig, ax = plt.subplots(figsize=(fig_width, fig_h))
-    ax.axis("off")
-    ax.set_title(title, loc="left", fontsize=14, fontweight="bold", pad=12)
-
-    table = ax.table(
-        cellText=df.values,
-        colLabels=df.columns,
-        cellLoc="center",
-        colLoc="center",
-        loc="center",
-        bbox=[0, 0.13, 1, 0.78],
-        colWidths=col_widths,
-    )
-    table.auto_set_font_size(False)
-    table.set_fontsize(font_size)
-    table.scale(1, 1.2)
-    cell_alignments = cell_alignments or {}
-
-    for (row, col), cell in table.get_celld().items():
-        cell.set_edgecolor("#d0d7de")
-        if row > 0 and col in cell_alignments:
-            cell.set_text_props(ha=cell_alignments[col])
-        if row == 0:
-            cell.set_facecolor("#243447")
-            cell.set_text_props(color="white", weight="bold")
-        elif row % 2 == 0:
-            cell.set_facecolor("#f6f8fa")
-        else:
-            cell.set_facecolor("white")
-
-    if highlight_config and "Config" in df.columns:
-        config_col = list(df.columns).index("Config")
-        for i, value in enumerate(df["Config"], start=1):
-            if value == highlight_config:
-                for col in range(len(df.columns)):
-                    table[(i, col)].set_facecolor("#fff3bf")
-                    table[(i, col)].set_text_props(weight="bold")
-                table[(i, config_col)].set_facecolor("#ffd43b")
-
-    if footnote:
-        ax.text(0, 0.02, footnote, transform=ax.transAxes, fontsize=9, va="bottom", color="#374151")
-    fig.tight_layout()
-    fig.savefig(path, dpi=220, bbox_inches="tight")
-    plt.close(fig)
-
-
-def make_window_step_heatmap(step1_path, *, title, output_name, final_config):
-    raw = pd.read_csv(step1_path)
-    score_col = "Selection_Score" if "Selection_Score" in raw.columns else "Avg_CV_Acc"
-    grouped = (
-        raw.groupby(["Config", "Window", "Step", "Overlap_Ratio", "Mean_Segments_Per_Subject"], as_index=False)
-        .agg(
-            Train_Acc=("Train_Acc", "mean"),
-            Avg_CV_Acc=("Avg_CV_Acc", "mean"),
-            Gap=("Gap", "mean"),
-            Selection_Score=("Selection_Score", "mean"),
-        )
-        .sort_values(score_col, ascending=False)
-        .reset_index(drop=True)
-    )
-    grouped["Rank"] = np.arange(1, len(grouped) + 1)
-
-    heatmap_data = grouped.pivot_table(index="Window", columns="Step", values=score_col)
-    heatmap_data = heatmap_data.sort_index().sort_index(axis=1)
-
-    fig, ax = plt.subplots(figsize=(12, 8))
-    sns.heatmap(
-        heatmap_data,
-        annot=True,
-        cmap="viridis",
-        fmt=".3f",
-        linewidths=0.5,
-        linecolor="white",
-        cbar_kws={"label": score_col},
-        ax=ax,
-    )
-    ax.set_title(title, loc="left", fontsize=14, fontweight="bold", pad=12)
-    ax.set_xlabel("Step size (s)")
-    ax.set_ylabel("Window size (s)")
-
-    fig.tight_layout()
-
-    path = OUT / output_name
-    fig.savefig(path, dpi=220, bbox_inches="tight")
-    plt.close(fig)
-
-    return grouped, path
-
-
 def make_figure1():
     grouped, path = make_window_step_heatmap(
         GB3_STEP1,
         title="Figure 1. Window/step selection using LGBM, XGBoost, and CatBoost",
         output_name="figure1_gb3_window_step_heatmap.png",
         final_config=FINAL_CONFIG,
+        out_dir=OUT,
     )
     best = grouped.iloc[0]
     final = grouped[grouped["Config"] == FINAL_CONFIG].iloc[0]
@@ -187,41 +71,13 @@ def make_figure1():
     return grouped, path
 
 
-def make_band_importance_figure(band_path, *, title, output_name, selected_bands):
-    band = pd.read_csv(band_path).rename(columns={"Unnamed: 0": "Band"})
-    band = band.sort_values("Weighted_Avg", ascending=False).reset_index(drop=True)
-    band["Rank"] = np.arange(1, len(band) + 1)
-    band["Cumulative"] = band["Weighted_Avg"].cumsum() / band["Weighted_Avg"].sum()
-
-    colors = ["#d9480f" if b in selected_bands else "#4c78a8" for b in band["Band"]]
-    fig, ax1 = plt.subplots(figsize=(12, 5.8))
-    ax1.bar(band["Band"], band["Weighted_Avg"], color=colors, alpha=0.9)
-    ax1.set_title(title, loc="left", fontsize=14, fontweight="bold")
-    ax1.set_ylabel("Weighted average importance")
-    ax1.tick_params(axis="x", rotation=45)
-    ax1.grid(axis="y", alpha=0.25)
-
-    ax2 = ax1.twinx()
-    ax2.plot(band["Band"], band["Cumulative"], color="#2b8a3e", marker="o", linewidth=2)
-    ax2.set_ylabel("Cumulative importance")
-    ax2.set_ylim(0, 1.05)
-
-    for idx, row in band[band["Band"].isin(selected_bands)].iterrows():
-        ax1.text(idx, row["Weighted_Avg"] + band["Weighted_Avg"].max() * 0.03, row["Band"], ha="center", fontsize=8, fontweight="bold")
-
-    fig.tight_layout()
-    path = OUT / output_name
-    fig.savefig(path, dpi=220, bbox_inches="tight")
-    plt.close(fig)
-    return band, path
-
-
 def make_figure2():
     band, path = make_band_importance_figure(
         GB3_BAND,
         title="Figure 2. Band importance using LGBM, XGBoost, and CatBoost",
         output_name="figure2_gb3_band_importance.png",
         selected_bands=FINAL_BANDS,
+        out_dir=OUT,
     )
 
     top_text = ", ".join(FINAL_BANDS)
@@ -242,6 +98,7 @@ def make_figure3():
         title="Figure 3. Window/step selection using all six models",
         output_name="figure3_all6_window_step_heatmap.png",
         final_config=ALL6_CONFIG,
+        out_dir=OUT,
     )
     best = grouped.iloc[0]
     final = grouped[grouped["Config"] == ALL6_CONFIG].iloc[0]
@@ -265,6 +122,7 @@ def make_figure4():
         title="Figure 4. Band importance using all six models",
         output_name="figure4_all6_band_importance.png",
         selected_bands=ALL6_BANDS,
+        out_dir=OUT,
     )
     print("\n[Figure 4 설명]")
     print("6개 모델의 feature importance를 band 단위로 정규화/가중 합산해 비교했습니다.")
@@ -346,6 +204,7 @@ def make_figure6():
         title="Figure 6. Expanded split GB3 window/step selection",
         output_name="figure6_expanded_gb3_window_step_heatmap.png",
         final_config=EXP_GB3_CONFIG,
+        out_dir=OUT,
     )
     print(f"\n[Figure 6] Saved: {path}")
     return grouped, path
@@ -357,6 +216,7 @@ def make_figure7():
         title="Figure 7. Expanded split GB3 band importance",
         output_name="figure7_expanded_gb3_band_importance.png",
         selected_bands=EXP_GB3_BANDS,
+        out_dir=OUT,
     )
     print(f"\n[Figure 7] Saved: {path}")
     return band, path
@@ -368,6 +228,7 @@ def make_figure8():
         title="Figure 8. Expanded split all-model window/step selection",
         output_name="figure8_expanded_all6_window_step_heatmap.png",
         final_config=EXP_ALL6_CONFIG,
+        out_dir=OUT,
     )
     print(f"\n[Figure 8] Saved: {path}")
     return grouped, path
@@ -379,6 +240,7 @@ def make_figure9():
         title="Figure 9. Expanded split all-model band importance",
         output_name="figure9_expanded_all6_band_importance.png",
         selected_bands=EXP_ALL6_BANDS,
+        out_dir=OUT,
     )
     print(f"\n[Figure 9] Saved: {path}")
     return band, path
