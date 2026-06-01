@@ -177,23 +177,33 @@ Recommended next execution order after this inventory:
 3. Otherwise continue with `expanded_gb3` and `expanded_all6`, because those are
    the active reporting direction and already have more stable saved evidence.
 
-### Suggested Selection Defaults To Test
+### Selection Policy For Next Tuning Pass
 
-Do not treat these as final until checked on saved train-CV tables:
+User-approved next-pass policy:
 
-- main rule candidate: `gate_additive`;
+- primary ranking rule: `gate_additive`;
 - sensitivity rule: `multiplicative`;
+- validation gate: set from train-CV distributions for each track, not from
+  held-out test;
+- gap gate: set from train-CV distributions for each track, not from held-out
+  test;
+- train-accuracy minimum: use only as an underfitting guard, not as a way to
+  reward memorization.
+
+Default starting gates to review per track:
+
 - validation gate: start near the lower bound of currently acceptable CV
   performance for that track, not from held-out test;
 - gap gate: start from the range where previous runs stopped looking obviously
   overfit;
-- train-accuracy minimum: use only as an underfitting guard, not as a way to
-  reward memorization.
 
 If `gate_additive` and `multiplicative` pick the same or near-identical
 candidate, freeze `gate_additive` for interpretability and report
 `multiplicative` as a sensitivity check. If they disagree, do not use the
 held-out test to break the tie.
+
+This policy is approved for the next tuning pass, but exact gate values still
+need to be reviewed per track before launching new training.
 
 ## Shared Tuning Policy For All Four Tracks
 

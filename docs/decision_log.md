@@ -84,6 +84,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Impact:** Continue from `reports/eeg_pd_figures_methods.docx`, `reports/report_figures/figure_captions.md`, and `reports/document_editing_handoff.md`.
 - **Status:** Active
 
+### 2026-06-02
+
+- **Decision:** Use `gate_additive` as the primary candidate-selection rule and `multiplicative` as a sensitivity check for the next tuning pass.
+- **Reason:** Threshold/gate-based selection is common in small-sample EEG/clinical ML feature/model selection, and this policy makes validation performance, train-validation gap, and underfitting guards explicit without using the held-out test set.
+- **Owner:** User
+- **Impact:** The four tuning tracks should use the same selection policy while allowing track-specific window/step, channel, band, hyperparameter, and ensemble choices.
+- **Status:** Active for next tuning pass; exact gate values still need train-CV-only review per track.
+
 ## Open Decisions
 
 ### 2026-05-30

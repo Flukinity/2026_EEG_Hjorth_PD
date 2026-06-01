@@ -31,14 +31,13 @@ decision and does not use held-out test results.
 4. Return to `orig_gb3` and `orig_all6` after the policy is fixed, so paper-data
    comparisons use the same protocol.
 
-## Open Protocol Choice
+## Approved Next-Pass Protocol
 
-The main unresolved choice is whether to freeze:
+The next tuning pass will use:
 
 - `gate_additive` as the primary rule with explicit validation/gap/train gates;
-- `multiplicative` as the primary rule;
-- or `gate_additive` primary plus `multiplicative` sensitivity check.
+- `multiplicative` as the sensitivity check.
 
-Current saved-output behavior suggests `gate_additive` primary plus
-`multiplicative` sensitivity check is the most interpretable option, but this
-still needs user approval before final tuning.
+Exact gate values remain track-specific and should be set from train-CV
+distributions before new training. Held-out test results must not be used to set
+or revise the gates.
