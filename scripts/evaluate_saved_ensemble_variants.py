@@ -8,12 +8,15 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from pipeline_cli_args import parse_saved_ensemble_eval_args
 from pipeline_io import load_pickle
+from pipeline_runtime import configure_runtime
 from pipeline_saved_ensemble_eval import (
     SUMMARY_SORT_COLUMNS,
     build_default_variants,
     params_from_candidate_table,
     run_variant,
 )
+
+configure_runtime()
 
 
 def main() -> None:

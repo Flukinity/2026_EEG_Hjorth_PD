@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
-os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib")
-os.environ.setdefault("MPLBACKEND", "Agg")
+from pipeline_runtime import configure_runtime
+
+configure_runtime(matplotlib_backend=True)
 
 import matplotlib
 

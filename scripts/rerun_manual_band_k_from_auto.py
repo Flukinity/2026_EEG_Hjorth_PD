@@ -12,8 +12,10 @@ from pipeline_cli_args import parse_manual_band_rerun_args
 from pipeline_io import load_pickle
 from pipeline_manual_band_rerun import run_one
 from pipeline_model_registry import set_enabled_models
+from pipeline_runtime import configure_runtime
 from pipeline_tagging import parse_list
 
+configure_runtime()
 
 SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
 

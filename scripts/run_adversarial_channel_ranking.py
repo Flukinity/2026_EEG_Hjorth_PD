@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import pickle
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +10,13 @@ from lightgbm import LGBMClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-warnings.filterwarnings("ignore", message="X does not have valid feature names")
+from script_bootstrap import add_project_paths
+
+PROJECT_ROOT = add_project_paths(__file__)
+
+from pipeline_runtime import configure_runtime
+
+configure_runtime()
 
 
 def load_pickle(path: Path):

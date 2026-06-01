@@ -492,6 +492,32 @@ Moved report figure caption text out of `scripts/make_report_figures.py`.
 - `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_caption_refactor_check.log 2>&1`
 - SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
 
+## 2026-06-01 Batch 35
+
+### Scope
+
+Centralized runtime output setup and common warning filters.
+
+### Changes
+
+- Added `scripts/pipeline_runtime.py`.
+- Moved common matplotlib cache/backend setup and warning filters into `configure_runtime`.
+- Updated `scripts/run_drop_mode_comparison.py`, `scripts/rerun_manual_band_k_from_auto.py`, `scripts/evaluate_saved_ensemble_variants.py`, `scripts/run_adversarial_channel_ranking.py`, and `scripts/pipeline_report_plotting.py` to use the shared runtime setup.
+- Updated `docs/script_map.md`, `scripts/check_pipeline_sanity.py`, and `reports/refactor_backlog.md`.
+
+### Behavior-Preservation Notes
+
+- This cleanup only centralizes runtime environment defaults and warning filters. It does not set joblib worker counts, change model parameters, change random seeds, change data loading, or change any output schema.
+- No model results, preprocessing, feature extraction definition, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_runtime.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/run_adversarial_channel_ranking.py scripts/pipeline_report_plotting.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_runtime_cleanup_check.log 2>&1`
+- SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
+
 ## 2026-06-01 Batch 29
 
 ### Scope
