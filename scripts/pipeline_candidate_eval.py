@@ -11,6 +11,36 @@ from pipeline_model_helpers import subject_vote
 from pipeline_training import fit_boosting_model
 
 
+def candidate_selection_score(
+    *,
+    train_acc: float,
+    val_acc: float,
+    val_std: float,
+    gap: float,
+    overfit_penalty_weight: float,
+    selection_rule: str,
+    min_val_acc: float,
+    max_gap: float,
+    min_train_acc: float,
+    gap_scale: float,
+    val_std_scale: float,
+) -> tuple[float, bool]:
+    additive = val_acc - overfit_penalty_weight * max(gap, 0)
+    passed_gates = val_acc >= min_val_acc and gap <= max_gap and train_acc >= min_train_acc
+
+    if selection_rule == "additive_current":
+        return additive, passed_gates
+    if selection_rule == "gate_additive":
+        return (additive if passed_gates else -999.0 + additive), passed_gates
+    if selection_rule == "multiplicative":
+        safe_gap_scale = max(float(gap_scale), 1e-12)
+        safe_std_scale = max(float(val_std_scale), 1e-12)
+        gap_factor = max(0.0, 1.0 - min(max(gap, 0.0) / safe_gap_scale, 1.0))
+        stability_factor = max(0.0, 1.0 - min(max(val_std, 0.0) / safe_std_scale, 1.0))
+        return val_acc * gap_factor * stability_factor, passed_gates
+    raise ValueError(f"Unknown candidate selection rule: {selection_rule!r}")
+
+
 def evaluate_candidates(
     x_subjects: list[np.ndarray],
     y_subjects: np.ndarray,
@@ -20,6 +50,12 @@ def evaluate_candidates(
     rounds: int,
     early: int,
     overfit_penalty_weight: float,
+    selection_rule: str = "additive_current",
+    min_val_acc: float = 0.0,
+    max_gap: float = 1.0,
+    min_train_acc: float = 0.0,
+    gap_scale: float = 0.30,
+    val_std_scale: float = 0.20,
 ) -> pd.DataFrame:
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     rows = []
@@ -43,14 +79,31 @@ def evaluate_candidates(
 
             train_acc = float(np.mean(train_subject_scores))
             val_acc = float(np.mean(val_scores))
+            val_std = float(np.std(val_scores))
             gap = train_acc - val_acc
+            selection_score, passed_gates = candidate_selection_score(
+                train_acc=train_acc,
+                val_acc=val_acc,
+                val_std=val_std,
+                gap=gap,
+                overfit_penalty_weight=overfit_penalty_weight,
+                selection_rule=selection_rule,
+                min_val_acc=min_val_acc,
+                max_gap=max_gap,
+                min_train_acc=min_train_acc,
+                gap_scale=gap_scale,
+                val_std_scale=val_std_scale,
+            )
             rows.append(
                 {
                     "Model_Type": model_name,
                     "Rank": rank,
-                    "Selection_Score": val_acc - overfit_penalty_weight * max(gap, 0),
+                    "Selection_Rule": selection_rule,
+                    "Selection_Score": selection_score,
+                    "Candidate_Passed_Gates": bool(passed_gates),
                     "Train_Acc": train_acc,
                     "Val_Acc": val_acc,
+                    "Val_Std": val_std,
                     "Gap": gap,
                     "Segment_Train_Acc": float(np.mean(train_segment_scores)),
                     "Params": repr(params),

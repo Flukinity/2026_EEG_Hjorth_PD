@@ -17,6 +17,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Runs candidate tuning for the all6 model set.
 - `scripts/run_candidate_stability.py`
   - Runs candidate stability checks across seeds/candidate counts.
+- `scripts/rescore_candidate_scores.py`
+  - Re-ranks saved candidate score tables using train-CV-only selection rules without retraining.
 
 ## Pipeline Helpers
 

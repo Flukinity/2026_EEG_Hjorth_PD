@@ -47,6 +47,7 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--early", type=int, default=45)
     parser.add_argument("--ens-num", type=int, default=5)
     parser.add_argument("--overfit-penalty-weight", type=float, default=0.58)
+    add_candidate_selection_args(parser)
     parser.add_argument("--ensemble-min-val-delta", type=float, default=0.08)
     parser.add_argument("--ensemble-max-gap", type=float, default=0.24)
     parser.add_argument(
@@ -76,10 +77,25 @@ def parse_manual_band_rerun_args() -> argparse.Namespace:
     parser.add_argument("--early", type=int, default=45)
     parser.add_argument("--ens-num", type=int, default=5)
     parser.add_argument("--overfit-penalty-weight", type=float, default=0.58)
+    add_candidate_selection_args(parser)
     parser.add_argument("--ensemble-min-val-delta", type=float, default=0.08)
     parser.add_argument("--ensemble-max-gap", type=float, default=0.24)
     parser.add_argument("--ensemble-max-per-model-type", type=int, default=2)
     return parser.parse_args()
+
+
+def add_candidate_selection_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--candidate-selection-rule",
+        choices=["additive_current", "gate_additive", "multiplicative"],
+        default="additive_current",
+        help="Train-CV-only candidate ranking rule. Default preserves historical additive scoring.",
+    )
+    parser.add_argument("--candidate-min-val-acc", type=float, default=0.0)
+    parser.add_argument("--candidate-max-gap", type=float, default=1.0)
+    parser.add_argument("--candidate-min-train-acc", type=float, default=0.0)
+    parser.add_argument("--candidate-gap-scale", type=float, default=0.30)
+    parser.add_argument("--candidate-val-std-scale", type=float, default=0.20)
 
 
 def parse_saved_ensemble_eval_args() -> argparse.Namespace:
@@ -224,6 +240,15 @@ def parse_compare_refactor_outputs_args() -> argparse.Namespace:
         default="*.csv,*.json,*.pkl",
         help="Comma-separated glob patterns when comparing directories.",
     )
+    return parser.parse_args()
+
+
+def parse_rescore_candidates_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Rescore saved candidate tables using train-CV-only selection rules.")
+    parser.add_argument("input", type=Path, help="Saved step4_candidate_scores_*.csv file.")
+    parser.add_argument("--output", type=Path, default=None, help="Output CSV path. Defaults to <input-stem>_rescored.csv.")
+    parser.add_argument("--overfit-penalty-weight", type=float, default=0.58)
+    add_candidate_selection_args(parser)
     return parser.parse_args()
 
 
