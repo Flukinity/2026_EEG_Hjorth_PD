@@ -7,7 +7,9 @@
 - Split `evaluate_saved_ensemble_variants.py` into saved-ensemble evaluation helpers and CLI args.
 - Split `make_report_figures.py` into plotting helpers and caption text.
 - Centralized common runtime warning/output setup in `scripts/pipeline_runtime.py`.
+- Centralized active script CLI argument parsing in `scripts/pipeline_cli_args.py`, with before/after `--help` checks.
 - Added `docs/script_map.md`, `reports/refactor_backlog.md`, and `scripts/check_cli_help.py`.
+- Expanded lightweight sanity checks for active CLI scripts and pipeline helper imports.
 - Ignored generated refactor logs, review figures, duplicate overnight instruction markdown, and generated Word artifact variants.
 
 ## Behavior Checks
@@ -33,6 +35,6 @@
 
 ## Remaining
 
-- Payload rebuild scripts are still behavior-sensitive and should be changed only with user approval and payload schema/count checks.
+- Payload rebuild internals are still behavior-sensitive and should be changed only with user approval and payload schema/count checks.
 - Notebooks still contain historical exploratory cells; prefer markdown guidance over deletion/reordering.
 - Report artifacts may need final manual review/regeneration depending on the writing workflow.

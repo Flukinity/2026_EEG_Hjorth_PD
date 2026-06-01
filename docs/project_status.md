@@ -96,6 +96,8 @@ Expanded Iowa-train/Jim-test split, GB3:
 - `evaluate_saved_ensemble_variants.py` was split into saved-ensemble evaluation helpers and CLI args; baseline `savedensemble_refactor_baseline` and check `savedensemble_refactor_check` matched for 41 CSV outputs.
 - `make_report_figures.py` was split into report plotting and caption helpers; 10 figure PNG files and `figure_captions.md` matched SHA-256 snapshots after refactor.
 - Runtime warning/output setup was centralized in `scripts/pipeline_runtime.py`.
+- Active script CLI argument parsing was centralized in `scripts/pipeline_cli_args.py` and checked with before/after `--help` diffs.
+- Lightweight checks now cover active CLI scripts and pipeline helper imports.
 
 ## Known Leakage Risks
 
@@ -122,13 +124,13 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Some output filenames encode legacy drop names that do not exactly match recursive drop count.
 - Report figure generation and expanded split figure numbering should be kept synchronized.
 - `all6_regularized ens6` has higher CV accuracy than frozen GB3 but lower held-out test performance; report wording should describe this as an internal-CV vs external-site generalization tradeoff.
-- Payload rebuild scripts remain behavior-sensitive and should only be refactored with payload schema/count checks and user approval if preprocessing or split assumptions could be touched.
+- Payload rebuild internals remain behavior-sensitive and should only be refactored with payload schema/count checks and user approval if preprocessing or split assumptions could be touched.
 
 ## Next 3 Recommended Actions
 
-1. Decide whether to leave payload rebuild scripts untouched or plan a separate approval-gated refactor with schema/count checks.
-2. Review report artifacts and decide whether to regenerate/update `reports/eeg_pd_figures_methods.docx`.
-3. Continue notebook markdown cleanup only, without deleting/reordering executable cells.
+1. Review report artifacts and decide whether to regenerate/update `reports/eeg_pd_figures_methods.docx`.
+2. Continue notebook markdown cleanup only, without deleting/reordering executable cells.
+3. If further code cleanup is needed, target documentation/output organization first; defer payload internals unless schema/count checks are planned.
 
 ## Do Not Do / Caution List
 

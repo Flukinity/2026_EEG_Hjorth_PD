@@ -5,20 +5,18 @@ This backlog records cleanup candidates discovered during the behavior-preservin
 ## Safe / Documentation-Only
 
 - Keep `docs/script_map.md` synchronized when script responsibilities move.
-- Add a lightweight `--help` snapshot check for CLI scripts whose arguments are refactored.
 - Add a short note in notebook markdown cells pointing users to the script equivalents, without deleting or reordering notebook cells.
 - Add a short final refactor summary after file cleanup is complete.
 
 ## Safe / Low-Risk Code Cleanup
 
 - Extend centralized warning filters only for output noise. Do not set environment variables that alter model parallelism or algorithm behavior without approval.
-- Move any remaining long `parse_args()` definitions into CLI argument helper modules if `--help` output can be proven unchanged.
-- Add import-level smoke checks for all active `scripts/pipeline_*.py` modules.
-- Add `scripts/check_pipeline_sanity.py` required paths for newly split pipeline helper modules.
+- Keep `scripts/check_cli_help.py` synchronized when new CLI entry points are added.
+- Keep `scripts/check_pipeline_sanity.py` synchronized when new `pipeline_*.py` helper modules are added.
 
 ## Needs Behavior-Preservation Checks
 
-- Refactor payload rebuild scripts only with before/after payload schema and subject-count checks.
+- Refactor payload rebuild internals only with before/after payload schema and subject-count checks.
 
 ## Completed Behavior-Preserving Refactor Targets
 
@@ -27,6 +25,8 @@ This backlog records cleanup candidates discovered during the behavior-preservin
 - `scripts/evaluate_saved_ensemble_variants.py`: split saved-ensemble parsing/evaluation and CLI args; compared `savedensemble_refactor_baseline` vs `savedensemble_refactor_check`.
 - `scripts/make_report_figures.py`: split report plotting helpers and caption text; verified 10 figure PNGs and `figure_captions.md` by SHA-256 snapshot.
 - Runtime output cleanup: added `scripts/pipeline_runtime.py` for matplotlib cache/backend setup and common warning filters. This intentionally does not change joblib worker counts or model settings.
+- CLI parser cleanup: moved active script argument parsing into `scripts/pipeline_cli_args.py` and verified before/after `--help` output.
+- Lightweight guard checks: expanded `scripts/check_cli_help.py` and `scripts/check_pipeline_sanity.py` to cover active CLI scripts and pipeline helper imports.
 
 ## Manual Band-K Refactor Baseline Archive
 
