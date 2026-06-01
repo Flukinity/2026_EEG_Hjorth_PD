@@ -73,6 +73,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Creates swapped expanded payload variants.
 - `scripts/upgrade_payload_schema.py`
   - Upgrades older payload schemas.
+- `scripts/payload_rebuild_helpers.py`
+  - Shared diagnostic summary helpers for payload rebuild scripts.
 - `scripts/build_unified_features_from_payload.py`
   - Builds unified feature DBs from saved raw payloads.
 - `scripts/audit_raw_payload.py`

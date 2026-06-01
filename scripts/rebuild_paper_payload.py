@@ -13,6 +13,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 from eeg_pd_hjorth.config import UNM_FILENAMES, UnmVariant
 from eeg_pd_hjorth.payload import SplitData, make_payload
 from pipeline_cli_args import parse_rebuild_paper_payload_args
+from payload_rebuild_helpers import summarize_split
 
 
 def get_channel_names(path: Path) -> list[str]:
@@ -94,16 +95,6 @@ def site_robust_scale_global(x_list: list[np.ndarray]) -> list[np.ndarray]:
     iqr = float(q75 - q25) or 1.0
     print(f"  site robust stats: median={median:.6g}, iqr={iqr:.6g}, var={np.var(concat):.6g}")
     return [((x - median) / iqr).astype(np.float32) for x in x_list]
-
-
-def summarize_split(name: str, x_list: list[np.ndarray], y: np.ndarray) -> None:
-    counts = {label: int(np.sum(y == label)) for label in sorted(set(y.tolist()))}
-    med_vars = [float(np.median(np.var(x, axis=1))) for x in x_list[: min(10, len(x_list))]]
-    print(
-        f"{name}: n={len(x_list)}, labels={counts}, channels={x_list[0].shape[0]}, "
-        f"samples median={int(np.median([x.shape[1] for x in x_list]))}, "
-        f"median channel-var(first10)={np.median(med_vars):.6g}"
-    )
 
 
 def main() -> None:

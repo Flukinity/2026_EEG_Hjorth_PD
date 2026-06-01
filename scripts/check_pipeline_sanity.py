@@ -34,6 +34,7 @@ REQUIRED_PATHS = [
     "scripts/pipeline_cli_args.py",
     "scripts/pipeline_drop_comparison.py",
     "scripts/pipeline_drop_runner.py",
+    "scripts/payload_rebuild_helpers.py",
     "scripts/pipeline_manual_band_rerun.py",
     "scripts/pipeline_saved_ensemble_eval.py",
     "scripts/pipeline_report_plotting.py",

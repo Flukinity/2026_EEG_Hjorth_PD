@@ -13,6 +13,7 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import SplitData, make_payload
 from pipeline_cli_args import parse_rebuild_expanded_iowa_train_payload_args
+from payload_rebuild_helpers import summarize_site_stage
 
 
 def get_balanced_subject_ids(df: pd.DataFrame, session_keyword: str, *, seed: int) -> list[str]:
@@ -50,32 +51,6 @@ def mne_filter(data: np.ndarray, *, fs: int, low_hz: float, high_hz: float) -> n
         h_freq=high_hz,
         verbose=False,
     ).astype(np.float32)
-
-
-def summarize_site_stage(site_name: str, stage_name: str, subjects: list[np.ndarray]) -> dict[str, float | str]:
-    if not subjects:
-        return {"site": site_name, "stage": stage_name}
-    subject_iqrs = []
-    subject_abs_medians = []
-    for subject in subjects:
-        q75, q25 = np.percentile(subject, [75, 25], axis=1)
-        subject_iqrs.append(float(np.median(np.abs(q75 - q25))))
-        subject_abs_medians.append(float(np.median(np.abs(subject))))
-    summary = {
-        "site": site_name,
-        "stage": stage_name,
-        "n_subjects": len(subjects),
-        "median_subject_iqr": float(np.median(subject_iqrs)),
-        "min_subject_iqr": float(np.min(subject_iqrs)),
-        "max_subject_iqr": float(np.max(subject_iqrs)),
-        "median_subject_abs": float(np.median(subject_abs_medians)),
-    }
-    print(
-        f"  [{site_name} | {stage_name}] "
-        f"median subject IQR={summary['median_subject_iqr']:.6g}, "
-        f"median |x|={summary['median_subject_abs']:.6g}"
-    )
-    return summary
 
 
 def site_robust_scale_by_channel(subjects: list[np.ndarray]) -> tuple[list[np.ndarray], dict[str, float]]:

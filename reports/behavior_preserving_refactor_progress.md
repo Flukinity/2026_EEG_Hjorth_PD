@@ -395,6 +395,33 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 36
+
+### Scope
+
+Extracted payload rebuild diagnostic summary helpers.
+
+### Changes
+
+- Added `scripts/payload_rebuild_helpers.py`.
+- Moved `summarize_split` from `rebuild_paper_payload.py`.
+- Moved `summarize_site_stage` from `rebuild_expanded_iowa_train_payload.py`.
+- Added the helper module to lightweight sanity checks and `docs/script_map.md`.
+
+### Behavior-Preservation Notes
+
+- Only diagnostic summary/printing helpers were moved.
+- Filtering, scaling, subject selection, label mapping, channel selection/order, split direction, payload schema, and output defaults were not changed.
+- Rebuild scripts were not executed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/payload_rebuild_helpers.py scripts/rebuild_paper_payload.py scripts/rebuild_expanded_iowa_train_payload.py scripts/check_pipeline_sanity.py`
+- `diff -u` before/after `--help` output for `rebuild_paper_payload.py`
+- `diff -u` before/after `--help` output for `rebuild_expanded_iowa_train_payload.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
 ## 2026-06-01 Batch 35
 
 ### Scope
