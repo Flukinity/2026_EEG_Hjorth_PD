@@ -22,6 +22,8 @@ This map documents the active script layout after the behavior-preserving refact
 
 - `scripts/pipeline_drop_comparison.py`
   - Loads payload/features, validates drop modes, loops over drop modes, and writes comparison summaries.
+- `scripts/pipeline_cli_args.py`
+  - CLI argument parser helpers for refactored entry-point scripts.
 - `scripts/pipeline_drop_runner.py`
   - Runs one drop-mode experiment from dropped feature DB through final held-out test output.
 - `scripts/pipeline_window_search.py`

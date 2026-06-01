@@ -26,6 +26,7 @@ REQUIRED_PATHS = [
     "scripts/check_cli_help.py",
     "scripts/run_grid_helpers.py",
     "scripts/run_drop_mode_comparison.py",
+    "scripts/pipeline_cli_args.py",
     "scripts/pipeline_drop_comparison.py",
     "scripts/pipeline_drop_runner.py",
     "scripts/pipeline_params.py",

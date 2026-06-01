@@ -370,6 +370,31 @@ Finished feature-layout helper extraction from `scripts/run_drop_mode_comparison
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 - `git diff --check`
 
+## 2026-06-01 Batch 28
+
+### Scope
+
+Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_cli_args.py`.
+- Moved the drop-mode comparison argument parser to `parse_drop_mode_comparison_args`.
+- Updated `scripts/run_drop_mode_comparison.py` so it remains a thin CLI entry point.
+- Updated `docs/script_map.md` and `scripts/check_pipeline_sanity.py` to include the new helper module.
+
+### Behavior-Preservation Notes
+
+- Parser options, defaults, choices, help strings, and usage output were preserved.
+- No experiment logic, preprocessing, feature extraction, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python scripts/run_drop_mode_comparison.py --help` before/after comparison with `diff -u`; no differences.
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/run_drop_mode_comparison.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
 ### Notes
 
 - Full saved-output comparison was not rerun for this batch because the saved-ensemble evaluator does not call the drop-channel DB construction path. The moved function was validated with a direct shape/order smoke check.
