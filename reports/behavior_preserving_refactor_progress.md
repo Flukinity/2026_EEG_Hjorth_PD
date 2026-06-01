@@ -395,6 +395,32 @@ Moved the drop-mode comparison CLI parser out of `scripts/run_drop_mode_comparis
 - `.venv/bin/python scripts/check_cli_help.py`
 - `.venv/bin/python scripts/check_pipeline_sanity.py`
 
+## 2026-06-01 Batch 37
+
+### Scope
+
+Extracted paper MATLAB read/extract helpers.
+
+### Changes
+
+- Added `scripts/payload_paper_mat.py`.
+- Moved `get_channel_names` and `extract_subjects` out of `scripts/rebuild_paper_payload.py`.
+- Added the helper module to lightweight sanity checks and `docs/script_map.md`.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing `pz` to `cpz` normalization, short-subject detection, condition label mapping, channel indexing, truncation to shortest channel length, dtype conversion, or return types.
+- Filtering, scaling, payload creation, split direction, and output defaults were not changed.
+- Full payload rebuild was not run in this batch.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/payload_paper_mat.py scripts/rebuild_paper_payload.py scripts/check_pipeline_sanity.py`
+- `diff -u` before/after `--help` output for `rebuild_paper_payload.py`
+- Channel-name smoke check for UNM OFF and Iowa MATLAB files
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+
 ## 2026-06-01 Batch 36
 
 ### Scope
