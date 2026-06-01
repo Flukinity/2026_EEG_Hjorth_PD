@@ -626,3 +626,33 @@ Moved candidate evaluation out of `scripts/run_drop_mode_comparison.py`.
 ### Notes
 
 - The fixture smoke check emitted a Matplotlib cache-directory warning while importing project dependencies; this did not affect project outputs.
+
+## 2026-06-01 Batch 23
+
+### Scope
+
+Moved ensemble candidate selection and ensemble cross-validation out of `scripts/run_drop_mode_comparison.py`.
+
+### Changes
+
+- Added `scripts/pipeline_ensemble.py`.
+- Moved `select_diverse_ensemble_candidates` and `ensemble_cv`.
+- Updated saved-ensemble and manual-rerun scripts to import ensemble helpers from the new module.
+
+### Behavior-Preservation Notes
+
+- Function bodies were copied without changing family-cap behavior, pool relaxation, sort order, fold setup, model fitting call, vote aggregation, majority threshold, threshold sweep, CSV output, or return values.
+- No parameter distributions, model fitting behavior, final test, preprocessing, feature extraction definition, split policy, or metric definitions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/pipeline_ensemble.py scripts/pipeline_candidate_eval.py scripts/pipeline_training.py scripts/pipeline_params.py scripts/pipeline_importance.py scripts/pipeline_window_search.py scripts/pipeline_model_registry.py scripts/pipeline_model_helpers.py scripts/pipeline_selection.py scripts/pipeline_features.py scripts/pipeline_io.py scripts/pipeline_tagging.py scripts/run_drop_mode_comparison.py scripts/rerun_manual_band_k_from_auto.py scripts/evaluate_saved_ensemble_variants.py scripts/check_pipeline_sanity.py scripts/compare_refactor_outputs.py`
+- `pipeline_ensemble` synthetic fixture smoke check with monkeypatched model fitting.
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `git diff --check`
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42 --output-tag 0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_refactorcheck7 --feature-tag 0p3_30hz_0_30hz_drop7_all6_auto --config w60_s30 --early 45`
+- Baseline vs `refactorcheck7` comparison passed for 41 saved CSV outputs.
+
+### Notes
+
+- The smoke check and saved-output run emitted Matplotlib cache-directory warnings; these did not affect project outputs.

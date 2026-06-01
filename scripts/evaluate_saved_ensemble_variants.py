@@ -14,12 +14,11 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
+from pipeline_ensemble import ensemble_cv, select_diverse_ensemble_candidates
 from pipeline_features import filter_feature_subset
 from pipeline_io import band_names, channel_names, infer_layout, load_pickle
 from run_drop_mode_comparison import (
-    ensemble_cv,
     final_test,
-    select_diverse_ensemble_candidates,
 )
 
 
