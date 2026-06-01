@@ -518,6 +518,29 @@ Centralized runtime output setup and common warning filters.
 - `MPLCONFIGDIR=/private/tmp/matplotlib .venv/bin/python scripts/make_report_figures.py > reports/run_logs/make_report_figures_runtime_cleanup_check.log 2>&1`
 - SHA-256 snapshot comparison passed for 10 figure PNG files and `figure_captions.md`.
 
+## 2026-06-01 Batch 31
+
+### Scope
+
+Strengthened lightweight refactor guard checks.
+
+### Changes
+
+- Added payload rebuild/schema scripts to `scripts/check_cli_help.py`.
+- Added import checks for active `scripts/pipeline_*.py` helper modules in `scripts/check_pipeline_sanity.py`.
+- Set `MPLCONFIGDIR` inside the sanity check to keep import-only checks quiet and writable.
+
+### Behavior-Preservation Notes
+
+- This only expands diagnostics. It does not run training or modify data, preprocessing, features, splits, model behavior, metrics, thresholds, or clinical assumptions.
+
+### Checks
+
+- `.venv/bin/python -m py_compile scripts/check_cli_help.py scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `git diff --check`
+
 ## 2026-06-01 Batch 30
 
 ### Scope

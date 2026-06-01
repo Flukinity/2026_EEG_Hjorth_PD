@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import importlib
+import os
 from pathlib import Path
 
 from script_bootstrap import add_project_paths
 
 ROOT = add_project_paths(__file__)
+os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib")
 
 
 REQUIRED_PATHS = [
@@ -66,6 +68,30 @@ REQUIRED_MODULES = [
     "eeg_pd_hjorth.evaluation",
 ]
 
+REQUIRED_SCRIPT_MODULES = [
+    "pipeline_candidate_eval",
+    "pipeline_cli_args",
+    "pipeline_drop_comparison",
+    "pipeline_drop_runner",
+    "pipeline_ensemble",
+    "pipeline_features",
+    "pipeline_final_eval",
+    "pipeline_importance",
+    "pipeline_io",
+    "pipeline_manual_band_rerun",
+    "pipeline_model_helpers",
+    "pipeline_model_registry",
+    "pipeline_params",
+    "pipeline_report_captions",
+    "pipeline_report_plotting",
+    "pipeline_runtime",
+    "pipeline_saved_ensemble_eval",
+    "pipeline_selection",
+    "pipeline_tagging",
+    "pipeline_training",
+    "pipeline_window_search",
+]
+
 CONFIG_TEMPLATES = [
     "configs/baseline.yaml",
     "configs/dataset_original.yaml",
@@ -97,7 +123,7 @@ def check_paths() -> list[str]:
 
 def check_imports() -> list[str]:
     problems = []
-    for module in REQUIRED_MODULES:
+    for module in [*REQUIRED_MODULES, *REQUIRED_SCRIPT_MODULES]:
         try:
             importlib.import_module(module)
         except Exception as exc:  # pragma: no cover - diagnostic script
