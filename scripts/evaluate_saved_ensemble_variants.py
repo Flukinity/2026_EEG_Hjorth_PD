@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
-
 import pandas as pd
 
 from script_bootstrap import add_project_paths
 
 PROJECT_ROOT = add_project_paths(__file__)
 
+from pipeline_cli_args import parse_saved_ensemble_eval_args
 from pipeline_io import load_pickle
 from pipeline_saved_ensemble_eval import (
     SUMMARY_SORT_COLUMNS,
@@ -18,21 +16,8 @@ from pipeline_saved_ensemble_eval import (
 )
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Evaluate ensemble variants from saved candidate scores without rerunning hyperparameter search.")
-    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
-    parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
-    parser.add_argument("--tag", default="0p3_30hz_0_30hz_drop7_cfg_w40_s20_full")
-    parser.add_argument("--output-tag", default="", help="Optional output tag to avoid overwriting baseline variant files.")
-    parser.add_argument("--feature-tag", default="0p3_30hz_0_30hz_drop7_cfg_w40_s20_q25")
-    parser.add_argument("--config", default="w40_s20")
-    parser.add_argument("--boosting-rounds", type=int, default=500)
-    parser.add_argument("--early", type=int, default=45)
-    return parser.parse_args()
-
-
 def main() -> None:
-    args = parse_args()
+    args = parse_saved_ensemble_eval_args()
     root = args.processed_dir
     candidate_df = pd.read_csv(root / f"step4_candidate_scores_{args.tag}.csv")
     params_by_model = params_from_candidate_table(candidate_df)

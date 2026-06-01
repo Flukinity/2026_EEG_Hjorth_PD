@@ -421,6 +421,29 @@ Moved saved-ensemble variant evaluation helpers out of `scripts/evaluate_saved_e
 - Reran saved ensemble evaluation with output tag `0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42_savedensemble_refactor_check`.
 - Baseline `savedensemble_refactor_baseline` vs refactor-check `savedensemble_refactor_check` comparison passed for 41 saved CSV outputs.
 
+## 2026-06-01 Batch 32
+
+### Scope
+
+Moved the saved-ensemble variant CLI parser into the shared CLI helper module.
+
+### Changes
+
+- Added `parse_saved_ensemble_eval_args` to `scripts/pipeline_cli_args.py`.
+- Updated `scripts/evaluate_saved_ensemble_variants.py` to use the shared parser helper.
+
+### Behavior-Preservation Notes
+
+- Parser options, defaults, help strings, and usage output were preserved.
+- No experiment logic, preprocessing, feature extraction, label handling, split policy, model logic, metric definitions, threshold rule, or clinical assumptions were intentionally changed.
+
+### Checks
+
+- `.venv/bin/python scripts/evaluate_saved_ensemble_variants.py --help` before/after comparison with `diff -u`; no differences.
+- `.venv/bin/python -m py_compile scripts/pipeline_cli_args.py scripts/evaluate_saved_ensemble_variants.py`
+- `.venv/bin/python scripts/check_cli_help.py`
+- `.venv/bin/python scripts/check_pipeline_sanity.py`
+
 ## 2026-06-01 Batch 29
 
 ### Scope
