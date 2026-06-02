@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-All four main tracks have train-CV-only provisional freeze summaries, but downstream gate/search-space instability means the next phase should be a front-of-pipeline rewind rather than additional ad hoc tuning. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+The formal rewind experiment has started with Stage A artifact/leakage auditing for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -58,6 +58,8 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 - Task: binary PD vs healthy control classification.
 - Feature family: band-wise Hjorth Activity, Mobility, Complexity.
 - Paper-faithful primary frequency condition: 0.3-30 Hz filtered EEG and 0-30 Hz 2 Hz bands. Upper cutoff is now an open candidate/sensitivity axis for the rewind protocol, with 0.3-40 Hz or 0.3-45 Hz as possible broader train-CV-only candidates if approved.
+- Formal rewind primary metric: subject-level balanced accuracy, defined as (PD sensitivity + HC specificity) / 2.
+- Approved frequency sensitivity arm: 0.3-40 Hz. The 0.3-40 Hz expanded artifact is not present yet and must be built before comparison.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.

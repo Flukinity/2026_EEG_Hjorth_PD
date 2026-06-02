@@ -192,6 +192,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 
 ### 2026-06-02
 
+- **Decision:** Start the formal rewind experiment with `expanded_gb3`, using subject-level balanced accuracy as the primary model-selection metric and 0.3-40 Hz as the single approved frequency sensitivity candidate.
+- **Reason:** Balanced accuracy directly averages PD sensitivity and HC specificity, reducing the chance that one class dominates selection. The 0.3-30 Hz condition remains paper-faithful, while one 0.3-40 Hz sensitivity arm checks whether the upper cutoff materially changes train-CV conclusions without reverting to the earlier 60 Hz exploratory route.
+- **Owner:** User
+- **Impact:** Stage A artifact/leakage audit starts from `expanded_gb3`. Report tables should still include accuracy, PD sensitivity, HC specificity, F1, CV variability, and train-validation gap. The 0.3-40 Hz artifact must be built before that sensitivity arm can be compared.
+- **Status:** Approved
+
+### 2026-06-02
+
 - **Decision:** Cap the constrained pipeline search budget.
 - **Reason:** The sample size is small, so the search must remain pre-specified and limited to avoid unsupported parameter shopping.
 - **Owner:** User
