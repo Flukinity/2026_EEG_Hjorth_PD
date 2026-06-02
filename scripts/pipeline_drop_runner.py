@@ -27,6 +27,13 @@ DROP_CHANNEL_PRESETS = {
     "drop6": [44, 38, 6, 17, 12, 43],
     "drop7": [44, 38, 6, 17, 12, 43, 5],
     "drop8": [44, 38, 6, 17, 12, 43, 5, 32],
+    # Formal expanded Iowa-train/Jim-test recursive adversarial drops.
+    # These are kept separate from the historical dropN presets above because
+    # the old names were created under earlier channel/order assumptions.
+    "recdrop4": [42, 43, 44, 52],
+    "recdrop5": [42, 43, 44, 52, 46],
+    "recdrop6": [42, 43, 44, 52, 46, 45],
+    "recdrop7": [42, 43, 44, 52, 46, 45, 36],
 }
 
 

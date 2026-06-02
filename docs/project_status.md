@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-The formal rewind experiment has completed Stage A artifact/leakage auditing, Stage B trivial-baseline/leakage checking, and Stage C no-drop window/step candidate selection for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+The formal rewind experiment has completed Stage A artifact/leakage auditing, Stage B trivial-baseline/leakage checking, Stage C no-drop window/step candidate selection, and Stage D recursive adversarial drop candidate selection for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -61,6 +61,7 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 - Formal rewind primary metric: subject-level balanced accuracy, defined as (PD sensitivity + HC specificity) / 2.
 - Approved frequency sensitivity arm: 0.3-40 Hz. The 0.3-40 Hz expanded artifact is not present yet and must be built before comparison.
 - Formal `expanded_gb3` Stage C window/step candidates: `w30_s15` primary, plus `w40_s20` and `w60_s60` redundancy-control alternatives.
+- Formal `expanded_gb3` Stage D adversarial drop candidates: `recdrop4`, `recdrop5`, and `recdrop7`. Use `recdropN` names because historical `dropN` presets use a different channel order/assumption.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
