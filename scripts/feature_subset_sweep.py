@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pickle
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
+
+warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 from script_bootstrap import add_project_paths
 
@@ -74,8 +77,8 @@ def subject_hard_vote(model, subject_features: np.ndarray) -> int:
     return int(np.mean(pred) > 0.5)
 
 
-def model_factories() -> dict[str, object]:
-    return {
+def model_factories(model_set: str) -> dict[str, object]:
+    factories = {
         "LGBM": lambda: LGBMClassifier(
             n_estimators=100,
             max_depth=2,
@@ -113,6 +116,9 @@ def model_factories() -> dict[str, object]:
         ),
         "LogReg": lambda: LogisticRegression(C=0.2, max_iter=1000, random_state=42),
     }
+    if model_set == "gb3":
+        return {name: factories[name] for name in ["LGBM", "XGB", "CatBoost"]}
+    return factories
 
 
 def run_sweep(args: argparse.Namespace) -> None:
@@ -141,6 +147,11 @@ def run_sweep(args: argparse.Namespace) -> None:
     if feature_dim % (channel_count * 3) != 0:
         raise ValueError(f"Feature layout mismatch: feature_dim={feature_dim}, channels={channel_count}")
     band_count = feature_dim // (channel_count * 3)
+    if args.expected_band_count is not None and band_count != args.expected_band_count:
+        raise ValueError(
+            f"Expected {args.expected_band_count} bands, but {args.features} contains {band_count}. "
+            "Use a full-band feature DB for channel/band sweeps."
+        )
 
     all_channel_names = [f"Channel_{i + 1}" for i in range(channel_count)]
     all_band_names = [f"{i * 2}-{i * 2 + 2}Hz" for i in range(band_count)]
@@ -154,10 +165,11 @@ def run_sweep(args: argparse.Namespace) -> None:
 
     print(f"Starting feature subset sweep: config={config_key}, features={args.features}")
     print(f"channels={len(ranked_channels)}, bands={len(ranked_bands)}, ch_grid={ch_grid}, band_grid={band_grid}")
+    print(f"feature layout: channels={channel_count}, bands={band_count}, model_set={args.model_set}")
 
     skf = StratifiedKFold(n_splits=args.cv_splits, shuffle=True, random_state=args.random_state)
     rows = []
-    factories = model_factories()
+    factories = model_factories(args.model_set)
     max_features = max(ch_grid) * max(band_grid) * 3
 
     for ch_count in ch_grid:

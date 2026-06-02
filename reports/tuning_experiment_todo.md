@@ -117,14 +117,18 @@ Current priority:
 Expanded GB3 progress:
 
 - Step 0-2 audit saved to `reports/expanded_gb3_step0_2_audit.md`.
+- Step 3-4 feature sweep saved to
+  `reports/expanded_gb3_step3_4_feature_sweep.md`.
 - Artifact metadata supports the intended expanded Iowa-train / Jim-UNM-test
   condition.
 - Saved drop-conditioned Step 1 diagnostics consistently support `w60_s45`
   across recdrop5/6/7.
 - Saved train-CV drop summaries suggest recdrop5 and recdrop6 should be the
   next controlled comparison candidates.
-- Do not run `feature_subset_sweep.py` directly on already band-cut recdrop
-  feature DBs; rebuild or locate all-band drop-specific features first.
+- recdrop5 and recdrop6 feature DBs used in the Step 3-4 sweep were verified to
+  contain 15 bands.
+- Score-driven feature sweep favors very small 3-channel settings, so do not
+  freeze channel count without biological-information-loss review.
 
 ## Token/Compute-Aware Execution Queue
 

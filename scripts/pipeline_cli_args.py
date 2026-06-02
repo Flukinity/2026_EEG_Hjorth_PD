@@ -281,6 +281,18 @@ def parse_feature_subset_sweep_args() -> argparse.Namespace:
     parser.add_argument("--config", default=None, help="Window/step config such as w60_s30. Defaults to best Step 1 row.")
     parser.add_argument("--ch-grid", default="20,25,30,35")
     parser.add_argument("--band-grid", default="2,3,4,5")
+    parser.add_argument(
+        "--model-set",
+        choices=["all5", "gb3"],
+        default="all5",
+        help="Model families used in this diagnostic sweep. Default preserves historical behavior.",
+    )
+    parser.add_argument(
+        "--expected-band-count",
+        type=int,
+        default=None,
+        help="Fail fast if the feature DB does not contain this many bands.",
+    )
     parser.add_argument("--cv-splits", type=int, default=5)
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument("--overfit-penalty-weight", type=float, default=0.50)
