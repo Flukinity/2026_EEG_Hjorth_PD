@@ -114,6 +114,18 @@ Current priority:
 3. Return to `orig_gb3` and `orig_all6` after the policy has been exercised on
    expanded tracks.
 
+Expanded GB3 progress:
+
+- Step 0-2 audit saved to `reports/expanded_gb3_step0_2_audit.md`.
+- Artifact metadata supports the intended expanded Iowa-train / Jim-UNM-test
+  condition.
+- Saved drop-conditioned Step 1 diagnostics consistently support `w60_s45`
+  across recdrop5/6/7.
+- Saved train-CV drop summaries suggest recdrop5 and recdrop6 should be the
+  next controlled comparison candidates.
+- Do not run `feature_subset_sweep.py` directly on already band-cut recdrop
+  feature DBs; rebuild or locate all-band drop-specific features first.
+
 ## Token/Compute-Aware Execution Queue
 
 Use this queue when continuing work with limited tokens or limited overnight

@@ -28,7 +28,10 @@ def run_drop_mode_comparison(args: argparse.Namespace) -> pd.DataFrame:
     for drop_mode in drop_modes:
         results.append(run_one_drop_mode(args, drop_mode, base_db, y_train, y_test))
 
-    summary = pd.DataFrame(results).sort_values(["ensemble_cv_acc", "test_acc"], ascending=False)
+    summary = pd.DataFrame(results).sort_values(
+        ["ensemble_cv_acc", "ensemble_cv_std"],
+        ascending=[False, True],
+    )
     suffix = f"_{args.run_tag}" if args.run_tag else ""
     summary_path = args.processed_dir / f"drop_compare_summary_{args.base_tag}{suffix}.csv"
     summary.to_csv(summary_path, index=False)
