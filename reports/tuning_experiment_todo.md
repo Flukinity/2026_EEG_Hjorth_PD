@@ -208,6 +208,8 @@ need to be reviewed per track before launching new training.
 Saved gate starting-point file:
 
 - `reports/tuning_gate_starting_points.csv`
+- `reports/tuning_gate_policy_shortlist.csv`
+- `reports/tuning_gate_policy_shortlist.md`
 
 Notes:
 
@@ -216,6 +218,9 @@ Notes:
 - `orig_all6` produces a very loose gap suggestion from its saved distribution;
   review this manually before accepting it, because that track is already the
   most rule-sensitive and a loose gap gate may not reduce overfitting enough.
+- Applying these gates to all saved candidates leaves only 3 passed candidates
+  for `expanded_all6` and 5 for `orig_all6`, so those two tracks should be
+  reviewed before launching broad training.
 
 ## Shared Tuning Policy For All Four Tracks
 

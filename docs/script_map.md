@@ -19,6 +19,8 @@ This map documents the active script layout after the behavior-preserving refact
   - Runs candidate stability checks across seeds/candidate counts.
 - `scripts/rescore_candidate_scores.py`
   - Re-ranks saved candidate score tables using train-CV-only selection rules without retraining.
+- `scripts/build_gate_policy_shortlist.py`
+  - Applies the approved gate-additive primary policy and multiplicative sensitivity score to saved candidate tables without retraining.
 - `scripts/summarize_tuning_inventory.py`
   - Inventories saved candidate score tables by experiment track and compares top candidates under exploratory train-CV-only scoring rules.
 
