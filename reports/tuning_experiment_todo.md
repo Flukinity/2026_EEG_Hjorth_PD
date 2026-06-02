@@ -593,8 +593,17 @@ All reruns below skipped the held-out final test.
 
 Next controlled step:
 
-1. Ask the user whether original-track ensemble collapse is acceptable as a
-   conservative outcome.
-2. If yes, regenerate Figures 1-10 from these candidates.
-3. If no, run one pre-approved gate-relaxation pass for `orig_gb3` and
-   `orig_all6` only, keeping upstream choices fixed.
+1. Original all6 gate sensitivity was run with upstream choices fixed.
+2. `candidate_max_gap=0.16` improved seed 42 but remained mostly RF-only.
+3. `candidate_max_gap=0.18` selected `RF|RF|RF|RF|CatBoost|RF` in both seeds,
+   with train-CV accuracy 0.7945 for both seed 42 and seed 123.
+4. Next, inspect model-family search-space limits before accepting the RF-
+   dominant original all6 candidate as final.
+
+Original all6 gate sensitivity:
+
+| Gate | Seed 42 CV | Seed 123 CV | Seed 42 models | Seed 123 models |
+| --- | ---: | ---: | --- | --- |
+| gap <= 0.14 | 0.7764 | 0.7782 | `RF` | `RF` |
+| gap <= 0.16 | 0.7945 | 0.7764 | `RF|RF|RF|RF` | `RF|RF|RF|RF|CatBoost` |
+| gap <= 0.18 | 0.7945 | 0.7945 | `RF|RF|RF|RF|CatBoost|RF` | `RF|RF|RF|RF|CatBoost|RF` |

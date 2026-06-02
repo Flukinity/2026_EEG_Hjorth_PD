@@ -148,6 +148,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** Original GB3 seed 123 and original all6 seeds 42/123 select a single model under the current gates. This may be conservative, but it weakens claims about ensemble behavior.
 - **Owner:** User
 - **Impact:** Determines whether Figures 1-5 should be regenerated from the current provisional candidates or after a gate-relaxation experiment.
+- **Status:** Superseded by gap-sensitivity diagnostic; see the next open decision.
+
+### 2026-06-02
+
+- **Decision:** Whether to accept original all6 `candidate_max_gap=0.18` as the provisional all6 gate setting or continue into model-family search-space tuning.
+- **Reason:** Relaxing the original all6 gap gate from 0.14 to 0.18 avoided one-model collapse and selected `RF|RF|RF|RF|CatBoost|RF` for both seeds 42 and 123, with train-CV accuracy 0.7945 in both runs. However, the candidate remains RF-dominant and SVM/LogReg/LGBM/XGB still do not contribute.
+- **Owner:** User
+- **Impact:** Determines whether original all6 can proceed to figure regeneration or needs one more controlled search-space diagnostic.
 - **Status:** Open
 
 ### 2026-05-30

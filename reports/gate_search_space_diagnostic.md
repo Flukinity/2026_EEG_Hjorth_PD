@@ -93,6 +93,41 @@ Using saved candidate tables only:
 This supports a first pass focused on original-track gate sensitivity, not a
 global relaxation of the expanded all6 gate.
 
+## Original All6 Gate Rerun Results
+
+The original all6 track was rerun with upstream choices fixed:
+
+- raw payload: `data/processed/paper_raw_standardized_data_0p3_30.pkl`
+- feature DB: `data/processed/unified_features_cut_bands_0p3_30hz_0_30hz.pkl`
+- drop: `drop7`
+- config: `w60_s30`
+- channel rule: cumulative 0.80, selecting 34 channels
+- band rule: manual top 3, selecting `8-10Hz`, `2-4Hz`, `6-8Hz`
+- model set: all6
+- parameter profile: `all6_regularized`
+- final held-out test: skipped
+
+| Gate | Seed | Ensemble models | Ensemble CV | CV std | Comment |
+| --- | ---: | --- | ---: | ---: | --- |
+| gap <= 0.14 | 42 | `RF` | 0.7764 | 0.0519 | Strict gate collapsed to one RF |
+| gap <= 0.14 | 123 | `RF` | 0.7782 | 0.0713 | Strict gate collapsed to one RF |
+| gap <= 0.16 | 42 | `RF|RF|RF|RF` | 0.7945 | 0.0744 | CV improves but RF-only |
+| gap <= 0.16 | 123 | `RF|RF|RF|RF|CatBoost` | 0.7764 | 0.0775 | CatBoost enters, but CV does not improve |
+| gap <= 0.18 | 42 | `RF|RF|RF|RF|CatBoost|RF` | 0.7945 | 0.0744 | Stable RF-dominant pool |
+| gap <= 0.18 | 123 | `RF|RF|RF|RF|CatBoost|RF` | 0.7945 | 0.0744 | Stable RF-dominant pool |
+
+Interpretation:
+
+- Relaxing the gap gate from 0.14 to 0.18 resolves the one-model collapse and
+  stabilizes the seed 42/123 ensemble CV result at 0.7945.
+- The pool remains RF-dominant; CatBoost enters as one member, but LGBM, XGB,
+  SVM, and LogReg still do not contribute.
+- This supports `gap <= 0.18` as a more appropriate original-all6 gate
+  sensitivity candidate, but it does not remove the need to inspect model-family
+  search spaces, especially for SVM/LogReg and the gradient boosting families.
+- Because no held-out final test was run, this remains a train-CV-only
+  diagnostic.
+
 ## Caution
 
 Changing the gates and changing the search space are different experimental
