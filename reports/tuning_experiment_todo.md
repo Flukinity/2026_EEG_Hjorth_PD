@@ -575,3 +575,26 @@ Generated exploratory rescoring files:
 - Whether model simplicity/feature count should be a gate or a tie-breaker.
 - Whether seed stability should be required before or after narrowing the
   parameter profile.
+- Whether original-track strict-gate ensemble collapse is acceptable or should
+  trigger a controlled gate-relaxation pass before report figure regeneration.
+
+## 2026-06-02 Four-Track Train-CV Freeze Snapshot
+
+Detailed summary: `reports/four_track_train_cv_freeze_summary.md`
+
+All reruns below skipped the held-out final test.
+
+| Track | Dataset | Model set | Config | Channels | Bands | Threshold | Seed 42 CV | Seed 123 CV | Note |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `expanded_gb3` | Expanded Iowa/UI train, Jim/UNM held-out | GB3 | `w60_s45` | 10 | 3 | 1 | 0.7958 | 0.7958 | Stable compact GB3 ensemble |
+| `expanded_all6` | Expanded Iowa/UI train, Jim/UNM held-out | all6 | `w40_s10` | 23 | 4 | 3 | 0.8163 | 0.8063 | Stable all-model pool, RF/XGB/CatBoost dominant |
+| `orig_gb3` | Original/paper-like | GB3 | `w60_s15` | 31 | 3 | 1 | 0.7600 | 0.7764 | Seed 123 collapsed to CatBoost only |
+| `orig_all6` | Original/paper-like | all6 | `w60_s30` | 34 | 3 | 1 | 0.7764 | 0.7782 | Both seeds collapsed to RF only |
+
+Next controlled step:
+
+1. Ask the user whether original-track ensemble collapse is acceptable as a
+   conservative outcome.
+2. If yes, regenerate Figures 1-10 from these candidates.
+3. If no, run one pre-approved gate-relaxation pass for `orig_gb3` and
+   `orig_all6` only, keeping upstream choices fixed.

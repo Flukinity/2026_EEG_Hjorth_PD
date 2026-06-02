@@ -108,6 +108,22 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Impact:** This is the current expanded all6 comparator for figure/report regeneration. The ensemble is RF/XGB/CatBoost-dominant under an unconstrained all-model pool and should be described that way.
 - **Status:** Active provisional freeze; held-out final test remains unused for selection.
 
+### 2026-06-02
+
+- **Decision:** Provisionally freeze original/paper-like GB3 as `drop7`, `w60_s15`, 31 selected channels, `band_k=3`, current parameter profile, `n_candidates=25`, `early=45`, `ens_num=3`, and final threshold 1 from train-CV.
+- **Reason:** The same `gate_additive` train-CV-only policy was applied to the original GB3 track. Seed 42 and seed 123 produced CV accuracies of 0.7600 and 0.7764, respectively, without held-out test use.
+- **Owner:** User/Codex
+- **Impact:** This is the current original GB3 candidate for report regeneration, but seed 123 collapsed to a single CatBoost model under strict gates.
+- **Status:** Active provisional freeze; needs user review before final report wording.
+
+### 2026-06-02
+
+- **Decision:** Provisionally freeze original/paper-like all6 as `drop7`, `w60_s30`, 34 selected channels, `band_k=3`, `all6_regularized`, `n_candidates=25`, `early=45`, no model-family cap, and final threshold 1 from train-CV.
+- **Reason:** The same `gate_additive` train-CV-only policy was applied to the original all6 track. Seed 42 and seed 123 produced CV accuracies of 0.7764 and 0.7782, respectively, without held-out test use.
+- **Owner:** User/Codex
+- **Impact:** This is the current original all6 candidate, but both checked seeds collapsed to RF only under strict gates, so the result should be described as an all-model candidate pool selecting RF rather than a true multi-family ensemble.
+- **Status:** Active provisional freeze; needs user review before final report wording.
+
 ## Open Decisions
 
 ### 2026-05-30
@@ -124,6 +140,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** Threshold affects PD sensitivity/specificity tradeoff and must not be tuned on held-out test.
 - **Owner:** User
 - **Impact:** Determines final reportable confusion matrix and performance claims.
+- **Status:** Open
+
+### 2026-06-02
+
+- **Decision:** Whether to accept original-track strict-gate ensemble collapse or approve a controlled gate-relaxation pass.
+- **Reason:** Original GB3 seed 123 and original all6 seeds 42/123 select a single model under the current gates. This may be conservative, but it weakens claims about ensemble behavior.
+- **Owner:** User
+- **Impact:** Determines whether Figures 1-5 should be regenerated from the current provisional candidates or after a gate-relaxation experiment.
 - **Status:** Open
 
 ### 2026-05-30

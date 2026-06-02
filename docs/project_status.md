@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-Expanded split GB3 has a new provisional train-CV-only freeze candidate. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts. The next phase is to carry the same train-CV-only selection policy into expanded all6, then update report figures and wording after both tracks are frozen.
+All four main tracks now have train-CV-only provisional freeze summaries under the shared `gate_additive` policy. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts. The next phase is to decide whether original-track ensemble collapse under strict gates is acceptable, then regenerate report figures/Word content from the frozen train-CV candidates.
 
 ## Repository Structure Summary
 
@@ -36,6 +36,7 @@ Expanded split GB3 has a new provisional train-CV-only freeze candidate. The act
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-only summary; held-out final test skipped.
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: expanded all6 seed 42 train-only freeze summary with final threshold 3.
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: expanded all6 seed 123 train-only stability summary.
+- `reports/four_track_train_cv_freeze_summary.md`: current four-track train-CV-only freeze summary covering original/expanded GB3 and all6 tracks.
 - `reports/publication_sanity_check.md`: publication-oriented leakage, validation, threshold, and reporting sanity check.
 - `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
 - `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
@@ -60,12 +61,15 @@ Expanded split GB3 has a new provisional train-CV-only freeze candidate. The act
 - Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
 - Expanded split GB3 provisional train-CV freeze candidate: recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, `gate_additive` with validation >= 0.76, gap <= 0.12, train >= 0.84, and final held-out test skipped.
 - Expanded split all-model provisional train-CV freeze candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w40_s10`, `all6_regularized` parameter profile, `n_candidates=25`, seeds 42/123 checked, `early=45`, `ens_num=6`, no model-family cap, final threshold 3 from train-CV.
+- Original/paper-like GB3 provisional train-CV candidate: `drop7`, `w60_s15`, 31 channels, `band_k=3`, final threshold 1 from train-CV; seed 123 collapsed to a single CatBoost candidate under strict gates.
+- Original/paper-like all6 provisional train-CV candidate: `drop7`, `w60_s30`, 34 channels, `band_k=3`, `all6_regularized`, final threshold 1 from train-CV; both checked seeds collapsed to RF under strict gates.
 
 ## Open Decisions Requiring User Input
 
 - Final clinical claim strength.
 - Final metric priority: accuracy vs PD sensitivity vs balanced sensitivity/specificity.
 - Final threshold choice for reportable model.
+- Whether original-track strict-gate ensemble collapse is acceptable as a conservative model-selection outcome, or whether a pre-approved gate-relaxation pass should be run before report regeneration.
 - Whether any channel removal should be justified by domain-AUC target, elbow point, or combined clinical/technical rationale.
 
 ## Current Best Result
@@ -85,6 +89,13 @@ Expanded Iowa-train/Jim-test split, GB3:
   - seed 123 CV accuracy 0.8063, CV std 0.0857;
   - mean CV accuracy 0.8113, max-min spread 0.0100;
   - final held-out test intentionally skipped.
+
+Current four-track train-CV-only freeze snapshot:
+
+- `expanded_gb3`: seed 42/123 CV accuracy 0.7958/0.7958, threshold 1.
+- `expanded_all6`: seed 42/123 CV accuracy 0.8163/0.8063, threshold 3.
+- `orig_gb3`: seed 42/123 CV accuracy 0.7600/0.7764, threshold 1; seed 123 selected one CatBoost candidate.
+- `orig_all6`: seed 42/123 CV accuracy 0.7764/0.7782, threshold 1; both seeds selected RF only.
 - All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071.
 
 ## Experiments Run So Far
@@ -102,6 +113,7 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Expanded split all-model run recomputed window/step, channel, and band selection using the all-model family; `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz` were selected.
 - Expanded split all-model RF/SVM/LogReg regularization profile was tested; current provisional all6 freeze uses all6-specific `w40_s10`, 23 channels, 4 bands, `all6_regularized`, `ens6`, no family cap, and threshold 3 selected from train-CV.
 - Expanded all6 seed stability was checked with seeds 42 and 123 without held-out final test use.
+- Original/paper-like GB3 and all6 seed stability were checked with seeds 42 and 123 without held-out final test use.
 - Figures 6-10 were generated for the expanded split.
 - Original/paper-like all-model ensemble-size/model-family-cap variants were evaluated from saved candidates; `ens6_nocap_majority` was selected as the tentative all-model-pool candidate for Figure 5.
 - Figures 1-10, figure captions, and two Methods drafts were packaged into `reports/eeg_pd_figures_methods.docx`.
@@ -145,9 +157,9 @@ Expanded Iowa-train/Jim-test split, GB3:
 
 ## Next 3 Recommended Actions
 
-1. Regenerate Figures 6-10 and captions to reflect the current provisional expanded GB3/all6 train-CV freezes.
-2. Decide whether to run held-out final test once for the frozen expanded GB3/all6 candidates.
-3. If preparing a manuscript, use `reports/publication_sanity_check.md` as the leakage/reporting checklist.
+1. Decide whether to accept original-track strict-gate ensemble collapse or approve a controlled gate-relaxation pass for original GB3/all6.
+2. Regenerate Figures 1-10 and captions to reflect the current four-track train-CV freezes.
+3. Run held-out final tests once only after the freeze decision is locked, then update the Word report and manuscript wording.
 
 ## Do Not Do / Caution List
 
