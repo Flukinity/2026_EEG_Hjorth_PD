@@ -65,6 +65,20 @@ evidence before upstream choices are fixed. If window/step, adversarial drop,
 channel rule, or band rule changes, downstream candidate shortlists must be
 regenerated.
 
+Rewind policy:
+
+- Detailed literature-aligned reset plan:
+  `reports/literature_aligned_rewind_plan.md`.
+- Because downstream tuning has already exposed gate/search-space instability,
+  treat prior downstream results as exploratory until they are reproduced under
+  the checkpoint policy.
+- Restart from the front of the pipeline for each track:
+  artifact/leakage -> baseline -> window/step -> adversarial drop ->
+  channel/band -> search-space adequacy -> hyperparameter/ensemble ->
+  seed stability -> final test.
+- If a downstream issue appears, return to the earliest unfrozen upstream stage
+  instead of patching the downstream symptom.
+
 Checkpoint audit:
 
 - Detailed checkpoint review is saved in

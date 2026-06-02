@@ -156,7 +156,15 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** Relaxing the original all6 gap gate from 0.14 to 0.18 avoided one-model collapse and selected `RF|RF|RF|RF|CatBoost|RF` for both seeds 42 and 123, with train-CV accuracy 0.7945 in both runs. However, the candidate remains RF-dominant and SVM/LogReg/LGBM/XGB still do not contribute.
 - **Owner:** User
 - **Impact:** Determines whether original all6 can proceed to figure regeneration or needs one more controlled search-space diagnostic.
-- **Status:** Open
+- **Status:** Superseded by the front-of-pipeline rewind decision.
+
+### 2026-06-02
+
+- **Decision:** Rewind tuning from the front of the pipeline using literature-aligned checkpoints before accepting any downstream candidate as final.
+- **Reason:** Downstream gate/search-space instability showed that patching later-stage parameters can look like unsupported parameter shopping. A front-to-back checkpoint policy better matches clinical ML and EEG leakage-control expectations.
+- **Owner:** User
+- **Impact:** Prior downstream candidates are exploratory until reproduced under the new checkpoint policy. Next work should start from artifact/leakage/baseline/window/drop/channel/band stage locks before model-family search-space tuning.
+- **Status:** Proposed; awaiting user approval to execute as the next tuning protocol.
 
 ### 2026-05-30
 

@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-All four main tracks now have train-CV-only provisional freeze summaries under the shared `gate_additive` policy. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts. Original all6 strict-gate collapse was checked with gap sensitivity; `gap <= 0.18` restored a stable RF-dominant 6-member pool across seeds 42/123. The next phase is to inspect model-family search-space limits, then regenerate report figures/Word content from the frozen train-CV candidates.
+All four main tracks have train-CV-only provisional freeze summaries, but downstream gate/search-space instability means the next phase should be a front-of-pipeline rewind rather than additional ad hoc tuning. Prior downstream candidates should be treated as exploratory until reproduced under the literature-aligned checkpoint policy. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -38,6 +38,8 @@ All four main tracks now have train-CV-only provisional freeze summaries under t
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: expanded all6 seed 123 train-only stability summary.
 - `reports/four_track_train_cv_freeze_summary.md`: current four-track train-CV-only freeze summary covering original/expanded GB3 and all6 tracks.
 - `reports/gate_search_space_diagnostic.md`: gate/search-space diagnostic showing original all6 strict-gate collapse and gap-sensitivity reruns.
+- `reports/pipeline_checkpoint_audit.md`: stage-level checkpoint audit for artifact, window/step, drop, channel/band, search-space, ensemble, seed, and final-test gates.
+- `reports/literature_aligned_rewind_plan.md`: plan to restart tuning from the front of the pipeline using literature-aligned checkpoints.
 - `reports/publication_sanity_check.md`: publication-oriented leakage, validation, threshold, and reporting sanity check.
 - `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
 - `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
@@ -60,17 +62,14 @@ All four main tracks now have train-CV-only provisional freeze summaries under t
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
 - BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
 - Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
-- Expanded split GB3 provisional train-CV freeze candidate: recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, `gate_additive` with validation >= 0.76, gap <= 0.12, train >= 0.84, and final held-out test skipped.
-- Expanded split all-model provisional train-CV freeze candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w40_s10`, `all6_regularized` parameter profile, `n_candidates=25`, seeds 42/123 checked, `early=45`, `ens_num=6`, no model-family cap, final threshold 3 from train-CV.
-- Original/paper-like GB3 provisional train-CV candidate: `drop7`, `w60_s15`, 31 channels, `band_k=3`, final threshold 1 from train-CV; seed 123 collapsed to a single CatBoost candidate under strict gates.
-- Original/paper-like all6 gate-sensitivity candidate: `drop7`, `w60_s30`, 34 channels, `band_k=3`, `all6_regularized`, `candidate_max_gap=0.18`; seeds 42/123 both selected `RF|RF|RF|RF|CatBoost|RF` with CV accuracy 0.7945 and held-out final test skipped.
+- Provisional downstream candidates exist for expanded/original GB3 and all6, but they are now exploratory until reproduced under the front-of-pipeline checkpoint policy.
 
 ## Open Decisions Requiring User Input
 
 - Final clinical claim strength.
 - Final metric priority: accuracy vs PD sensitivity vs balanced sensitivity/specificity.
 - Final threshold choice for reportable model.
-- Whether to accept the original all6 `gap <= 0.18` RF-dominant candidate or continue into model-family search-space tuning before report regeneration.
+- Whether to approve the front-of-pipeline rewind plan as the governing protocol for the next tuning pass.
 - Whether any channel removal should be justified by domain-AUC target, elbow point, or combined clinical/technical rationale.
 
 ## Current Best Result
@@ -160,9 +159,9 @@ Current four-track train-CV-only freeze snapshot:
 
 ## Next 3 Recommended Actions
 
-1. Inspect model-family search-space limits for all6, especially why SVM/LogReg rarely pass and why original all6 remains RF-dominant after gate relaxation.
-2. Decide whether to accept original all6 `gap <= 0.18` or run one controlled model-family search-space adjustment.
-3. Regenerate Figures 1-10 and run held-out final tests once only after the freeze decision is locked.
+1. Start Stage A artifact/leakage audit for all four tracks under `reports/literature_aligned_rewind_plan.md`.
+2. Reproduce or update baseline/window/drop/channel/band stage-freeze evidence before model-family tuning.
+3. Run search-space adequacy audits only after upstream stages are locked; do not regenerate final figures or run held-out tests yet.
 
 ## Do Not Do / Caution List
 
