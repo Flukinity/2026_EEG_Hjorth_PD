@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-The formal rewind experiment has completed Stage A artifact/leakage auditing, Stage B trivial-baseline/leakage checking, Stage C no-drop window/step candidate selection, Stage D recursive adversarial drop candidate selection, and the initial 36-combination Stage E/E2 search plan for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+The formal rewind experiment has completed Stage A artifact/leakage auditing, Stage B trivial-baseline/leakage checking, Stage C no-drop window/step candidate selection, Stage D recursive adversarial drop candidate selection, and the initial 36-combination Stage E/E2 search plan for `expanded_gb3`. The formal grid run was stopped during the fourth batch; see `reports/formal_expanded_gb3_grid_handoff.md` before resuming. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -65,6 +65,7 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 - Formal `expanded_gb3` Stage E/E2 initial grid: 3 windows x 3 recdrops x 2 channel rules (`chcum60_min10`, `chcum80_min10`) x 2 band counts (`band_k3`, `band_k4`) = 36 train-CV-only combinations.
 - Prepared formal recdrop feature DBs: `formal_recdrop4` 55 channels, `formal_recdrop5` 54 channels, `formal_recdrop7` 52 channels.
 - Formal pipeline smoke check passed for `recdrop4`, `w30_s15`, `chcum60`, `band_k3`, `n_candidates=1`, with `--skip-final-test`; this is a pipeline validation artifact, not a model-selection result.
+- Formal grid progress as of 2026-06-03: three full batches complete (`w30_s15/chcum60/bandk3`, `w30_s15/chcum60/bandk4`, `w30_s15/chcum80/bandk3`); fourth batch partial (`w30_s15/chcum80/bandk4` has `recdrop4` and `recdrop5`, missing `recdrop7`). No held-out final test was run.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
