@@ -309,6 +309,7 @@ def parse_feature_subset_sweep_args() -> argparse.Namespace:
         default="all5",
         help="Model families used in this diagnostic sweep. Default preserves historical behavior.",
     )
+    add_primary_metric_arg(parser)
     parser.add_argument(
         "--expected-band-count",
         type=int,

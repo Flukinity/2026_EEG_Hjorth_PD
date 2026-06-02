@@ -108,6 +108,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         summary_output_path=band_summary_path,
         min_bands=args.min_bands,
         use_subject_aggregates=args.importance_subject_aggregates,
+        primary_metric=args.primary_metric,
     )
     band_selection_method = "elbow"
     if drop_mode in manual_band_k_by_mode:

@@ -10,7 +10,6 @@ from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
 
@@ -21,6 +20,7 @@ from script_bootstrap import add_project_paths
 PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.payload import label_to_binary, normalize_payload
+from eeg_pd_hjorth.evaluation import binary_subject_metrics
 from pipeline_cli_args import parse_feature_subset_sweep_args
 
 
@@ -197,8 +197,12 @@ def run_sweep(args: argparse.Namespace) -> None:
 
                     train_preds = [subject_hard_vote(model, subject_features[i]) for i in train_idx]
                     val_preds = [subject_hard_vote(model, subject_features[i]) for i in val_idx]
-                    fold_train_scores.append(accuracy_score(y_train_subjects[train_idx], train_preds))
-                    fold_val_scores.append(accuracy_score(y_train_subjects[val_idx], val_preds))
+                    fold_train_scores.append(
+                        binary_subject_metrics(y_train_subjects[train_idx], train_preds)[args.primary_metric]
+                    )
+                    fold_val_scores.append(
+                        binary_subject_metrics(y_train_subjects[val_idx], val_preds)[args.primary_metric]
+                    )
 
                 train_acc = float(np.mean(fold_train_scores))
                 val_acc = float(np.mean(fold_val_scores))
@@ -214,6 +218,7 @@ def run_sweep(args: argparse.Namespace) -> None:
                         "band_top_k": band_top_k,
                         "feature_count": feature_count,
                         "Model": model_name,
+                        "Primary_Metric": args.primary_metric,
                         "Train_Acc": train_acc,
                         "Val_Acc": val_acc,
                         "Gap": gap,

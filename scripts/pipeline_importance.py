@@ -4,10 +4,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import MinMaxScaler
 
+from eeg_pd_hjorth.evaluation import binary_subject_metrics
 from pipeline_features import filter_by_channels, make_subject_table
 from pipeline_io import band_names, channel_names, infer_layout
 from pipeline_model_helpers import extract_feature_importance
@@ -89,6 +89,7 @@ def band_importance(
     summary_output_path: Path,
     min_bands: int,
     use_subject_aggregates: bool = False,
+    primary_metric: str = "accuracy",
 ) -> tuple[pd.DataFrame, list[str], int]:
     jim_data = feature_db[config_key]["jim"]
     n_bands, n_channels, _ = infer_layout(feature_db, config_key)
@@ -117,7 +118,7 @@ def band_importance(
         for train_idx, val_idx in gkf.split(x_all, y_all, groups=groups):
             model = factory().fit(x_all[train_idx], y_all[train_idx])
             if use_subject_aggregates:
-                fold_scores.append(accuracy_score(y_all[val_idx], model.predict(x_all[val_idx])))
+                fold_scores.append(binary_subject_metrics(y_all[val_idx], model.predict(x_all[val_idx]))[primary_metric])
             else:
                 val_groups = groups[val_idx]
                 val_preds = []
@@ -126,7 +127,7 @@ def band_importance(
                     mask = val_groups == subject_id
                     val_preds.append(1 if np.mean(model.predict(x_all[val_idx][mask])) > 0.5 else 0)
                     val_true.append(y_all[val_idx][mask][0])
-                fold_scores.append(accuracy_score(val_true, val_preds))
+                fold_scores.append(binary_subject_metrics(val_true, val_preds)[primary_metric])
 
             feature_importance = extract_feature_importance(model)
             values = np.zeros(n_bands)
