@@ -57,10 +57,68 @@ For each track, record:
 Do not compare held-out test accuracy while choosing among these settings.
 Held-out test is only for final reporting after a track is frozen.
 
+## Pipeline-Order Tuning Plan
+
+Important: saved candidate shortlist files are diagnostics only. They summarize
+the current downstream candidate pool and must not be used as final freeze
+evidence before upstream choices are fixed. If window/step, adversarial drop,
+channel rule, or band rule changes, downstream candidate shortlists must be
+regenerated.
+
+Run each track in pipeline order:
+
+1. Artifact audit:
+   - confirm preprocessing artifact;
+   - confirm train/test institution direction;
+   - confirm subject-wise grouping;
+   - confirm feature layout.
+2. Window/step selection:
+   - use train-CV only;
+   - avoid selecting tiny steps only because they generate many segments;
+   - apply the approved gate/sensitivity policy to the window/step result table
+     when available.
+3. Adversarial drop review:
+   - use train-site separability diagnostics only;
+   - compare plausible recursive drop levels;
+   - do not drop channels solely to improve held-out test performance.
+4. Channel selection:
+   - compare cumulative-importance thresholds and elbow candidates;
+   - allow track-specific channel counts;
+   - flag extremely small channel counts as biological-information-loss risk.
+5. Band selection:
+   - compare clinically plausible `band_k` values and elbow candidates;
+   - allow track-specific band counts;
+   - keep choices train-CV-only.
+6. Hyperparameter tuning:
+   - run only after steps 1-5 are fixed for that track;
+   - use `gate_additive` as primary ranking and `multiplicative` as sensitivity;
+   - tune all6 model families with all6-appropriate ranges.
+7. Ensemble tuning:
+   - compare ensemble size/cap only after candidate pool is fixed;
+   - do not force one model from each family unless that is an explicit
+     ablation.
+8. Seed stability:
+   - run after the track has a candidate freeze proposal.
+9. Final freeze:
+   - record all upstream/downstream choices;
+   - only then run final held-out test.
+
+Current priority:
+
+1. Start with `expanded_gb3` as the calibration track because saved diagnostics
+   are stable, but still verify from artifact/window-step/drop/channel/band
+   order before freezing.
+2. Then do `expanded_all6` from the same upstream order. Do not freeze it from
+   the current downstream shortlist because only 3 candidates pass and the
+   result depends heavily on whether all6 is allowed its own upstream choices.
+3. Return to `orig_gb3` and `orig_all6` after the policy has been exercised on
+   expanded tracks.
+
 ## Token/Compute-Aware Execution Queue
 
 Use this queue when continuing work with limited tokens or limited overnight
-compute. Prefer saved-output analysis before launching new training.
+compute. Prefer saved-output analysis before launching new training, but do not
+mistake saved downstream diagnostics for final model-selection evidence.
 
 ### Principle
 

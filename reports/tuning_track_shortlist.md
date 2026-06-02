@@ -4,6 +4,13 @@ This shortlist is based only on saved train-CV candidate tables inventoried by
 `scripts/summarize_tuning_inventory.py`. It is not a final model-selection
 decision and does not use held-out test results.
 
+## Diagnostic-Only Warning
+
+This file summarizes downstream candidate pools that already depend on earlier
+pipeline choices. If window/step, adversarial drop, channel selection, or band
+selection changes, this shortlist can change and must be regenerated. Use it to
+diagnose which tracks need reruns, not to freeze final models by itself.
+
 ## Shared Interpretation Rule
 
 - Prefer candidates that are stable across `additive_current`,
@@ -59,7 +66,8 @@ Gate-passed candidate counts:
 Immediate implication:
 
 - `expanded_gb3` can likely proceed to seed/stability confirmation before final
-  freeze.
+  freeze, but only after rechecking artifact/window-step/drop/channel/band
+  choices in pipeline order.
 - `expanded_all6` should not be treated as fully settled yet; decide whether
   the strict current gate is appropriate or whether the all6-specific feature
   setting deserves one focused rerun.
