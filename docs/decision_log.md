@@ -184,11 +184,11 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 
 ### 2026-06-02
 
-- **Decision:** Keep the paper-faithful 0.3-30 Hz / 0-30 Hz feature condition and describe robust site-wise scaling as a fixed harmonization step.
-- **Reason:** The referenced paper uses a 0-30 Hz feature range, and EEG diagnostic preprocessing commonly uses band-limited filtering plus normalization/scaling. The wording must be precise because site-wise scaling may be viewed as harmonization rather than a deployment-only train-fitted preprocessing step.
+- **Decision:** Treat robust site-wise scaling as a fixed harmonization step for the rewind protocol, while treating the upper frequency cutoff as a candidate/sensitivity axis.
+- **Reason:** Site-wise scaling is methodologically more defensible for cross-site EEG feature comparison than no scaling or subject-wise scaling, but the development history included exploratory preprocessing changes after viewing test performance. The final rewind protocol should therefore fix harmonization before model selection and label earlier results exploratory. The 0.3-30 Hz / 0-30 Hz condition remains paper-faithful, but upper cutoff choices vary across EEG studies and should not be silently fixed from earlier exploratory runs.
 - **Owner:** User
-- **Impact:** Methods text should describe filtering and site-wise robust scaling as pre-specified preprocessing/harmonization, not as a post-test adjustment.
-- **Status:** Approved; exact Methods wording still to be finalized.
+- **Impact:** Methods text should describe robust site-wise scaling as pre-specified harmonization for the rewind protocol. The constrained pipeline search may include 0.3-30 Hz as the primary/paper-faithful candidate and one broader cutoff such as 0.3-40 Hz or 0.3-45 Hz as a train-CV-only sensitivity candidate if compute permits. The previous 60 Hz exploratory route should not be used as final without explicit clinical/methodological justification.
+- **Status:** Approved in principle; exact frequency candidate set and Methods wording still to be finalized before expensive tuning.
 
 ### 2026-06-02
 

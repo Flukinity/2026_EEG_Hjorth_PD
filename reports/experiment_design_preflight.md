@@ -39,9 +39,20 @@ Approved on 2026-06-02:
      reporting, where accuracy is usually accompanied by sensitivity and
      specificity.
 2. Filtering and scaling:
-   - Use the paper-faithful 0.3-30 Hz / 0-30 Hz feature condition.
-   - Describe robust site-wise scaling as a fixed harmonization step rather
-     than as a test-performance-driven adjustment.
+   - Treat robust site-wise scaling as a fixed harmonization step for the
+     rewind protocol, because no scaling or subject-wise scaling is less
+     defensible for cross-site EEG feature comparison.
+   - Do not present the earlier exploratory runs as confirmatory, because the
+     preprocessing order and scaling scope were revised during development.
+   - Treat the upper frequency cutoff as a pre-specified pipeline candidate or
+     sensitivity axis rather than silently fixing it from prior exploratory
+     results.
+   - Keep 0.3-30 Hz / 0-30 Hz as the paper-faithful primary candidate.
+   - Consider one broader candidate such as 0.3-40 Hz or 0.3-45 Hz only inside
+     subject-wise train/inner CV if the search budget allows.
+   - Do not use the previous 60 Hz exploratory route as a final setting unless
+     it is explicitly pre-specified and clinically justified, because it
+     increases exposure to high-frequency muscle/line-noise confounding.
    - Methods wording must be clear about whether scaling uses site-wise
      distributions and must not imply a deployment-only train-fitted scaler if
      the implemented protocol is harmonization.
@@ -68,7 +79,8 @@ These require user/research judgment:
 1. Exact primary metric ordering:
    - recommended starting order: balanced accuracy / subject-level accuracy,
      then PD recall and HC recall as co-primary safety/context metrics.
-2. Exact Methods wording for site-wise scaling/harmonization.
+2. Exact Methods wording for site-wise scaling/harmonization and the upper
+   frequency-cutoff candidate/sensitivity plan.
 3. Final claim strength after external-site testing:
    - exploratory replication;
    - internally selected/external-site evaluated;
@@ -136,9 +148,11 @@ test evaluation.
   final claims should say that the current rewind protocol was adopted after
   exploratory development, or clearly separate exploratory from confirmatory
   results.
-- Site-wise scaling must be documented precisely; if it uses test-site
-  distribution, call it harmonization and do not imply a purely train-fitted
-  clinical deployment pipeline.
+- Site-wise scaling must be documented precisely; if it uses site-wise
+  distributions including the held-out site, call it harmonization and do not
+  imply a purely train-fitted clinical deployment pipeline. Also state that
+  earlier preprocessing variants were exploratory and that the rewind protocol
+  fixes harmonization before model selection.
 - Original data are small, so pipeline-level search must stay constrained.
 - all6 model-family dominance is acceptable only after a search-space adequacy
   audit.
@@ -150,5 +164,6 @@ Do not start expensive tuning until:
 
 1. The user approves this rewind/search protocol.
 2. Stage A artifact/leakage audit templates are filled for all four tracks.
-3. The metric ordering and site-wise harmonization wording are finalized.
+3. The metric ordering, site-wise harmonization wording, and frequency-cutoff
+   candidate plan are finalized.
 4. The initial pipeline-level search budget remains capped before execution.

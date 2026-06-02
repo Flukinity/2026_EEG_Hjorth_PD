@@ -57,7 +57,7 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 
 - Task: binary PD vs healthy control classification.
 - Feature family: band-wise Hjorth Activity, Mobility, Complexity.
-- Frequency range currently used for paper-faithful experiments: 0.3-30 Hz filtered EEG and 0-30 Hz 2 Hz bands.
+- Paper-faithful primary frequency condition: 0.3-30 Hz filtered EEG and 0-30 Hz 2 Hz bands. Upper cutoff is now an open candidate/sensitivity axis for the rewind protocol, with 0.3-40 Hz or 0.3-45 Hz as possible broader train-CV-only candidates if approved.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
@@ -70,7 +70,7 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 - Final clinical claim strength.
 - Exact final metric ordering before expensive tuning; approved scope is subject-level accuracy/balanced performance plus PD recall/sensitivity, HC recall/specificity, F1, and CV variability.
 - Final threshold choice for reportable model.
-- Exact Methods wording for site-wise scaling/harmonization.
+- Exact Methods wording for site-wise scaling/harmonization and upper frequency-cutoff candidate handling.
 - Final threshold choice and final claim strength after CV-selected pipeline freeze.
 
 ## Current Best Result
@@ -167,7 +167,7 @@ Current four-track train-CV-only freeze snapshot:
 ## Do Not Do / Caution List
 
 - Do not use held-out test performance to tune thresholds or select models without explicitly labeling the result as exploratory.
-- Do not change labels, split logic, Hjorth feature definition, frequency range, scaling protocol, or metric definitions without user approval.
+- Do not change labels, split logic, Hjorth feature definition, frequency candidate set, scaling protocol, or metric definitions without user approval.
 - Do not run expensive training unless explicitly requested.
 - Do not silently substitute batch top-k channel removal for recursive one-by-one removal.
 - Do not compare expanded split directly to the paper without stating that the train/test direction and cohort sizes differ.
