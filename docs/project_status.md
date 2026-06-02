@@ -63,6 +63,7 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 - Formal `expanded_gb3` Stage C window/step candidates: `w30_s15` primary, plus `w40_s20` and `w60_s60` redundancy-control alternatives.
 - Formal `expanded_gb3` Stage D adversarial drop candidates: `recdrop4`, `recdrop5`, and `recdrop7`. Use `recdropN` names because historical `dropN` presets use a different channel order/assumption.
 - Formal `expanded_gb3` Stage E/E2 initial grid: 3 windows x 3 recdrops x 2 channel rules (`chcum60_min10`, `chcum80_min10`) x 2 band counts (`band_k3`, `band_k4`) = 36 train-CV-only combinations.
+- Prepared formal recdrop feature DBs: `formal_recdrop4` 55 channels, `formal_recdrop5` 54 channels, `formal_recdrop7` 52 channels.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.

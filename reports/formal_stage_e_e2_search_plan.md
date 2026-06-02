@@ -79,6 +79,17 @@ Primary candidate ranking:
 - If a run exposes a code/preset/layout bug, stop and document it rather than
   patching downstream settings around the issue.
 
+## Prepared Drop-Specific Feature Artifacts
+
+The following no-training artifacts were prepared so formal runs can reuse the
+same dropped-channel feature DBs instead of rebuilding them repeatedly:
+
+| Drop mode | Feature DB | Channels | Features per segment |
+| --- | --- | ---: | ---: |
+| `recdrop4` | `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_formal_recdrop4.pkl` | 55 | 2,475 |
+| `recdrop5` | `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_formal_recdrop5.pkl` | 54 | 2,430 |
+| `recdrop7` | `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_formal_recdrop7.pkl` | 52 | 2,340 |
+
 ## Next Step
 
 Run the 36-combination train-CV-only search or, if compute is constrained,
