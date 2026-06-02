@@ -118,3 +118,54 @@ broad grid:
 Use `gate_additive` as the primary candidate-selection rule and
 `multiplicative` as sensitivity. Do not use held-out test performance to choose
 between these candidates.
+
+## Train-Only Practical Candidate Pass
+
+The train-gated practical candidate was rerun without held-out final testing:
+
+- dataset: expanded Iowa-train / Jim-test payload, microvolt-aligned;
+- model set: GB3 (`LGBM`, `XGB`, `CatBoost`);
+- adversarial channel removal: recursive `drop6`;
+- window/step: `w60_s45`;
+- channel rule: top 10 ranked channels;
+- band rule: manual top 3 bands;
+- candidate policy: `gate_additive`, validation >= 0.76, gap <= 0.12,
+  train >= 0.84, gap penalty weight 0.30;
+- ensemble size: 3;
+- held-out final test: skipped.
+
+Result:
+
+| Setting | Value |
+| --- | ---: |
+| Selected channels | 10 |
+| Selected bands | 3 |
+| Best candidate validation accuracy | 0.8163 |
+| Best candidate gap | 0.0995 |
+| Ensemble CV accuracy | 0.7958 |
+| Ensemble CV std | 0.1097 |
+
+Selected bands:
+
+- `6-8Hz`
+- `8-10Hz`
+- `2-4Hz`
+
+Ensemble candidates after enforcing gate-passed-only selection:
+
+| Model | Rank | Selection score | Train acc | Val acc | Gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LGBM | 19 | 0.7468 | 0.8724 | 0.7758 | 0.0967 |
+| XGB | 3 | 0.7674 | 0.8471 | 0.7858 | 0.0613 |
+| CatBoost | 23 | 0.7865 | 0.9158 | 0.8163 | 0.0995 |
+
+Interpretation:
+
+- This candidate is no longer the highest validation-only setting, but it is a
+  more biologically conservative and gate-compliant option than the 3-channel
+  winners.
+- The ensemble candidate selector now excludes failed-gate rows when
+  `Candidate_Passed_Gates` is available, so family diversity cannot pull in a
+  candidate that violates the approved gate policy.
+- This remains a train-CV result only; do not treat it as a final model claim
+  until the tuning policy and all four experiment tracks are frozen.

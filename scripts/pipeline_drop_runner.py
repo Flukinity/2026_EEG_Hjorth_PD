@@ -165,21 +165,29 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         output_path=threshold_path,
     )
 
-    test_details_path = root / f"test_subject_predictions_{tag}.csv"
-    test_acc, report, _ = final_test(
-        feature_db,
-        config_key,
-        selected_channels,
-        selected_bands,
-        y_train,
-        y_test,
-        ensemble_candidates,
-        params_by_model,
-        rounds=args.boosting_rounds,
-        early=args.early,
-        threshold=threshold,
-        output_path=test_details_path,
-    )
+    if args.skip_final_test:
+        test_acc = np.nan
+        report = {
+            "HC": {"recall": np.nan, "f1-score": np.nan},
+            "PD": {"recall": np.nan, "f1-score": np.nan},
+        }
+        print("Skipping held-out final test because --skip-final-test was provided.")
+    else:
+        test_details_path = root / f"test_subject_predictions_{tag}.csv"
+        test_acc, report, _ = final_test(
+            feature_db,
+            config_key,
+            selected_channels,
+            selected_bands,
+            y_train,
+            y_test,
+            ensemble_candidates,
+            params_by_model,
+            rounds=args.boosting_rounds,
+            early=args.early,
+            threshold=threshold,
+            output_path=test_details_path,
+        )
 
     best_candidate = candidates_all.iloc[0]
     result = {
@@ -210,6 +218,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         "ensemble_cv_std": ensemble_cv_std,
         "cv_suggested_threshold": int(threshold_df.iloc[0]["Threshold_PD_votes"]),
         "final_threshold": threshold,
+        "final_test_skipped": bool(args.skip_final_test),
         "test_acc": test_acc,
         "test_hc_recall": float(report["HC"]["recall"]),
         "test_pd_recall": float(report["PD"]["recall"]),
@@ -218,5 +227,8 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
     }
     summary_json_path = root / f"drop_result_{tag}.json"
     summary_json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(f"Done {tag}: CV={ensemble_cv_mean:.4f}, Test={test_acc:.4f}, PD recall={result['test_pd_recall']:.4f}")
+    if args.skip_final_test:
+        print(f"Done {tag}: CV={ensemble_cv_mean:.4f}, final test skipped")
+    else:
+        print(f"Done {tag}: CV={ensemble_cv_mean:.4f}, Test={test_acc:.4f}, PD recall={result['test_pd_recall']:.4f}")
     return result

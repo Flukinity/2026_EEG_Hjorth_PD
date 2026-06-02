@@ -48,6 +48,11 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--ens-num", type=int, default=5)
     parser.add_argument("--overfit-penalty-weight", type=float, default=0.58)
     add_candidate_selection_args(parser)
+    parser.add_argument(
+        "--skip-final-test",
+        action="store_true",
+        help="Do not run held-out final test. Use during pre-freeze tuning.",
+    )
     parser.add_argument("--ensemble-min-val-delta", type=float, default=0.08)
     parser.add_argument("--ensemble-max-gap", type=float, default=0.24)
     parser.add_argument(

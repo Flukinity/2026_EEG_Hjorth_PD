@@ -21,6 +21,11 @@ def select_diverse_ensemble_candidates(
     max_per_model_type: int,
 ) -> pd.DataFrame:
     df = df.sort_values(["Selection_Score", "Val_Acc", "Gap"], ascending=[False, False, True]).copy()
+    if "Candidate_Passed_Gates" in df.columns:
+        df = df[df["Candidate_Passed_Gates"].fillna(False).astype(bool)].copy()
+        if df.empty:
+            raise ValueError("No candidates passed the configured gates; relax the gates or rerun the candidate search.")
+
     best_val = float(df["Val_Acc"].max())
     min_val = best_val - min_val_delta
     primary_pool = df[(df["Val_Acc"] >= min_val) & (df["Gap"] <= max_gap)].copy()
@@ -39,7 +44,7 @@ def select_diverse_ensemble_candidates(
     if use_family_cap:
         for model_type in enabled_model_types():
             model_pool = primary_pool[primary_pool["Model_Type"] == model_type].sort_values(
-                ["Val_Acc", "Selection_Score", "Gap"], ascending=[False, False, True]
+                ["Selection_Score", "Val_Acc", "Gap"], ascending=[False, False, True]
             )
             if len(model_pool) == 0:
                 continue
