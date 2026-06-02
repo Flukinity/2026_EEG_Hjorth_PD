@@ -100,6 +100,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Impact:** This is the current expanded GB3 baseline for the next all6 comparison and report update. Held-out test remains unused for this provisional freeze.
 - **Status:** Active provisional freeze; final claim still requires track freeze review and held-out final test only after model selection is locked.
 
+### 2026-06-02
+
+- **Decision:** Provisionally freeze expanded split all6 as recursive `drop6`, `w40_s10`, cumulative 0.60 channel selection, `band_k=4`, `all6_regularized`, `n_candidates=25`, `early=45`, `ens_num=6`, no model-family cap, and final threshold 3 PD votes.
+- **Reason:** The all6 pipeline recomputed upstream choices with all six model families rather than reusing GB3-selected features. Threshold 3 was selected from train-CV threshold analysis before held-out test use. Seed 42 and seed 123 both selected the same upstream feature settings and threshold, with ensemble CV accuracies 0.8163 and 0.8063.
+- **Owner:** User
+- **Impact:** This is the current expanded all6 comparator for figure/report regeneration. The ensemble is RF/XGB/CatBoost-dominant under an unconstrained all-model pool and should be described that way.
+- **Status:** Active provisional freeze; held-out final test remains unused for selection.
+
 ## Open Decisions
 
 ### 2026-05-30

@@ -46,6 +46,12 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
     parser.add_argument("--ens-num", type=int, default=5)
+    parser.add_argument(
+        "--final-threshold",
+        type=int,
+        default=0,
+        help="Override final ensemble PD-vote threshold. Use 0 for majority threshold from ensemble CV.",
+    )
     parser.add_argument("--overfit-penalty-weight", type=float, default=0.58)
     add_candidate_selection_args(parser)
     parser.add_argument(

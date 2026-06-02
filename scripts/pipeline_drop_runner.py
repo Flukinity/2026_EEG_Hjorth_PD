@@ -164,6 +164,13 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         early=args.early,
         output_path=threshold_path,
     )
+    cv_suggested_threshold = int(threshold_df.iloc[0]["Threshold_PD_votes"])
+    if args.final_threshold > 0:
+        if args.final_threshold > len(ensemble_candidates):
+            raise ValueError(
+                f"--final-threshold={args.final_threshold} exceeds ensemble size {len(ensemble_candidates)}"
+            )
+        threshold = int(args.final_threshold)
 
     if args.skip_final_test:
         test_acc = np.nan
@@ -216,7 +223,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         "ensemble_models": "|".join(ensemble_candidates["Model_Type"].astype(str).tolist()),
         "ensemble_cv_acc": ensemble_cv_mean,
         "ensemble_cv_std": ensemble_cv_std,
-        "cv_suggested_threshold": int(threshold_df.iloc[0]["Threshold_PD_votes"]),
+        "cv_suggested_threshold": cv_suggested_threshold,
         "final_threshold": threshold,
         "final_test_skipped": bool(args.skip_final_test),
         "test_acc": test_acc,

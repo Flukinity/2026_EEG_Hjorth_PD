@@ -34,6 +34,9 @@ Expanded split GB3 has a new provisional train-CV-only freeze candidate. The act
 - `data/processed/step4_candidate_scores_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-CV candidate table.
 - `data/processed/step4_ensemble_candidates_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 ensemble candidates; all candidates passed the configured gates.
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-only summary; held-out final test skipped.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: expanded all6 seed 42 train-only freeze summary with final threshold 3.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: expanded all6 seed 123 train-only stability summary.
+- `reports/publication_sanity_check.md`: publication-oriented leakage, validation, threshold, and reporting sanity check.
 - `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
 - `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
 - `reports/report_figures/figure_captions.md`: figure captions and report wording notes.
@@ -56,7 +59,7 @@ Expanded split GB3 has a new provisional train-CV-only freeze candidate. The act
 - BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
 - Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
 - Expanded split GB3 provisional train-CV freeze candidate: recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, `gate_additive` with validation >= 0.76, gap <= 0.12, train >= 0.84, and final held-out test skipped.
-- Expanded split all-model stability-selected candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w40_s10`, `all6_regularized` parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=6`.
+- Expanded split all-model provisional train-CV freeze candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w40_s10`, `all6_regularized` parameter profile, `n_candidates=25`, seeds 42/123 checked, `early=45`, `ens_num=6`, no model-family cap, final threshold 3 from train-CV.
 
 ## Open Decisions Requiring User Input
 
@@ -77,6 +80,11 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Provisional train-CV freeze GB3: ensemble CV accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163, best candidate gap 0.0995. Held-out final test was intentionally skipped.
 - Previous report-pass frozen GB3: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786. Treat this as superseded for next tuning/report updates unless explicitly restored.
 - Stability-selected all-model: CV accuracy 0.8268, test accuracy 0.7679, HC recall 0.8929, PD recall 0.6429.
+- Provisional all6 train-CV freeze with threshold 3:
+  - seed 42 CV accuracy 0.8163, CV std 0.0928;
+  - seed 123 CV accuracy 0.8063, CV std 0.0857;
+  - mean CV accuracy 0.8113, max-min spread 0.0100;
+  - final held-out test intentionally skipped.
 - All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071.
 
 ## Experiments Run So Far
@@ -92,7 +100,8 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Expanded split GB3 feature complexity was revised after balanced rescoring to avoid extreme 3-channel underfit-risk candidates; the current provisional train-CV freeze uses recursive `drop6`, top 10 channels, `band_k=3`, and `w60_s45`.
 - Expanded split GB3 train-only rerun enforced gate-passed-only ensemble selection; final held-out test was skipped.
 - Expanded split all-model run recomputed window/step, channel, and band selection using the all-model family; `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz` were selected.
-- Expanded split all-model RF/SVM/LogReg regularization profile was tested; `all6_regularized ens6` was selected as the all-model stability candidate.
+- Expanded split all-model RF/SVM/LogReg regularization profile was tested; current provisional all6 freeze uses all6-specific `w40_s10`, 23 channels, 4 bands, `all6_regularized`, `ens6`, no family cap, and threshold 3 selected from train-CV.
+- Expanded all6 seed stability was checked with seeds 42 and 123 without held-out final test use.
 - Figures 6-10 were generated for the expanded split.
 - Original/paper-like all-model ensemble-size/model-family-cap variants were evaluated from saved candidates; `ens6_nocap_majority` was selected as the tentative all-model-pool candidate for Figure 5.
 - Figures 1-10, figure captions, and two Methods drafts were packaged into `reports/eeg_pd_figures_methods.docx`.
@@ -136,9 +145,9 @@ Expanded Iowa-train/Jim-test split, GB3:
 
 ## Next 3 Recommended Actions
 
-1. Run expanded all6 from the same pipeline-order policy, allowing all6-specific window/step, channel, band, hyperparameter, and ensemble choices.
-2. After expanded all6 is provisionally frozen, regenerate Figures 6-10 and captions to reflect the current GB3/all6 candidates.
-3. Only after track freezes are recorded, decide whether to run held-out final test once for final reporting.
+1. Regenerate Figures 6-10 and captions to reflect the current provisional expanded GB3/all6 train-CV freezes.
+2. Decide whether to run held-out final test once for the frozen expanded GB3/all6 candidates.
+3. If preparing a manuscript, use `reports/publication_sanity_check.md` as the leakage/reporting checklist.
 
 ## Do Not Do / Caution List
 
