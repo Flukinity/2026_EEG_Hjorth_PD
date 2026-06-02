@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -11,7 +12,7 @@ from pipeline_ensemble import ensemble_cv, select_diverse_ensemble_candidates
 from pipeline_features import drop_channels_from_feature_db, filter_feature_subset
 from pipeline_final_eval import final_test
 from pipeline_importance import band_importance, channel_importance
-from pipeline_io import band_names, channel_names, infer_layout, save_pickle
+from pipeline_io import band_names, channel_names, infer_layout, load_pickle, save_pickle
 from pipeline_params import sample_params
 from pipeline_tagging import (
     experiment_tag,
@@ -37,6 +38,20 @@ DROP_CHANNEL_PRESETS = {
 }
 
 
+def parse_precomputed_drop_features(value: str) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    if not value:
+        return mapping
+    for item in value.split(","):
+        if not item.strip():
+            continue
+        if ":" not in item:
+            raise ValueError(f"Invalid precomputed feature mapping {item!r}; expected drop:path")
+        drop_mode, path = item.split(":", 1)
+        mapping[drop_mode.strip()] = path.strip()
+    return mapping
+
+
 def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y_train: np.ndarray, y_test: np.ndarray) -> dict:
     base_tag = args.base_tag
     tag = experiment_tag(base_tag, drop_mode, args.run_tag)
@@ -50,10 +65,16 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
     print("=" * 80)
     print("=" * 80)
 
-    feature_db = drop_channels_from_feature_db(base_db, drop_indices)
     feature_path = root / f"unified_features_cut_bands_{tag}.pkl"
-    save_pickle(feature_db, feature_path)
-    print(f"Saved feature DB: {feature_path}")
+    precomputed = parse_precomputed_drop_features(getattr(args, "precomputed_drop_features", ""))
+    if drop_mode in precomputed:
+        feature_path = Path(precomputed[drop_mode])
+        feature_db = load_pickle(feature_path)
+        print(f"Loaded precomputed feature DB: {feature_path}")
+    else:
+        feature_db = drop_channels_from_feature_db(base_db, drop_indices)
+        save_pickle(feature_db, feature_path)
+        print(f"Saved feature DB: {feature_path}")
 
     config_overrides = parse_config_overrides(args.config_overrides)
     step1_path = root / f"step1_window_step_results_{tag}.csv"

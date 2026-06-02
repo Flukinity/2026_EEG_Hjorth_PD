@@ -16,6 +16,15 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--step1-subject-aggregates", action="store_true")
     parser.add_argument("--importance-subject-aggregates", action="store_true")
     parser.add_argument("--drop-modes", default="drop4,drop6,drop7")
+    parser.add_argument(
+        "--precomputed-drop-features",
+        default="",
+        help=(
+            "Optional mapping of drop mode to precomputed feature DB, e.g. "
+            "recdrop4:path4.pkl,recdrop5:path5.pkl. When provided, the drop "
+            "feature DB is loaded instead of rebuilt/saved."
+        ),
+    )
     parser.add_argument("--custom-drop-indices", default="", help="Comma-separated 0-based channel indices overriding the preset drop list.")
     parser.add_argument("--config-overrides", default="", help="Optional per-drop config override, e.g. drop7:w60_s15.")
     parser.add_argument(
