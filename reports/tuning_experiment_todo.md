@@ -129,6 +129,10 @@ Expanded GB3 progress:
   contain 15 bands.
 - Score-driven feature sweep favors very small 3-channel settings, so do not
   freeze channel count without biological-information-loss review.
+- Balanced rescoring with a lighter gap penalty and train-accuracy gate suggests
+  `min_train=0.84` as a practical next-pass gate; this excludes 3-channel
+  underfit-risk candidates while keeping recdrop6 10-channel/3-band as a viable
+  practical candidate.
 
 ## Token/Compute-Aware Execution Queue
 

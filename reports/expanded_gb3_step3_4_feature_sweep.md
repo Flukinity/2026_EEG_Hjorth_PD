@@ -65,6 +65,42 @@ Outputs:
   less-aggressive candidate in this grid is `recdrop6`, 10 channels, 3 bands.
 - This means channel count should not be frozen from this diagnostic alone.
 
+## Balanced Rescoring Update
+
+The initial sweep score was too favorable to low-gap, very-small-feature
+candidates. A less gap-harsh sensitivity score was therefore applied to the
+saved sweep summaries without rerunning training:
+
+- gate first:
+  - mean validation accuracy >= 0.76;
+  - mean gap <= 0.12;
+  - mean train accuracy threshold varied across 0.83, 0.84, 0.85;
+- then rank with `Mean_Val_Acc - 0.30 * Mean_Gap`;
+- feature count is treated as a tie-breaker, not a direct penalty.
+
+Output:
+
+- `reports/expanded_gb3_feature_sweep_train_gate_sensitivity.csv`
+- `reports/expanded_gb3_feature_sweep_rescored_balanced.csv`
+
+Sensitivity:
+
+| Minimum train gate | Effect |
+| ---: | --- |
+| 0.83 | 3-channel candidates still pass and remain top-ranked. |
+| 0.84 | 3-channel candidates are excluded; best candidate becomes recdrop6, 10 channels, 3 bands. |
+| 0.85 | Only more restrictive recdrop6 mid/large-channel candidates pass; this may be too strict. |
+
+Current interpretation:
+
+- `min_train=0.84` is the most useful next-pass gate because it removes the
+  likely underfit/over-compact 3-channel candidates without forcing only large
+  channel sets.
+- Under this gate, the top practical candidate is `recdrop6`, 10 channels, 3
+  bands, with mean train 0.8444, mean validation 0.7893, and mean gap 0.0551.
+- Keep the 3-channel recdrop5 candidate as an aggressive compact sensitivity
+  comparison, not as the main freeze candidate.
+
 ## Recommended Next Comparison
 
 Run the next candidate-level GB3 tuning pass on a small shortlist rather than a
@@ -72,10 +108,10 @@ broad grid:
 
 1. Aggressive score winner:
    - recdrop5, `w60_s45`, 3 channels, 4 bands.
-2. Aggressive sensitivity candidate:
-   - recdrop6, `w60_s45`, 3 channels, 5 bands.
-3. Less-aggressive biological-signal candidate:
+2. Train-gated practical candidate:
    - recdrop6, `w60_s45`, 10 channels, 3 bands.
+3. Aggressive sensitivity candidate:
+   - recdrop6, `w60_s45`, 3 channels, 5 bands.
 4. Prior baseline comparator:
    - recdrop6, `w60_s45`, chcum60, 4 bands.
 
