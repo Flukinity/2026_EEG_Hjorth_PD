@@ -58,7 +58,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** This setting balanced subject-wise CV performance, low train-validation gap, compact model-family ensemble, and held-out site performance without selecting directly on the test set.
 - **Owner:** User
 - **Impact:** This is the GB3 candidate for expanded split report Figures 6, 7, and 10.
-- **Status:** Active
+- **Status:** Superseded for the next tuning/report pass by the 2026-06-02 provisional train-CV freeze candidate.
 
 ### 2026-05-30
 
@@ -91,6 +91,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Owner:** User
 - **Impact:** The four tuning tracks should use the same selection policy while allowing track-specific window/step, channel, band, hyperparameter, and ensemble choices.
 - **Status:** Active for next tuning pass; exact gate values still need train-CV-only review per track.
+
+### 2026-06-02
+
+- **Decision:** Provisionally freeze expanded split GB3 as recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, and `gate_additive` gates of validation >= 0.76, gap <= 0.12, train >= 0.84.
+- **Reason:** Balanced rescoring excluded extreme 3-channel candidates as likely underfit/biological-information-loss risks while preserving a compact 10-channel candidate. The train-only rerun produced ensemble CV accuracy 0.7958, best candidate validation accuracy 0.8163, and best candidate gap 0.0995 without using the held-out final test.
+- **Owner:** User
+- **Impact:** This is the current expanded GB3 baseline for the next all6 comparison and report update. Held-out test remains unused for this provisional freeze.
+- **Status:** Active provisional freeze; final claim still requires track freeze review and held-out final test only after model selection is locked.
 
 ## Open Decisions
 

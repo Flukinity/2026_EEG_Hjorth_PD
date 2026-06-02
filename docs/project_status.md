@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-Expanded split GB3 and all-model tuning are frozen for the current report pass. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts. The current session phase is report/document handoff: figures, captions, and Methods draft have been packaged for editing outside this Codex session.
+Expanded split GB3 has a new provisional train-CV-only freeze candidate. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts. The next phase is to carry the same train-CV-only selection policy into expanded all6, then update report figures and wording after both tracks are frozen.
 
 ## Repository Structure Summary
 
@@ -31,6 +31,9 @@ Expanded split GB3 and all-model tuning are frozen for the current report pass. 
 - `data/processed/expanded_final_gb3_all6_summary.csv`: final expanded split GB3/all-model comparison summary.
 - `data/processed/channel_rule_sweep_recdrop6_gb3_k4_summary.csv`: expanded split GB3 channel-selection sweep.
 - `data/processed/chcum60_early_param_profile_summary.csv`: expanded split GB3 early-stopping and parameter-profile comparison.
+- `data/processed/step4_candidate_scores_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-CV candidate table.
+- `data/processed/step4_ensemble_candidates_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 ensemble candidates; all candidates passed the configured gates.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-only summary; held-out final test skipped.
 - `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
 - `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
 - `reports/report_figures/figure_captions.md`: figure captions and report wording notes.
@@ -52,7 +55,7 @@ Expanded split GB3 and all-model tuning are frozen for the current report pass. 
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
 - BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
 - Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
-- Expanded split GB3 frozen candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`.
+- Expanded split GB3 provisional train-CV freeze candidate: recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, `gate_additive` with validation >= 0.76, gap <= 0.12, train >= 0.84, and final held-out test skipped.
 - Expanded split all-model stability-selected candidate: recursive `drop6`, `chcum60`, `band_k=4`, `w40_s10`, `all6_regularized` parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=6`.
 
 ## Open Decisions Requiring User Input
@@ -71,7 +74,8 @@ Paper-like split:
 
 Expanded Iowa-train/Jim-test split, GB3:
 
-- Frozen GB3: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786.
+- Provisional train-CV freeze GB3: ensemble CV accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163, best candidate gap 0.0995. Held-out final test was intentionally skipped.
+- Previous report-pass frozen GB3: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786. Treat this as superseded for next tuning/report updates unless explicitly restored.
 - Stability-selected all-model: CV accuracy 0.8268, test accuracy 0.7679, HC recall 0.8929, PD recall 0.6429.
 - All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071.
 
@@ -85,6 +89,8 @@ Expanded Iowa-train/Jim-test split, GB3:
 - Expanded split GB3 drop5 and drop6 with `band_k=4` and `band_k=5`.
 - Expanded split GB3 channel selection sweep for cumulative and elbow-style rules; `chcum60` was selected as the reportable rule.
 - Expanded split GB3 early stopping, parameter profile, and ensemble-size tuning; `ens_num=3` was frozen.
+- Expanded split GB3 feature complexity was revised after balanced rescoring to avoid extreme 3-channel underfit-risk candidates; the current provisional train-CV freeze uses recursive `drop6`, top 10 channels, `band_k=3`, and `w60_s45`.
+- Expanded split GB3 train-only rerun enforced gate-passed-only ensemble selection; final held-out test was skipped.
 - Expanded split all-model run recomputed window/step, channel, and band selection using the all-model family; `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz` were selected.
 - Expanded split all-model RF/SVM/LogReg regularization profile was tested; `all6_regularized ens6` was selected as the all-model stability candidate.
 - Figures 6-10 were generated for the expanded split.
@@ -130,9 +136,9 @@ Expanded Iowa-train/Jim-test split, GB3:
 
 ## Next 3 Recommended Actions
 
-1. Review report artifacts and decide whether to regenerate/update `reports/eeg_pd_figures_methods.docx`.
-2. Verify report figure/caption/docx files are synchronized with the frozen experiment tags.
-3. If further cleanup is needed, target generated-artifact organization and README/docs consistency before touching experiment code.
+1. Run expanded all6 from the same pipeline-order policy, allowing all6-specific window/step, channel, band, hyperparameter, and ensemble choices.
+2. After expanded all6 is provisionally frozen, regenerate Figures 6-10 and captions to reflect the current GB3/all6 candidates.
+3. Only after track freezes are recorded, decide whether to run held-out final test once for final reporting.
 
 ## Do Not Do / Caution List
 

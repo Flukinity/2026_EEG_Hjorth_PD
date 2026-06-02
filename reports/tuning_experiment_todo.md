@@ -133,6 +133,44 @@ Expanded GB3 progress:
   `min_train=0.84` as a practical next-pass gate; this excludes 3-channel
   underfit-risk candidates while keeping recdrop6 10-channel/3-band as a viable
   practical candidate.
+- The practical candidate has been provisionally frozen for the next comparison:
+  recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter
+  profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, and
+  `gate_additive` gates of validation >= 0.76, gap <= 0.12, train >= 0.84.
+- The train-only rerun skipped held-out final testing and produced ensemble CV
+  accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163,
+  and best candidate gap 0.0995.
+- Ensemble selection now requires candidates to pass configured gates when
+  `Candidate_Passed_Gates` is present, so family diversity cannot pull failed
+  candidates into the ensemble.
+
+Expanded GB3 provisional freeze:
+
+| Field | Value |
+| --- | --- |
+| Dataset | Expanded Iowa/UI train, Jim/UNM held-out test |
+| Model set | GB3: LGBM, XGB, CatBoost |
+| Drop | Recursive `drop6`: P1, P2, P3, POz, P5, P4 |
+| Window/step | `w60_s45` |
+| Channel rule | Top 10 ranked channels |
+| Band rule | Manual top 3 bands |
+| Bands | `6-8Hz`, `8-10Hz`, `2-4Hz` |
+| Candidate rule | `gate_additive` |
+| Gates | Val >= 0.76, gap <= 0.12, train >= 0.84 |
+| Param profile | `current` |
+| Candidate search | `n_candidates=25`, seed 42 |
+| Boosting | `rounds=500`, `early=45` |
+| Ensemble | `ens_num=3`, max 2 per model type |
+| Final test | Skipped during provisional freeze |
+
+Next after this provisional freeze:
+
+1. Apply the same pipeline-order policy to `expanded_all6`.
+2. Allow all6-specific upstream choices rather than reusing GB3-selected
+   features by default.
+3. After expanded all6 is provisionally frozen, regenerate expanded report
+   figures/captions and decide whether the held-out final test should be run
+   once for the frozen candidates.
 
 ## Token/Compute-Aware Execution Queue
 
