@@ -429,6 +429,51 @@ After Stage 1-2 are frozen for a track:
    assumptions onto RF/SVM/LogReg.
 5. Keep the selection rule fixed while comparing parameter profiles.
 
+#### Search-Space Adequacy Audit
+
+Before accepting a hyperparameter profile as "tuned enough", run a train-CV-only
+audit of whether the searched space gave each model family a fair chance.
+
+This audit is especially important for all6 tracks because RF, SVM, LogReg, and
+gradient boosting families can fail for different reasons under the same gates.
+
+Required checks:
+
+1. Candidate coverage:
+   - confirm the number of candidates searched per model family;
+   - confirm each model family has at least a few candidates near the accepted
+     validation/gap region, or document why not.
+2. Failure-mode table by model family:
+   - fraction failing validation gate;
+   - fraction failing gap gate;
+   - fraction failing train-accuracy gate;
+   - best validation accuracy;
+   - minimum gap;
+   - best selection score.
+3. Boundary check:
+   - inspect top candidates to see whether best values sit at the edge of the
+     sampled parameter ranges;
+   - if many best candidates are at boundaries, expand or shift that family
+     search space before freezing.
+4. Family-specific interpretation:
+   - gap failures suggest overfitting or overly flexible ranges;
+   - validation failures suggest underpowered ranges or a weak family for the
+     current feature representation;
+   - train-accuracy failures suggest underfitting or excessive regularization.
+5. Minimum ensemble-pool health:
+   - fewer than 3 passing candidates means the track is not freeze-ready;
+   - a multi-family all6 track should not be described as a true all-family
+     ensemble if only one family survives.
+
+Stop search-space tuning only when one of these is true:
+
+- At least 2-3 relevant families have viable candidates and repeated narrow
+  sweeps no longer improve train-CV stability by about 0.5-1.0 percentage
+  point; or
+- One family remains dominant after a documented fair search-space audit; or
+- A model family is excluded from the reportable ensemble with an explicit
+  train-CV-based reason, not because its search range was never checked.
+
 Suggested stop criteria for each track:
 
 - Best candidate improves frozen train-CV selection score by less than about
@@ -507,18 +552,32 @@ Suggested first implementation:
    feature count, and stability.
 4. Do not inspect held-out test results while choosing the rule.
 
-### Batch T2. Fine Regularization After Rule Is Frozen
+### Batch T2. Search-Space Adequacy Before Fine Regularization
+
+Goal: verify that the current model-family search spaces are not causing
+artificial RF/CatBoost/LGBM/XGB/SVM/LogReg dominance or collapse.
+
+Only after T1:
+
+- Build the model-family failure-mode table from saved candidate scores.
+- Check candidate coverage and parameter-boundary behavior by family.
+- For all6 tracks, review RF/SVM/LogReg ranges separately from GB3 ranges.
+- Decide whether a family-specific search-space adjustment is needed before
+  running more expensive tuning.
+- Do not use held-out test performance for this diagnosis.
+
+### Batch T3. Fine Regularization After Search-Space Audit
 
 Goal: reduce underfit/overfit oscillation with a narrow parameter-profile sweep.
 
-Only after T1:
+Only after T1-T2:
 
 - Tune gap/regularization around the currently best profile.
 - Keep `n_candidates`, seed, drop mode, channel rule, band count, window/step,
   and model set fixed unless explicitly testing one of those factors.
 - Compare using the frozen T1 rule.
 
-### Batch T3. Seed Stability
+### Batch T4. Seed Stability
 
 Goal: check whether the selected candidate is stable.
 
@@ -526,9 +585,9 @@ Goal: check whether the selected candidate is stable.
 - Report mean, minimum, and standard deviation of subject-wise CV metrics.
 - Prefer a slightly lower mean if minimum/variance is better.
 
-### Batch T4. Final Freeze
+### Batch T5. Final Freeze
 
-Only after T1-T3:
+Only after T1-T4:
 
 - Freeze selection rule.
 - Freeze hyperparameter profile.
