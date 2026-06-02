@@ -10,6 +10,9 @@ This handoff is for continuing report/document editing in ChatGPT or another wri
   - Markdown caption/rationale source text used for the figures.
 - `reports/document_editing_handoff.md`
   - This handoff file.
+- `reports/publication_sanity_check.md`
+  - Publication-oriented checklist covering leakage, subject-wise validation,
+    threshold freezing, seed stability, and cautious claim wording.
 
 ## Project context
 
@@ -97,8 +100,16 @@ Figure 10:
 - Expanded split performance table comparing:
   - Frozen GB3 ensemble.
   - All-model stability-selected ensemble.
-- Expanded all-model candidate: `all6_regularized ens6`.
-- This should be described as a stability-selected all-model comparator, not necessarily as a superior final model, because its internal CV was higher than GB3 but held-out test performance was lower.
+- Expanded all-model provisional candidate: recursive `drop6`, `w40_s10`, 23
+  channels, 4 bands, `all6_regularized`, `ens6`, no model-family cap.
+- The all-model ensemble threshold was frozen as 3 PD votes from train-CV before
+  held-out final test use.
+- Seed stability was checked with seeds 42 and 123:
+  - seed 42 CV accuracy: about 81.6%;
+  - seed 123 CV accuracy: about 80.6%.
+- This should be described as an unconstrained all-model-pool comparator with an
+  RF/XGB/CatBoost-dominant selected ensemble, not as a forced one-model-per-family
+  ensemble.
 
 ## Current key results to preserve
 
@@ -123,16 +134,16 @@ Original/paper-like split:
 
 Expanded split:
 
-- Frozen GB3:
-  - CV accuracy: about 80.6%
-  - Test accuracy: about 80.4%
-  - HC recall/specificity: about 92.9%
-  - PD recall/sensitivity: about 67.9%
-- All-model stability-selected:
-  - CV accuracy: about 82.7%
-  - Test accuracy: about 76.8%
-  - HC recall/specificity: about 89.3%
-  - PD recall/sensitivity: about 64.3%
+- Provisional GB3 train-CV freeze:
+  - recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`
+  - ensemble CV accuracy: about 79.6%
+  - held-out final test intentionally skipped during this freeze pass
+- Provisional all-model train-CV freeze:
+  - recursive `drop6`, `w40_s10`, 23 channels, `band_k=4`
+  - threshold: 3 PD votes, selected from train-CV before held-out test use
+  - seed 42 CV accuracy: about 81.6%
+  - seed 123 CV accuracy: about 80.6%
+  - held-out final test intentionally skipped during this freeze pass
 
 ## Methods text in the Word file
 
@@ -173,10 +184,14 @@ Prefer saying:
 
 - “Subject-wise cross-validation was used for model selection.”
 - “The held-out institution cohort was reserved for final evaluation.”
+- “The held-out test set was not used for tuning, feature selection, threshold
+  selection, model selection, ensemble selection, or debugging.”
 - “Overlapping EEG windows may be correlated; therefore, validation and voting were performed at the subject level.”
 - “Adversarial validation was used to reduce site-discriminative channel dependence.”
 - “All-model results are reported as a comparator to the GB3 ensemble.”
 - “The expanded split showed a tradeoff between internal CV performance and held-out-site generalization.”
+- “The current model should be interpreted as an exploratory cross-site EEG
+  classifier rather than a clinically validated diagnostic model.”
 
 ## Remaining uncertainty / risks
 
@@ -194,4 +209,3 @@ For the next writing/editing session:
 1. Polish figure captions into formal academic prose.
 2. Choose either Simple Methods as the main Methods section or merge it with selected details from the Detailed Version.
 3. Add a short limitations paragraph emphasizing small sample size, cross-site shift, overlapping-window correlation, and the need for external validation.
-

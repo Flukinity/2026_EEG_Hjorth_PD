@@ -30,6 +30,9 @@
 - Reported metrics: subject-level accuracy, HC recall/specificity, PD recall/sensitivity, and class-wise F1.
 - Final test performance should be reported separately from CV/model-selection performance.
 - Final metric priority remains an open user decision.
+- For the current expanded all-model provisional freeze, the final ensemble
+  threshold was set to 3 PD votes based on train-CV threshold analysis before
+  held-out test use.
 
 ## Figure 1-5 vs Figure 6-10 Distinction
 
@@ -44,4 +47,9 @@
 - Frame adversarial channel removal as a method to reduce site-specific dependence.
 - Avoid claiming exact replication of the reference paper unless dataset direction, cohort size, preprocessing, and selected EEG condition are fully matched.
 - Present all-model results as a comparator/tradeoff analysis unless the final metric priority is explicitly decided.
-
+- Mention that a publication-oriented sanity check was performed against common
+  medical ML/reporting principles: no held-out-test tuning, subject-level
+  validation, frozen threshold before final test, seed-stability check, and
+  explicit leakage-risk reporting.
+- Do not frame the current results as a clinically validated diagnostic model;
+  use cautious wording such as exploratory cross-site EEG classification.

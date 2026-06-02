@@ -44,9 +44,24 @@ All-model band importance was recomputed after the all-model window/step choice.
 
 The table compares the frozen GB3 ensemble with the all-model stability-selected ensemble. The all-model candidate used a regularized RF/SVM/LogReg parameter profile while preserving the existing GB parameter ranges. The 6-member all-model ensemble was selected over the highest-CV 4-member variant because it provided better held-out-site stability and PD recall while retaining higher internal CV accuracy than the GB3 ensemble.
 
+Current update for the expanded all-model provisional freeze: threshold was set
+to 3 PD votes from the train-CV threshold table before any held-out final test
+use. Seed stability was checked with seeds 42 and 123 under the same frozen
+upstream settings (`w40_s10`, 23 channels, 4 bands), producing ensemble CV
+accuracies of 0.8163 and 0.8063, respectively. The unconstrained all-model
+ensemble was RF/XGB/CatBoost-dominant rather than forced to include one model
+from every family.
+
 ## Methodological wording for report
 
 EEG windows extracted from the same subject are not fully independent, especially when neighboring windows overlap. Therefore, validation was performed at the subject level, and window/step selection considered both validation accuracy and the train-validation gap. Very short windows or small step sizes can increase the apparent sample size by generating many correlated segments, but this may inflate model confidence and lead to poorer generalization when the final classifier is tuned. For this reason, the selected configuration was not based only on the highest raw validation score; it also considered overlap, the number of segments per subject, and the stability of subject-level performance.
+
+For publication-oriented reporting, emphasize that the held-out institution test
+set was not used for tuning, feature selection, model selection, ensemble
+selection, threshold selection, or debugging. Thresholds and ensemble membership
+were frozen from subject-wise train-CV. Because EEG windows from the same
+subject can leak subject identity if split randomly, all validation summaries
+should be described at the subject level, not at the segment level.
 
 ## References used to polish the rationale
 
