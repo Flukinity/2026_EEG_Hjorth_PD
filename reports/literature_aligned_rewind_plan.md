@@ -63,12 +63,15 @@ Allowed during rewind:
 - pre-specified small factorial / pipeline-level inner-CV searches for final
   pipeline selection;
 - lightweight tests and sanity checks;
-- report wording updates that label prior results as exploratory where needed.
+- report wording updates that label recorded provisional candidates, remaining
+  artifacts, and prior development decisions as exploratory where needed.
 
 ## Global Rules For The Rewind
 
-- Treat previous downstream tuning as exploratory unless it is reproduced under
-  the new checkpoint policy.
+- Treat previous downstream tuning decisions and any recorded provisional
+  candidates as exploratory unless they are reproduced under the new checkpoint
+  policy. Do not imply that unsaved Colab-era trials are available as stored
+  results.
 - Do not use held-out test performance to choose any setting.
 - Run tracks separately:
   - `orig_gb3`

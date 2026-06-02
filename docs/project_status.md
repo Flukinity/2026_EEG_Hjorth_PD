@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-All four main tracks have train-CV-only provisional freeze summaries, but downstream gate/search-space instability means the next phase should be a front-of-pipeline rewind rather than additional ad hoc tuning. Prior downstream candidates should be treated as exploratory until reproduced under the literature-aligned checkpoint policy. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+All four main tracks have train-CV-only provisional freeze summaries, but downstream gate/search-space instability means the next phase should be a front-of-pipeline rewind rather than additional ad hoc tuning. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -63,7 +63,7 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
 - BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
 - Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
-- Provisional downstream candidates exist for expanded/original GB3 and all6, but they are now exploratory until reproduced under the front-of-pipeline checkpoint policy.
+- Provisional downstream candidates exist for expanded/original GB3 and all6, but they are now exploratory artifacts until reproduced under the front-of-pipeline checkpoint policy.
 
 ## Open Decisions Requiring User Input
 

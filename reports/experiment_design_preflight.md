@@ -12,7 +12,8 @@ specified:
 
 - subject-wise validation throughout;
 - no held-out institution test use for tuning or debugging;
-- previous downstream results treated as exploratory;
+- recorded provisional downstream candidates and prior development decisions
+  treated as exploratory;
 - small pre-specified pipeline-level search inside train/inner CV;
 - final held-out test only after model, features, threshold, and reportable
   metric priority are locked;
@@ -42,11 +43,12 @@ Approved on 2026-06-02:
    - Treat robust site-wise scaling as a fixed harmonization step for the
      rewind protocol, because no scaling or subject-wise scaling is less
      defensible for cross-site EEG feature comparison.
-   - Do not present the earlier exploratory runs as confirmatory, because the
-     preprocessing order and scaling scope were revised during development.
+   - Do not present earlier development-stage runs or remaining exploratory
+     artifacts as confirmatory, because the preprocessing order and scaling
+     scope were revised during development.
    - Treat the upper frequency cutoff as a pre-specified pipeline candidate or
-     sensitivity axis rather than silently fixing it from prior exploratory
-     results.
+     sensitivity axis rather than silently fixing it from earlier development
+     history or remaining exploratory artifacts.
    - Keep 0.3-30 Hz / 0-30 Hz as the paper-faithful primary candidate.
    - Consider one broader candidate such as 0.3-40 Hz or 0.3-45 Hz only inside
      subject-wise train/inner CV if the search budget allows.
@@ -144,15 +146,16 @@ test evaluation.
 
 ## Current Risks To Disclose Or Control
 
-- Held-out test performance has been seen in previous exploratory work. Future
-  final claims should say that the current rewind protocol was adopted after
-  exploratory development, or clearly separate exploratory from confirmatory
-  results.
+- Held-out test performance has been seen during earlier development, and some
+  provisional outputs remain in the repository. Future final claims should say
+  that the current rewind protocol was adopted after exploratory development,
+  or clearly separate exploratory artifacts from confirmatory results. Unsaved
+  Colab-era trials should not be cited as stored results.
 - Site-wise scaling must be documented precisely; if it uses site-wise
   distributions including the held-out site, call it harmonization and do not
   imply a purely train-fitted clinical deployment pipeline. Also state that
-  earlier preprocessing variants were exploratory and that the rewind protocol
-  fixes harmonization before model selection.
+  earlier preprocessing variants were development-stage choices and that the
+  rewind protocol fixes harmonization before model selection.
 - Original data are small, so pipeline-level search must stay constrained.
 - all6 model-family dominance is acceptable only after a search-space adequacy
   audit.

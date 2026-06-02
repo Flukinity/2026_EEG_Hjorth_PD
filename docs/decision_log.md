@@ -163,7 +163,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Decision:** Rewind tuning from the front of the pipeline using literature-aligned checkpoints before accepting any downstream candidate as final.
 - **Reason:** Downstream gate/search-space instability showed that patching later-stage parameters can look like unsupported parameter shopping. A front-to-back checkpoint policy better matches clinical ML and EEG leakage-control expectations.
 - **Owner:** User
-- **Impact:** Prior downstream candidates are exploratory until reproduced under the new checkpoint policy. Next work should start from artifact/leakage/baseline/window/drop/channel/band stage locks before model-family search-space tuning.
+- **Impact:** Recorded prior downstream candidates and development-stage choices are exploratory until reproduced under the new checkpoint policy. Unsaved Colab-era trials should not be cited as stored results. Next work should start from artifact/leakage/baseline/window/drop/channel/band stage locks before model-family search-space tuning.
 - **Status:** Proposed; awaiting user approval to execute as the next tuning protocol.
 
 ### 2026-06-02
@@ -185,7 +185,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 ### 2026-06-02
 
 - **Decision:** Treat robust site-wise scaling as a fixed harmonization step for the rewind protocol, while treating the upper frequency cutoff as a candidate/sensitivity axis.
-- **Reason:** Site-wise scaling is methodologically more defensible for cross-site EEG feature comparison than no scaling or subject-wise scaling, but the development history included exploratory preprocessing changes after viewing test performance. The final rewind protocol should therefore fix harmonization before model selection and label earlier results exploratory. The 0.3-30 Hz / 0-30 Hz condition remains paper-faithful, but upper cutoff choices vary across EEG studies and should not be silently fixed from earlier exploratory runs.
+- **Reason:** Site-wise scaling is methodologically more defensible for cross-site EEG feature comparison than no scaling or subject-wise scaling, but the development history included exploratory preprocessing changes after viewing test performance. The final rewind protocol should therefore fix harmonization before model selection and label earlier development-stage choices and remaining artifacts as exploratory. The 0.3-30 Hz / 0-30 Hz condition remains paper-faithful, but upper cutoff choices vary across EEG studies and should not be silently fixed from earlier development history.
 - **Owner:** User
 - **Impact:** Methods text should describe robust site-wise scaling as pre-specified harmonization for the rewind protocol. The constrained pipeline search may include 0.3-30 Hz as the primary/paper-faithful candidate and one broader cutoff such as 0.3-40 Hz or 0.3-45 Hz as a train-CV-only sensitivity candidate if compute permits. The previous 60 Hz exploratory route should not be used as final without explicit clinical/methodological justification.
 - **Status:** Approved in principle; exact frequency candidate set and Methods wording still to be finalized before expensive tuning.
