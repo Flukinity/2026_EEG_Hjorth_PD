@@ -34,7 +34,9 @@ Clinical/research decisions requiring user input are marked with **User decision
 
 8. Tree-based baseline if tabular data is available
    - Use Random Forest or gradient boosting as a controlled next step.
-   - Change one factor at a time.
+   - Use one-factor changes for diagnostics, but reserve final model selection
+     for a pre-specified constrained pipeline-level inner-CV search when
+     interaction effects are plausible.
 
 9. Metric table generation
    - **User decision required:** primary metric priority.
@@ -48,13 +50,17 @@ Clinical/research decisions requiring user input are marked with **User decision
    - **User decision required:** clinically meaningful subgroups.
    - Check minimum subgroup sizes.
 
-12. One-change-at-a-time controlled improvements
-   - Tune one factor at a time: window/step, channel removal, band count, model family, hyperparameters, threshold.
+12. Controlled pipeline improvements
+   - First screen individual factors: window/step, channel removal, band count, model family, hyperparameters, threshold.
+   - Then evaluate a small pre-specified factorial/pipeline-level search inside
+     subject-wise inner CV before final selection.
    - Preserve experiment logs and exact file tags.
    - Before moving downstream, confirm the current stage is freeze-ready:
      artifact/split audit, window/step segment-density check, adversarial drop
      rationale, channel/band biological plausibility, search-space adequacy,
      ensemble-pool health, and seed stability.
+   - After selecting the final pipeline, run ablations for explanation rather
+     than for re-selection.
 
 13. Final test evaluation only after model selection is frozen
    - **User decision required:** final threshold choice.

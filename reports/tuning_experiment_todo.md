@@ -74,7 +74,8 @@ Rewind policy:
   the checkpoint policy.
 - Restart from the front of the pipeline for each track:
   artifact/leakage -> baseline -> window/step -> adversarial drop ->
-  channel/band -> search-space adequacy -> hyperparameter/ensemble ->
+  channel/band candidate narrowing -> constrained pipeline-level inner-CV
+  search -> search-space adequacy -> hyperparameter/ensemble -> ablation ->
   seed stability -> final test.
 - If a downstream issue appears, return to the earliest unfrozen upstream stage
   instead of patching the downstream symptom.
@@ -427,12 +428,14 @@ Recommended freeze rule unless results argue otherwise:
   lower gap and better seed/fold stability unless validation loss is clinically
   or practically large.
 
-### Stage 2. Feature-Complexity Sweep
+### Stage 2. Feature-Complexity Screening
 
 Run feature-complexity choices before fine hyperparameter tuning, because model
 regularization can hide feature-set problems.
 
-For each track, compare one factor at a time:
+For each track, use one-factor sweeps only as screening/diagnostic tools to
+define a small set of plausible levels. Do not treat these one-factor winners as
+the final pipeline if interactions are plausible.
 
 1. Channel rule:
    - cumulative importance thresholds such as 50%, 60%, 70%, 80%;
@@ -452,7 +455,8 @@ For each track, compare one factor at a time:
    - prefer settings with good validation, smaller gap, and reasonable segment
      density.
 
-Freeze feature-complexity settings before broad hyperparameter fine tuning.
+Freeze a small candidate set, not a single final setting, before broad
+hyperparameter fine tuning.
 
 Stop before hyperparameter tuning if:
 
@@ -464,9 +468,36 @@ Stop before hyperparameter tuning if:
 - band count differs across near-tied candidates without a documented
   train-CV/clinical reason.
 
+### Stage 2B. Constrained Pipeline-Level Inner-CV Search
+
+After Stage 2 screening, evaluate a small pre-specified set of complete pipeline
+combinations so interaction effects can be assessed without uncontrolled
+parameter shopping.
+
+Recommended structure:
+
+- use subject-wise inner CV only;
+- cap the search space before running it;
+- keep each axis small:
+  - 2-3 window/step candidates;
+  - 2-3 adversarial drop levels;
+  - 2-3 channel rules/counts;
+  - 2-3 band counts;
+  - 1-2 model-set/search-profile options;
+- rank combinations using the frozen selection policy;
+- record near-tie alternatives;
+- do not use held-out test performance to break ties.
+
+Freeze-ready only if:
+
+- candidate axes and levels were listed before execution;
+- total combination count is justified for the sample size and compute budget;
+- the selected combination is stable or near-tied alternatives are documented;
+- downstream hyperparameter tuning starts from this selected pipeline.
+
 ### Stage 3. Hyperparameter Fine Tuning
 
-After Stage 1-2 are frozen for a track:
+After Stage 1-2B are frozen for a track:
 
 1. Start from the current best profile.
 2. Adjust regularization in narrow bands rather than jumping between very strict
@@ -549,6 +580,22 @@ Only after feature and hyperparameter settings are fixed:
 - if a nominal all6 ensemble collapses to one family, report it as a selected
   single-family/all-model-pool outcome unless a fair search-space audit supports
   broader family exclusion.
+
+### Stage 4B. Ablation Of The Selected Pipeline
+
+After the final pipeline is selected by constrained inner-CV search, run an
+ablation plan to explain the contribution of each component.
+
+Recommended ablations:
+
+- selected pipeline vs simple baseline;
+- selected pipeline vs no adversarial drop;
+- selected channel/band set vs all available channels/bands when feasible;
+- selected window/step vs near-tie alternative;
+- selected ensemble vs best single model.
+
+Ablation is explanatory. Do not use ablation results after held-out testing to
+reselect the final pipeline.
 
 ### Stage 5. Seed Stability and Final Freeze
 

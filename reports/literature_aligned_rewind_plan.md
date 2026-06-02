@@ -59,7 +59,9 @@ Allowed during rewind:
 - audit documents;
 - saved-output summaries;
 - train-CV-only reruns;
-- one-factor-at-a-time tuning;
+- one-factor-at-a-time diagnostic sweeps for understanding failure modes;
+- pre-specified small factorial / pipeline-level inner-CV searches for final
+  pipeline selection;
 - lightweight tests and sanity checks;
 - report wording updates that label prior results as exploratory where needed.
 
@@ -78,6 +80,9 @@ Allowed during rewind:
 - Record a stage-freeze note before moving downstream.
 - If a downstream problem appears, return to the earliest unfrozen upstream
   stage rather than patching the downstream symptom.
+- Use one-factor sweeps only as diagnostics or to define a small candidate set.
+  Final pipeline selection should evaluate pre-specified combinations in
+  subject-wise inner CV so that interaction effects are not ignored.
 
 ## Rewind Stages
 
@@ -164,6 +169,42 @@ Deliverable:
 
 - selected channel rule/count and band rule/count per track.
 
+### Stage E2. Constrained Pipeline-Level Search Lock
+
+Goal: evaluate plausible interactions among upstream choices without turning
+the study into an unconstrained fishing exercise.
+
+Rationale:
+
+- Window/step, adversarial drop count, channel count, band count, and model
+  family can interact.
+- One-factor sweeps are useful for understanding the pipeline, but they can miss
+  synergistic combinations.
+- Full factorial search is too expensive and too flexible for the current
+  sample size, so the search space must be small and pre-specified.
+
+Freeze-ready checklist:
+
+- candidate values are chosen before running the search;
+- each axis has a small number of clinically/statistically plausible levels;
+- the total number of pipeline combinations is capped;
+- all selection is performed inside subject-wise train-CV or nested/inner CV;
+- the held-out institution test is not inspected;
+- chosen pipeline is followed by an ablation plan.
+
+Suggested maximum search axes:
+
+- 2-3 window/step candidates;
+- 2-3 adversarial drop levels;
+- 2-3 channel rules/counts;
+- 2-3 band counts;
+- 1-2 model-set/search-profile options.
+
+Deliverable:
+
+- pipeline-level search table per track, including selected combination and
+  near-tie alternatives.
+
 ### Stage F. Search-Space Adequacy Lock
 
 Goal: verify that model families had a fair chance before fine tuning ends.
@@ -182,7 +223,8 @@ Deliverable:
 
 ### Stage G. Hyperparameter And Ensemble Lock
 
-Goal: tune in narrow, documented passes after upstream choices are fixed.
+Goal: tune in narrow, documented passes after the pipeline-level candidate is
+selected by inner CV.
 
 Freeze-ready checklist:
 
@@ -195,6 +237,25 @@ Freeze-ready checklist:
 Deliverable:
 
 - frozen candidate summary per track.
+
+### Stage G2. Ablation Plan
+
+Goal: explain the selected pipeline after the combination search.
+
+Freeze-ready checklist:
+
+- define a reference pipeline selected by inner CV;
+- ablate one component at a time from the selected pipeline;
+- compare against a simple baseline and a no-drop/no-selection baseline when
+  feasible;
+- report whether each component improves validation, stability, or domain
+  robustness;
+- do not use ablation to reselect the pipeline after seeing held-out test
+  performance.
+
+Deliverable:
+
+- ablation table for the final selected pipeline.
 
 ### Stage H. Seed Stability Lock
 
@@ -231,8 +292,10 @@ Deliverable:
 
 Stop tuning a track when:
 
-- two consecutive controlled sweeps improve train-CV by less than about
-  0.5-1.0 percentage point;
+- the pre-specified constrained pipeline search has been completed and
+  near-tied alternatives are documented;
+- two consecutive controlled follow-up sweeps improve train-CV by less than
+  about 0.5-1.0 percentage point;
 - improvement increases gap or instability beyond the pre-specified gate;
 - seed stability does not improve;
 - search-space adequacy audit shows a family remains dominant after a fair

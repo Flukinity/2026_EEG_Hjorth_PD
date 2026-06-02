@@ -17,7 +17,10 @@ For exploratory work, still state the planned experimental factor before changin
 
 ## Core Rules
 
-- Change one experimental factor at a time.
+- Use one-factor changes for diagnostics and debugging. For final pipeline
+  selection, prefer a pre-specified constrained factorial / pipeline-level
+  inner-CV search when interactions between preprocessing, feature selection,
+  and model family are plausible.
 - Do not change preprocessing, feature extraction, model, and evaluation logic in one commit.
 - Always record config path and random seed for each experiment.
 - Establish a simple baseline before complex models.
