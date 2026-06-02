@@ -4,9 +4,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 
+from eeg_pd_hjorth.evaluation import binary_subject_metrics
 from pipeline_model_helpers import subject_vote
 from pipeline_model_registry import enabled_model_types
 from pipeline_training import fit_boosting_model
@@ -89,6 +89,7 @@ def ensemble_cv(
     rounds: int,
     early: int,
     output_path: Path,
+    primary_metric: str = "accuracy",
 ) -> tuple[float, float, int, pd.DataFrame]:
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     fold_scores = []
@@ -113,7 +114,7 @@ def ensemble_cv(
         true_array = np.asarray(true)
         threshold = len(models) // 2 + 1
         preds = (vote_sums_array >= threshold).astype(int)
-        fold_scores.append(accuracy_score(true_array, preds))
+        fold_scores.append(binary_subject_metrics(true_array, preds)[primary_metric])
         vote_records.append({"fold": fold, "n_models": len(models), "vote_sums": vote_sums_array, "true": true_array})
 
     rows = []
@@ -123,8 +124,15 @@ def ensemble_cv(
         for record in vote_records:
             if threshold <= record["n_models"]:
                 preds = (record["vote_sums"] >= threshold).astype(int)
-                scores.append(accuracy_score(record["true"], preds))
-        rows.append({"Threshold_PD_votes": threshold, "Mean_CV_Acc": float(np.mean(scores)), "Std_CV_Acc": float(np.std(scores))})
+                scores.append(binary_subject_metrics(record["true"], preds)[primary_metric])
+        rows.append(
+            {
+                "Threshold_PD_votes": threshold,
+                "Primary_Metric": primary_metric,
+                "Mean_CV_Acc": float(np.mean(scores)),
+                "Std_CV_Acc": float(np.std(scores)),
+            }
+        )
     threshold_df = pd.DataFrame(rows).sort_values(["Mean_CV_Acc", "Threshold_PD_votes"], ascending=[False, False])
     threshold_df.to_csv(output_path, index=False)
     majority_threshold = max_models // 2 + 1

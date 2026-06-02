@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 
 
@@ -28,6 +28,31 @@ def subject_vote_from_proba(probabilities: np.ndarray, threshold: float = 0.5) -
     return int(np.mean(probabilities) > threshold)
 
 
+def binary_subject_metrics(y_true: Sequence[int], y_pred: Sequence[int]) -> dict[str, float]:
+    """Return subject-level binary metrics with PD encoded as 1 and HC as 0."""
+
+    y_true_arr = np.asarray(y_true, dtype=int)
+    y_pred_arr = np.asarray(y_pred, dtype=int)
+    pd_mask = y_true_arr == 1
+    hc_mask = y_true_arr == 0
+    sensitivity = float(np.mean(y_pred_arr[pd_mask] == 1)) if np.any(pd_mask) else 0.0
+    specificity = float(np.mean(y_pred_arr[hc_mask] == 0)) if np.any(hc_mask) else 0.0
+    return {
+        "accuracy": float(accuracy_score(y_true_arr, y_pred_arr)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_true_arr, y_pred_arr)),
+        "sensitivity_pd": sensitivity,
+        "specificity_hc": specificity,
+        "f1": float(f1_score(y_true_arr, y_pred_arr, zero_division=0)),
+    }
+
+
+def metric_value(y_true: Sequence[int], y_pred: Sequence[int], metric: str) -> float:
+    metrics = binary_subject_metrics(y_true, y_pred)
+    if metric not in metrics:
+        raise ValueError(f"Unknown metric {metric!r}. Available: {sorted(metrics)}")
+    return metrics[metric]
+
+
 def subject_cv_score(
     model_factory,
     subject_features: Sequence[np.ndarray],
@@ -35,6 +60,7 @@ def subject_cv_score(
     *,
     n_splits: int = 9,
     random_state: int = 42,
+    metric: str = "accuracy",
 ) -> float:
     """Evaluate a model with subject-level voting and stratified subject folds."""
 
@@ -54,5 +80,5 @@ def subject_cv_score(
                 preds.append(subject_vote_from_proba(model.predict_proba(x_val)))
             else:
                 preds.append(subject_vote_from_segment_predictions(model.predict(x_val)))
-        scores.append(accuracy_score(y_subjects[val_idx], preds))
+        scores.append(metric_value(y_subjects[val_idx], preds, metric))
     return float(np.mean(scores))

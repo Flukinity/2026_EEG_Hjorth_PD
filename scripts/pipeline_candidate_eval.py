@@ -4,9 +4,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 
+from eeg_pd_hjorth.evaluation import binary_subject_metrics
 from pipeline_model_helpers import subject_vote
 from pipeline_training import fit_boosting_model
 
@@ -56,6 +56,7 @@ def evaluate_candidates(
     min_train_acc: float = 0.0,
     gap_scale: float = 0.30,
     val_std_scale: float = 0.20,
+    primary_metric: str = "accuracy",
 ) -> pd.DataFrame:
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     rows = []
@@ -65,17 +66,28 @@ def evaluate_candidates(
         for rank, params in enumerate(param_list, start=1):
             val_scores = []
             train_subject_scores = []
+            val_accuracy_scores = []
+            train_accuracy_scores = []
+            val_balanced_scores = []
+            train_balanced_scores = []
             train_segment_scores = []
             for train_idx, val_idx in skf.split(np.zeros(len(y_subjects)), y_subjects):
                 x_train = np.nan_to_num(np.concatenate([x_subjects[i] for i in train_idx]))
                 y_train = np.concatenate([[y_subjects[i]] * len(x_subjects[i]) for i in train_idx])
                 model = fit_boosting_model(model_name, params, x_train, y_train, rounds=rounds, early=early)
 
-                train_segment_scores.append(accuracy_score(y_train, model.predict(x_train)))
+                train_segment_metrics = binary_subject_metrics(y_train, model.predict(x_train))
+                train_segment_scores.append(train_segment_metrics["accuracy"])
                 train_preds = [subject_vote(model, x_subjects[i]) for i in train_idx]
                 val_preds = [subject_vote(model, x_subjects[i]) for i in val_idx]
-                train_subject_scores.append(accuracy_score(y_subjects[train_idx], train_preds))
-                val_scores.append(accuracy_score(y_subjects[val_idx], val_preds))
+                train_metrics = binary_subject_metrics(y_subjects[train_idx], train_preds)
+                val_metrics = binary_subject_metrics(y_subjects[val_idx], val_preds)
+                train_subject_scores.append(train_metrics[primary_metric])
+                val_scores.append(val_metrics[primary_metric])
+                train_accuracy_scores.append(train_metrics["accuracy"])
+                val_accuracy_scores.append(val_metrics["accuracy"])
+                train_balanced_scores.append(train_metrics["balanced_accuracy"])
+                val_balanced_scores.append(val_metrics["balanced_accuracy"])
 
             train_acc = float(np.mean(train_subject_scores))
             val_acc = float(np.mean(val_scores))
@@ -98,11 +110,16 @@ def evaluate_candidates(
                 {
                     "Model_Type": model_name,
                     "Rank": rank,
+                    "Primary_Metric": primary_metric,
                     "Selection_Rule": selection_rule,
                     "Selection_Score": selection_score,
                     "Candidate_Passed_Gates": bool(passed_gates),
                     "Train_Acc": train_acc,
                     "Val_Acc": val_acc,
+                    "Train_Accuracy": float(np.mean(train_accuracy_scores)),
+                    "Val_Accuracy": float(np.mean(val_accuracy_scores)),
+                    "Train_Balanced_Acc": float(np.mean(train_balanced_scores)),
+                    "Val_Balanced_Acc": float(np.mean(val_balanced_scores)),
                     "Val_Std": val_std,
                     "Gap": gap,
                     "Segment_Train_Acc": float(np.mean(train_segment_scores)),

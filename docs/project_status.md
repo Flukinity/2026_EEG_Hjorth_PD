@@ -8,7 +8,7 @@ Build and document an EEG Parkinson's disease vs healthy control classifier base
 
 ## Current Experiment Phase
 
-The formal rewind experiment has started with Stage A artifact/leakage auditing for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+The formal rewind experiment has completed Stage A artifact/leakage auditing and Stage B trivial-baseline/leakage checking for `expanded_gb3`. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 

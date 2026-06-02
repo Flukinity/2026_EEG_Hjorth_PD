@@ -66,6 +66,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
             y_train,
             output_path=step1_path,
             use_subject_aggregates=args.step1_subject_aggregates,
+            primary_metric=args.primary_metric,
         )
         config_key = str(best_step["Config"])
         print(f"Selected window/step: {config_key}")
@@ -143,6 +144,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         min_train_acc=args.candidate_min_train_acc,
         gap_scale=args.candidate_gap_scale,
         val_std_scale=args.candidate_val_std_scale,
+        primary_metric=args.primary_metric,
     )
     ensemble_candidates = select_diverse_ensemble_candidates(
         candidates_all,
@@ -163,6 +165,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         rounds=args.boosting_rounds,
         early=args.early,
         output_path=threshold_path,
+        primary_metric=args.primary_metric,
     )
     cv_suggested_threshold = int(threshold_df.iloc[0]["Threshold_PD_votes"])
     if args.final_threshold > 0:
@@ -194,6 +197,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
             early=args.early,
             threshold=threshold,
             output_path=test_details_path,
+            primary_metric=args.primary_metric,
         )
 
     best_candidate = candidates_all.iloc[0]
@@ -212,6 +216,7 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         "selected_bands": "|".join(selected_bands),
         "param_profile": args.param_profile,
         "candidate_selection_rule": args.candidate_selection_rule,
+        "primary_metric": args.primary_metric,
         "candidate_min_val_acc": float(args.candidate_min_val_acc),
         "candidate_max_gap": float(args.candidate_max_gap),
         "candidate_min_train_acc": float(args.candidate_min_train_acc),

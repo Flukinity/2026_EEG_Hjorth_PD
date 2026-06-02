@@ -12,6 +12,7 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--base-tag", default="0p3_30hz_0_30hz")
     parser.add_argument("--run-tag", default="auto", help="Suffix added to output tags. Use empty string to overwrite canonical drop tags.")
     parser.add_argument("--model-set", choices=["gb3", "all6"], default="gb3")
+    add_primary_metric_arg(parser)
     parser.add_argument("--step1-subject-aggregates", action="store_true")
     parser.add_argument("--importance-subject-aggregates", action="store_true")
     parser.add_argument("--drop-modes", default="drop4,drop6,drop7")
@@ -76,6 +77,7 @@ def parse_manual_band_rerun_args() -> argparse.Namespace:
     parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
     parser.add_argument("--base-tag", default="0p3_30hz_0_30hz")
     parser.add_argument("--model-set", choices=["gb3", "all6"], default="gb3")
+    add_primary_metric_arg(parser)
     parser.add_argument("--source-run-tag", default="auto")
     parser.add_argument("--output-run-tag", default="manualk")
     parser.add_argument("--drop-modes", default="drop4,drop6,drop7")
@@ -107,6 +109,15 @@ def add_candidate_selection_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--candidate-min-train-acc", type=float, default=0.0)
     parser.add_argument("--candidate-gap-scale", type=float, default=0.30)
     parser.add_argument("--candidate-val-std-scale", type=float, default=0.20)
+
+
+def add_primary_metric_arg(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--primary-metric",
+        choices=["accuracy", "balanced_accuracy"],
+        default="accuracy",
+        help="Primary train-CV selection metric. Default preserves historical accuracy-based outputs.",
+    )
 
 
 def parse_saved_ensemble_eval_args() -> argparse.Namespace:

@@ -4,8 +4,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import classification_report
 
+from eeg_pd_hjorth.evaluation import binary_subject_metrics
 from pipeline_features import filter_feature_subset
 from pipeline_io import band_names, channel_names, infer_layout
 from pipeline_model_helpers import subject_vote
@@ -26,6 +27,7 @@ def final_test(
     early: int,
     threshold: int,
     output_path: Path,
+    primary_metric: str = "accuracy",
 ) -> tuple[float, dict, pd.DataFrame]:
     n_bands, n_channels, _ = infer_layout(feature_db, config_key)
     all_channels = channel_names(n_channels)
@@ -76,4 +78,4 @@ def final_test(
     details = pd.DataFrame(rows)
     details.to_csv(output_path, index=False)
     report = classification_report(y_test, preds, target_names=["HC", "PD"], output_dict=True, zero_division=0)
-    return float(accuracy_score(y_test, preds)), report, details
+    return binary_subject_metrics(y_test, preds)[primary_metric], report, details
