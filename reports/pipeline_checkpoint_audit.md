@@ -9,9 +9,12 @@ inspection was performed for this audit.
 ## Summary
 
 The global rules are strong: subject-wise validation, no held-out-test tuning,
-one factor at a time, and no unapproved changes to labels/features/splits. The
-weak point was that several pipeline stages described actions but did not define
-clear enough freeze-ready, stop, or rerun criteria.
+pre-specified train-CV-only model selection, and no unapproved changes to
+labels/features/splits. One-factor sweeps should be used for diagnosis and
+candidate narrowing, but final pipeline selection should use a small
+pre-specified pipeline-level inner-CV search when interactions are plausible.
+The weak point was that several pipeline stages described actions but did not
+define clear enough freeze-ready, stop, or rerun criteria.
 
 ## Stage-Level Assessment
 

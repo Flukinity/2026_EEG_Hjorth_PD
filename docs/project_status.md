@@ -40,6 +40,7 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 - `reports/gate_search_space_diagnostic.md`: gate/search-space diagnostic showing original all6 strict-gate collapse and gap-sensitivity reruns.
 - `reports/pipeline_checkpoint_audit.md`: stage-level checkpoint audit for artifact, window/step, drop, channel/band, search-space, ensemble, seed, and final-test gates.
 - `reports/literature_aligned_rewind_plan.md`: plan to restart tuning from the front of the pipeline using literature-aligned checkpoints.
+- `reports/experiment_design_preflight.md`: final preflight before restarting experiments; lists start conditions, remaining user decisions, and risks.
 - `reports/publication_sanity_check.md`: publication-oriented leakage, validation, threshold, and reporting sanity check.
 - `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
 - `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
@@ -70,6 +71,8 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 - Final metric priority: accuracy vs PD sensitivity vs balanced sensitivity/specificity.
 - Final threshold choice for reportable model.
 - Whether to approve the front-of-pipeline rewind plan as the governing protocol for the next tuning pass.
+- Maximum constrained pipeline-level search budget per track.
+- How to describe site-wise scaling/harmonization in the methods section.
 - Whether any channel removal should be justified by domain-AUC target, elbow point, or combined clinical/technical rationale.
 
 ## Current Best Result
@@ -159,9 +162,9 @@ Current four-track train-CV-only freeze snapshot:
 
 ## Next 3 Recommended Actions
 
-1. Start Stage A artifact/leakage audit for all four tracks under `reports/literature_aligned_rewind_plan.md`.
-2. Reproduce or update baseline/window/drop/channel/band stage-freeze evidence before model-family tuning.
-3. Run search-space adequacy audits only after upstream stages are locked; do not regenerate final figures or run held-out tests yet.
+1. Approve or revise the preflight conditions in `reports/experiment_design_preflight.md`.
+2. Start Stage A artifact/leakage audit for all four tracks under `reports/literature_aligned_rewind_plan.md`.
+3. Reproduce or update baseline/window/drop/channel/band stage-freeze evidence before model-family tuning; do not regenerate final figures or run held-out tests yet.
 
 ## Do Not Do / Caution List
 
