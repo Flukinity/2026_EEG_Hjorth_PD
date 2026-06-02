@@ -65,7 +65,6 @@ def step1_window_search(
                         mask = train_groups == subject_id
                         train_preds.append(1 if np.mean(model.predict(x_all[train_idx][mask])) > 0.5 else 0)
                         train_true.append(y_all[train_idx][mask][0])
-                    train_scores.append(accuracy_score(train_true, train_preds))
 
                     val_groups = groups[val_idx]
                     val_preds = []
