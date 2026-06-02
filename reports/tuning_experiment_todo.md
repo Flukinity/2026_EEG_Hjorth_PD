@@ -65,6 +65,15 @@ evidence before upstream choices are fixed. If window/step, adversarial drop,
 channel rule, or band rule changes, downstream candidate shortlists must be
 regenerated.
 
+Checkpoint audit:
+
+- Detailed checkpoint review is saved in
+  `reports/pipeline_checkpoint_audit.md`.
+- Each stage below should be treated as freeze-ready only after its checkpoint
+  criteria are satisfied.
+- If a stage fails its checkpoint, do not compensate by tuning downstream model
+  parameters.
+
 Run each track in pipeline order:
 
 1. Artifact audit:
@@ -72,36 +81,51 @@ Run each track in pipeline order:
    - confirm train/test institution direction;
    - confirm subject-wise grouping;
    - confirm feature layout.
+   - freeze-ready only after subject counts, label counts, unit handling,
+     filter/scaling order, and feature layout are recorded.
 2. Window/step selection:
    - use train-CV only;
    - avoid selecting tiny steps only because they generate many segments;
    - apply the approved gate/sensitivity policy to the window/step result table
      when available.
+   - freeze-ready only after segment-density and near-tie alternatives are
+     reviewed.
 3. Adversarial drop review:
    - use train-site separability diagnostics only;
    - compare plausible recursive drop levels;
    - do not drop channels solely to improve held-out test performance.
+   - freeze-ready only after the drop count has a domain-shift and
+     biological-signal-loss rationale.
 4. Channel selection:
    - compare cumulative-importance thresholds and elbow candidates;
    - allow track-specific channel counts;
    - flag extremely small channel counts as biological-information-loss risk.
+   - freeze-ready only after extreme low-channel candidates are either rejected
+     or explicitly justified.
 5. Band selection:
    - compare clinically plausible `band_k` values and elbow candidates;
    - allow track-specific band counts;
    - keep choices train-CV-only.
+   - freeze-ready only after manual/elbow/near-tie choices are documented.
 6. Hyperparameter tuning:
    - run only after steps 1-5 are fixed for that track;
    - use `gate_additive` as primary ranking and `multiplicative` as sensitivity;
    - tune all6 model families with all6-appropriate ranges.
+   - freeze-ready only after the search-space adequacy audit is complete.
 7. Ensemble tuning:
    - compare ensemble size/cap only after candidate pool is fixed;
    - do not force one model from each family unless that is an explicit
      ablation.
+   - freeze-ready only after candidate-pool health, family collapse, and
+     CV-threshold selection are documented.
 8. Seed stability:
    - run after the track has a candidate freeze proposal.
+   - freeze-ready only after mean/min/std subject-wise CV are recorded.
 9. Final freeze:
    - record all upstream/downstream choices;
    - only then run final held-out test.
+   - freeze-ready only after exact artifact paths, selected settings, and
+     threshold are locked.
 
 Current priority:
 
@@ -352,6 +376,10 @@ Before tuning each track:
 5. Confirm no selected feature, channel, band, threshold, or model choice was
    chosen from held-out test results.
 
+Freeze-ready only if subject counts, label counts, train/test direction, unit
+conversion, filter/scaling order, scaler fit scope, duplicate/repeated-recording
+handling, and feature layout are recorded.
+
 Stop and ask before changing preprocessing, labels, feature definitions, split
 logic, metric definitions, thresholds, or clinical assumptions.
 
@@ -411,6 +439,16 @@ For each track, compare one factor at a time:
      density.
 
 Freeze feature-complexity settings before broad hyperparameter fine tuning.
+
+Stop before hyperparameter tuning if:
+
+- the window/step winner mainly wins by creating many overlapping segments;
+- channel selection chooses an extreme low-channel setting without biological
+  review;
+- adversarial drop count is chosen mainly from disease-CV improvement rather
+  than domain-shift rationale;
+- band count differs across near-tied candidates without a documented
+  train-CV/clinical reason.
 
 ### Stage 3. Hyperparameter Fine Tuning
 
@@ -493,6 +531,10 @@ Only after feature and hyperparameter settings are fixed:
   same selection rule;
 - prefer smaller ensembles when validation is near-tied and stability is not
   worse.
+- if fewer than three candidates pass gates, mark the track as not freeze-ready;
+- if a nominal all6 ensemble collapses to one family, report it as a selected
+  single-family/all-model-pool outcome unless a fair search-space audit supports
+  broader family exclusion.
 
 ### Stage 5. Seed Stability and Final Freeze
 
@@ -509,7 +551,8 @@ For each track:
    - candidate selection rule;
    - hyperparameter profile;
    - ensemble rule.
-4. Only then run held-out test for final reporting.
+4. Record the CV-selected threshold before held-out testing.
+5. Only then run held-out test for final reporting.
 
 ### Stage 6. Cross-Track Comparison
 

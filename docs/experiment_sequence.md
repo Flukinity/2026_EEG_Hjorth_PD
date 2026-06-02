@@ -51,9 +51,14 @@ Clinical/research decisions requiring user input are marked with **User decision
 12. One-change-at-a-time controlled improvements
    - Tune one factor at a time: window/step, channel removal, band count, model family, hyperparameters, threshold.
    - Preserve experiment logs and exact file tags.
+   - Before moving downstream, confirm the current stage is freeze-ready:
+     artifact/split audit, window/step segment-density check, adversarial drop
+     rationale, channel/band biological plausibility, search-space adequacy,
+     ensemble-pool health, and seed stability.
 
 13. Final test evaluation only after model selection is frozen
    - **User decision required:** final threshold choice.
    - **User decision required:** final claim strength.
+   - Confirm exact artifact paths, selected settings, CV threshold, and
+     reportable metric priority are locked before running the held-out test.
    - Generate frozen tables/figures and limitations.
-
