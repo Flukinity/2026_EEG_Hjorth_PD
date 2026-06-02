@@ -27,26 +27,49 @@ specified:
 - Ensemble collapse is explicitly treated as a reporting/methodology issue.
 - The plan separates final model selection from final external-site evaluation.
 
+## User-Approved Design Decisions
+
+Approved on 2026-06-02:
+
+1. Metrics:
+   - Report subject-level accuracy/balanced performance together with PD recall
+     (sensitivity), HC recall (specificity), F1, and CV variability.
+   - Do not rely on accuracy alone.
+   - Use the final priority/order in a way consistent with EEG/PD diagnostic ML
+     reporting, where accuracy is usually accompanied by sensitivity and
+     specificity.
+2. Filtering and scaling:
+   - Use the paper-faithful 0.3-30 Hz / 0-30 Hz feature condition.
+   - Describe robust site-wise scaling as a fixed harmonization step rather
+     than as a test-performance-driven adjustment.
+   - Methods wording must be clear about whether scaling uses site-wise
+     distributions and must not imply a deployment-only train-fitted scaler if
+     the implemented protocol is harmonization.
+3. Constrained pipeline search budget:
+   - Initial pass: target <= 36 combinations per track.
+   - If needed, expanded/all6 tracks may use up to <= 72 pre-specified
+     combinations when compute permits.
+4. Four-track reporting:
+   - Keep `orig_gb3`, `orig_all6`, `expanded_gb3`, and `expanded_all6`.
+   - State clearly that original and expanded tracks differ in cohort/split
+     condition and are not interchangeable claims.
+5. Adversarial channel removal:
+   - Continue recursive one-by-one channel removal.
+   - Evaluate domain-separation reduction, train-CV stability, and biological
+     signal-loss risk.
+   - Use careful wording so the biological-signal-loss review is framed as a
+     pre-specified harmonization/signal-preservation criterion, not as a
+     post-test justification.
+
 ## Remaining Decisions Before Running Expensive Jobs
 
 These require user/research judgment:
 
-1. Primary metric priority:
-   - accuracy vs balanced accuracy vs PD sensitivity vs specificity.
-2. Whether site-wise scaling is framed as:
-   - deterministic site harmonization using each site distribution, or
-   - train-fitted preprocessing only.
-   This must be described clearly because transductive site-wise scaling can be
-   viewed differently by reviewers.
-3. Maximum pipeline-level search budget per track:
-   - recommended cap: about 24-72 combinations before hyperparameter fine
-     tuning, depending on compute.
-4. Whether all four tracks are equally reportable:
-   - original GB3;
-   - original all6;
-   - expanded GB3;
-   - expanded all6.
-5. Final claim strength after external-site testing:
+1. Exact primary metric ordering:
+   - recommended starting order: balanced accuracy / subject-level accuracy,
+     then PD recall and HC recall as co-primary safety/context metrics.
+2. Exact Methods wording for site-wise scaling/harmonization.
+3. Final claim strength after external-site testing:
    - exploratory replication;
    - internally selected/external-site evaluated;
    - not clinical deployment.
@@ -127,6 +150,5 @@ Do not start expensive tuning until:
 
 1. The user approves this rewind/search protocol.
 2. Stage A artifact/leakage audit templates are filled for all four tracks.
-3. The primary metric priority is chosen or a temporary train-CV selection
-   metric is explicitly approved.
-4. The initial pipeline-level search budget is capped.
+3. The metric ordering and site-wise harmonization wording are finalized.
+4. The initial pipeline-level search budget remains capped before execution.

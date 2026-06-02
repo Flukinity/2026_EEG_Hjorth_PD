@@ -166,6 +166,54 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Impact:** Prior downstream candidates are exploratory until reproduced under the new checkpoint policy. Next work should start from artifact/leakage/baseline/window/drop/channel/band stage locks before model-family search-space tuning.
 - **Status:** Proposed; awaiting user approval to execute as the next tuning protocol.
 
+### 2026-06-02
+
+- **Decision:** Use a constrained pipeline-level inner-CV search after one-factor screening, rather than final one-factor-at-a-time tuning.
+- **Reason:** Window/step, adversarial channel removal, channel selection, band selection, and model family may interact. A small pre-specified factorial search is more defensible than ad hoc downstream tuning while avoiding an uncontrolled full-grid/AutoML search.
+- **Owner:** User
+- **Impact:** Final pipeline selection should be based on pre-specified subject-wise inner-CV combinations, followed by ablation for explanation only.
+- **Status:** Approved
+
+### 2026-06-02
+
+- **Decision:** Report accuracy/balanced subject-level performance together with PD recall/sensitivity, HC recall/specificity, F1, and CV variability.
+- **Reason:** EEG diagnostic ML studies commonly report accuracy with sensitivity and specificity; accuracy alone is not sufficient for a clinical binary classifier.
+- **Owner:** User
+- **Impact:** Model selection and final reporting should not optimize or present accuracy alone.
+- **Status:** Approved; exact metric ordering still to be finalized before expensive tuning.
+
+### 2026-06-02
+
+- **Decision:** Keep the paper-faithful 0.3-30 Hz / 0-30 Hz feature condition and describe robust site-wise scaling as a fixed harmonization step.
+- **Reason:** The referenced paper uses a 0-30 Hz feature range, and EEG diagnostic preprocessing commonly uses band-limited filtering plus normalization/scaling. The wording must be precise because site-wise scaling may be viewed as harmonization rather than a deployment-only train-fitted preprocessing step.
+- **Owner:** User
+- **Impact:** Methods text should describe filtering and site-wise robust scaling as pre-specified preprocessing/harmonization, not as a post-test adjustment.
+- **Status:** Approved; exact Methods wording still to be finalized.
+
+### 2026-06-02
+
+- **Decision:** Cap the constrained pipeline search budget.
+- **Reason:** The sample size is small, so the search must remain pre-specified and limited to avoid unsupported parameter shopping.
+- **Owner:** User
+- **Impact:** Initial pass should target no more than 36 combinations per track; expanded/all6 tracks may use up to 72 pre-specified combinations if compute permits.
+- **Status:** Approved
+
+### 2026-06-02
+
+- **Decision:** Keep all four report tracks: `orig_gb3`, `orig_all6`, `expanded_gb3`, and `expanded_all6`.
+- **Reason:** Original tracks support paper-like comparison, while expanded tracks evaluate the larger/newer data condition. They should be reported as distinct cohort/split conditions.
+- **Owner:** User
+- **Impact:** The report must not treat original and expanded results as interchangeable.
+- **Status:** Approved
+
+### 2026-06-02
+
+- **Decision:** Continue recursive one-by-one adversarial channel removal and evaluate drop candidates using domain-shift reduction, train-CV stability, and biological signal-loss risk.
+- **Reason:** Recursive removal matches the current method and is more defensible than batch deletion. Biological signal-loss review should be framed as a pre-specified signal-preservation criterion, not a post-test justification.
+- **Owner:** User
+- **Impact:** Drop selection should be documented before disease-model tuning and before final held-out testing.
+- **Status:** Approved
+
 ### 2026-05-30
 
 - **Decision:** Final clinical claim strength.

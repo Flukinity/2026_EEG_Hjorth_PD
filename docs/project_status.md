@@ -68,12 +68,10 @@ All four main tracks have train-CV-only provisional freeze summaries, but downst
 ## Open Decisions Requiring User Input
 
 - Final clinical claim strength.
-- Final metric priority: accuracy vs PD sensitivity vs balanced sensitivity/specificity.
+- Exact final metric ordering before expensive tuning; approved scope is subject-level accuracy/balanced performance plus PD recall/sensitivity, HC recall/specificity, F1, and CV variability.
 - Final threshold choice for reportable model.
-- Whether to approve the front-of-pipeline rewind plan as the governing protocol for the next tuning pass.
-- Maximum constrained pipeline-level search budget per track.
-- How to describe site-wise scaling/harmonization in the methods section.
-- Whether any channel removal should be justified by domain-AUC target, elbow point, or combined clinical/technical rationale.
+- Exact Methods wording for site-wise scaling/harmonization.
+- Final threshold choice and final claim strength after CV-selected pipeline freeze.
 
 ## Current Best Result
 
@@ -162,7 +160,7 @@ Current four-track train-CV-only freeze snapshot:
 
 ## Next 3 Recommended Actions
 
-1. Approve or revise the preflight conditions in `reports/experiment_design_preflight.md`.
+1. Finalize metric ordering and site-wise harmonization wording in `reports/experiment_design_preflight.md`.
 2. Start Stage A artifact/leakage audit for all four tracks under `reports/literature_aligned_rewind_plan.md`.
 3. Reproduce or update baseline/window/drop/channel/band stage-freeze evidence before model-family tuning; do not regenerate final figures or run held-out tests yet.
 
