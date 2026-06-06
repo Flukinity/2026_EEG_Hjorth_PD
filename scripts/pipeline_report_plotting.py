@@ -17,6 +17,17 @@ import seaborn as sns
 MODEL_LABEL_MAP = {"CatBoost": "CatB", "LogReg": "LogR"}
 
 
+def save_figure(fig, path: Path, **kwargs) -> tuple[Path, Path]:
+    """Save report figures as PNG and EPS siblings."""
+
+    fig.savefig(path, **kwargs)
+    eps_path = path.with_suffix(".eps")
+    eps_kwargs = dict(kwargs)
+    eps_kwargs.pop("dpi", None)
+    fig.savefig(eps_path, format="eps", **eps_kwargs)
+    return path, eps_path
+
+
 def pct(x):
     if pd.isna(x):
         return ""
@@ -82,7 +93,7 @@ def save_table(
     if footnote:
         ax.text(0, 0.02, footnote, transform=ax.transAxes, fontsize=9, va="bottom", color="#374151")
     fig.tight_layout()
-    fig.savefig(path, dpi=220, bbox_inches="tight")
+    save_figure(fig, path, dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -123,7 +134,7 @@ def make_window_step_heatmap(step1_path, *, title, output_name, final_config, ou
     fig.tight_layout()
 
     path = out_dir / output_name
-    fig.savefig(path, dpi=220, bbox_inches="tight")
+    save_figure(fig, path, dpi=220, bbox_inches="tight")
     plt.close(fig)
 
     return grouped, path
@@ -153,6 +164,6 @@ def make_band_importance_figure(band_path, *, title, output_name, selected_bands
 
     fig.tight_layout()
     path = out_dir / output_name
-    fig.savefig(path, dpi=220, bbox_inches="tight")
+    save_figure(fig, path, dpi=220, bbox_inches="tight")
     plt.close(fig)
     return band, path
