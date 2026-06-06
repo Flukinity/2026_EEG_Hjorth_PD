@@ -3,6 +3,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+import argparse
 
 from script_bootstrap import add_project_paths
 
@@ -110,11 +111,33 @@ def run_batch(window: str, channel_rule: str, band_rule: str, *, dry_run: bool) 
 
 
 def main() -> None:
-    dry_run = "--dry-run" in sys.argv
-    for window in WINDOWS:
-        for channel_rule in CHANNEL_RULES:
-            for band_rule in BAND_RULES:
-                run_batch(window, channel_rule, band_rule, dry_run=dry_run)
+    parser = argparse.ArgumentParser(description="Run the formal expanded GB3 train-CV grid.")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--windows", default=",".join(WINDOWS), help="Comma-separated window configs to run.")
+    parser.add_argument(
+        "--channel-rules",
+        default=",".join(CHANNEL_RULES),
+        help="Comma-separated channel-rule names to run.",
+    )
+    parser.add_argument("--band-rules", default=",".join(BAND_RULES), help="Comma-separated band-rule names to run.")
+    args = parser.parse_args()
+
+    windows = [item.strip() for item in args.windows.split(",") if item.strip()]
+    channel_rules = [item.strip() for item in args.channel_rules.split(",") if item.strip()]
+    band_rules = [item.strip() for item in args.band_rules.split(",") if item.strip()]
+    unknown_windows = [item for item in windows if item not in WINDOWS]
+    unknown_channel_rules = [item for item in channel_rules if item not in CHANNEL_RULES]
+    unknown_band_rules = [item for item in band_rules if item not in BAND_RULES]
+    if unknown_windows or unknown_channel_rules or unknown_band_rules:
+        raise ValueError(
+            "Unknown grid values: "
+            f"windows={unknown_windows}, channel_rules={unknown_channel_rules}, band_rules={unknown_band_rules}"
+        )
+
+    for window in windows:
+        for channel_rule in channel_rules:
+            for band_rule in band_rules:
+                run_batch(window, channel_rule, band_rule, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
