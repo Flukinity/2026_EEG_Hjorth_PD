@@ -60,6 +60,33 @@ Ask the user for these decisions when they are ambiguous or would change the stu
 - Final reports must include changed files, checks run, result, and remaining risks.
 - Keep final reports concise.
 
+## Project Memory Files
+
+Use memory files as lightweight external working memory. They supplement, but never replace, `AGENTS.md`, `docs/*`, or established `reports/*` guidance.
+
+Priority order:
+
+1. Current explicit user instruction
+2. `AGENTS.md`
+3. Existing project guidance in `docs/*` and relevant `reports/*`
+4. `docs/decisions.md`
+5. `docs/experiment_state.md`
+6. `docs/working_memory.md`
+7. `docs/handoff.md`
+8. Scratchpad or temporary notes
+
+Memory rules:
+
+- Keep `docs/working_memory.md` short: current phase, current task, active files, open questions, next actions, and brief constraints only.
+- Use `docs/decisions.md` for confirmed design decisions only; keep `docs/decision_log.md` as the formal human-controlled decision log.
+- Use `docs/experiment_state.md` as the compact experiment ledger, preferably table-based.
+- Use `docs/handoff.md` as a one-screen next-session handoff.
+- Do not copy long rules, reports, papers, or reasoning into memory files.
+- Do not use `AGENTS.md`, `docs/*`, or established `reports/*` as scratchpads.
+- If a memory file conflicts with higher-priority guidance or current repository state, mark it briefly with `[CONFLICT ...]` or `[MISMATCH ...]` and follow the higher-priority source.
+- During a running batch, do not delete, move, rename, merge, or clean result files or markdown files; only inspect or update memory notes when needed.
+- Update memory files only when a decision is confirmed, experiment state changes, a new user constraint matters for future work, a failed attempt should not be repeated, or a session handoff is needed.
+
 ## Session lifecycle commands
 
 Recognize the following user commands as session opening triggers:
