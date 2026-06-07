@@ -33,4 +33,10 @@
 
 ## Next Decision
 
-Ask the user whether to freeze the top train-CV candidate or run a pre-approved sensitivity check before any final held-out evaluation.
+The user approved a sensitivity check before moving forward. The completed no-retraining multiplicative rescoring is documented in `reports/formal_expanded_gb3_sensitivity_check.md`.
+
+Current interpretation:
+
+- Primary pre-specified gate-additive winner remains `w40_s20/chcum60min10/bandk3/recdrop5`.
+- Multiplicative sensitivity also favors the same broad upstream family, `w40_s20/chcum60min10`, but ranks `bandk4/recdrop7` first and the primary winner fourth.
+- This should be reported as mild sensitivity of the exact band/drop choice, not as a reason to silently replace the pre-specified primary winner.

@@ -16,6 +16,7 @@ Use this as the compact experiment ledger. Record only verified state; use `TBD`
 | formal expanded GB3 grid: `w60_s60/chcum60/bandk4` | complete | expanded Iowa-train / Jim-test payload | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3 | subject-wise train-CV, balanced accuracy | best in batch: `recdrop4` CV BA 0.7844 | Held-out final test skipped |
 | formal expanded GB3 grid: `w60_s60/chcum80/bandk3` | complete | expanded Iowa-train / Jim-test payload | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3 | subject-wise train-CV, balanced accuracy | best in batch: `recdrop7` CV BA 0.7933 | Held-out final test skipped |
 | formal expanded GB3 grid: `w60_s60/chcum80/bandk4` | complete | expanded Iowa-train / Jim-test payload | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3 | subject-wise train-CV, balanced accuracy | best in batch: `recdrop7` CV BA 0.7933 | Held-out final test skipped |
+| formal expanded GB3 multiplicative sensitivity | complete | expanded Iowa-train / Jim-test payload | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3 | no-retraining rescore of saved train-CV candidate tables | primary winner rank 4 under multiplicative; top remains `w40_s20/chcum60min10` family | Held-out final test skipped |
 
 ## Running Batch Caution
 

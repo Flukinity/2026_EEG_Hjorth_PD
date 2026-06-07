@@ -10,17 +10,19 @@ Completed recently:
 - Completed `w40_s20/chcum80/bandk3` and `w40_s20/chcum80/bandk4`.
 - Completed all `w60_s60` formal batches.
 - Filled missing `w30_s15/chcum80/bandk4` `recdrop4/5` rows with a separate non-overwriting summary file.
+- Completed no-retraining multiplicative sensitivity check for the 36-row formal grid.
 
 In progress:
 
 - Formal expanded GB3 grid is complete at 36 train-CV rows.
 - Current top train-CV candidate is `w40_s20/chcum60min10/bandk3/recdrop5`, CV balanced accuracy 0.8167, CV std 0.0861.
+- Multiplicative sensitivity ranks the same `w40_s20/chcum60min10` upstream family highly but prefers `bandk4/recdrop7`; primary winner is multiplicative rank 4.
 
 Next session should:
 
 1. Check for a running Python/formal grid process.
-2. Read `reports/formal_expanded_gb3_grid_summary.md`.
-3. Ask whether to freeze the top train-CV candidate or run an approved sensitivity check.
+2. Read `reports/formal_expanded_gb3_grid_summary.md` and `reports/formal_expanded_gb3_sensitivity_check.md`.
+3. Ask whether to freeze the primary gate-additive winner or approve a separate 0.3-40 Hz artifact sensitivity stage.
 
 Do not:
 
