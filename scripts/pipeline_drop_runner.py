@@ -71,6 +71,9 @@ def run_one_drop_mode(args: argparse.Namespace, drop_mode: str, base_db: dict, y
         feature_path = Path(precomputed[drop_mode])
         feature_db = load_pickle(feature_path)
         print(f"Loaded precomputed feature DB: {feature_path}")
+    elif not drop_indices:
+        feature_db = base_db
+        print("Using base feature DB for no-drop mode; no duplicate feature DB saved.")
     else:
         feature_db = drop_channels_from_feature_db(base_db, drop_indices)
         save_pickle(feature_db, feature_path)
