@@ -21,6 +21,12 @@ configure_runtime()
 
 def main() -> None:
     args = parse_saved_ensemble_eval_args()
+    if not args.allow_final_test:
+        raise RuntimeError(
+            "This legacy saved-ensemble evaluator evaluates the held-out final test. "
+            "Use train-CV-only scripts during tuning/model selection, or add "
+            "--allow-final-test only after the full pipeline is frozen."
+        )
     root = args.processed_dir
     candidate_df = pd.read_csv(root / f"step4_candidate_scores_{args.tag}.csv")
     params_by_model = params_from_candidate_table(candidate_df)

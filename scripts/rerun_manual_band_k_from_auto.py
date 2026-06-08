@@ -22,6 +22,12 @@ SUMMARY_SORT_COLUMNS = ["ensemble_cv_acc", "test_acc"]
 
 def main() -> None:
     args = parse_manual_band_rerun_args()
+    if not args.allow_final_test:
+        raise RuntimeError(
+            "This legacy manual-band rerun evaluates the held-out final test. "
+            "Use train-CV-only scripts during tuning/model selection, or add "
+            "--allow-final-test only after the full pipeline is frozen."
+        )
     set_enabled_models(args.model_set)
     raw_payload = normalize_payload(load_pickle(args.raw_payload))
     y_train = label_to_binary(raw_payload["y_train"])

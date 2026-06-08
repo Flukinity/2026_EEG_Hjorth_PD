@@ -112,6 +112,41 @@ def param_distributions(profile: str = "current") -> dict[str, dict]:
                 "verbose": [0],
             },
         }
+    elif profile == "bounded_mild":
+        distributions = {
+            "LGBM": {
+                "learning_rate": uniform(0.01, 0.065),
+                "max_depth": randint(2, 6),
+                "num_leaves": randint(8, 57),
+                "min_child_samples": randint(8, 51),
+                "subsample": uniform(0.60, 0.35),
+                "subsample_freq": randint(1, 8),
+                "colsample_bytree": uniform(0.50, 0.45),
+                "reg_alpha": uniform(0.5, 11.5),
+                "reg_lambda": uniform(0.5, 11.5),
+                "verbose": [-1],
+            },
+            "XGB": {
+                "learning_rate": uniform(0.01, 0.06),
+                "max_depth": randint(2, 6),
+                "min_child_weight": randint(2, 13),
+                "subsample": uniform(0.60, 0.35),
+                "colsample_bytree": uniform(0.50, 0.45),
+                "gamma": uniform(0.0, 1.0),
+                "alpha": uniform(0.5, 11.5),
+                "lambda": uniform(0.5, 11.5),
+                "eval_metric": ["logloss"],
+            },
+            "CatBoost": {
+                "learning_rate": uniform(0.01, 0.055),
+                "depth": randint(2, 6),
+                "l2_leaf_reg": uniform(3.0, 17.0),
+                "random_strength": uniform(0.4, 4.6),
+                "bootstrap_type": ["Bernoulli"],
+                "subsample": uniform(0.60, 0.35),
+                "verbose": [0],
+            },
+        }
     elif profile == "all6_regularized":
         distributions = param_distributions("current")
     else:

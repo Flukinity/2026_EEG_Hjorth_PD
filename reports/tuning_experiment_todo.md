@@ -44,7 +44,8 @@ For each track, record:
 - dataset condition and train/test institution direction;
 - model set;
 - preprocessing artifact used;
-- adversarial channel-drop mode;
+- domain-shift handling mode (`none` for primary; recursive channel drop only
+  for explicitly labeled exploratory sensitivity);
 - band count/rule;
 - channel count/rule;
 - window/step;
@@ -73,7 +74,7 @@ Rewind policy:
   treat prior downstream results as exploratory until they are reproduced under
   the checkpoint policy.
 - Restart from the front of the pipeline for each track:
-  artifact/leakage -> baseline -> window/step -> adversarial drop ->
+  artifact/leakage -> baseline -> window/step -> domain-shift diagnostic ->
   channel/band candidate narrowing -> constrained pipeline-level inner-CV
   search -> search-space adequacy -> hyperparameter/ensemble -> ablation ->
   seed stability -> final test.
@@ -105,12 +106,12 @@ Run each track in pipeline order:
      when available.
    - freeze-ready only after segment-density and near-tie alternatives are
      reviewed.
-3. Adversarial drop review:
-   - use train-site separability diagnostics only;
-   - compare plausible recursive drop levels;
-   - do not drop channels solely to improve held-out test performance.
-   - freeze-ready only after the drop count has a domain-shift and
-     biological-signal-loss rationale.
+3. Domain-shift diagnostic review:
+   - use adversarial/site separability diagnostics only;
+   - primary pipeline should not remove channels by recursive adversarial drop;
+   - keep recursive drop levels only as exploratory sensitivity if reported;
+   - freeze-ready only after standardization/harmonization and site-aware
+     validation are documented.
 4. Channel selection:
    - compare cumulative-importance thresholds and elbow candidates;
    - allow track-specific channel counts;
@@ -142,18 +143,18 @@ Run each track in pipeline order:
    - freeze-ready only after exact artifact paths, selected settings, and
      threshold are locked.
 
-Current priority:
+Current priority after the domain-shift policy reset:
 
-1. Start with `expanded_gb3` as the calibration track because saved diagnostics
-   are stable, but still verify from artifact/window-step/drop/channel/band
-   order before freezing.
-2. Then do `expanded_all6` from the same upstream order. Do not freeze it from
-   the current downstream shortlist because only 3 candidates pass and the
-   result depends heavily on whether all6 is allowed its own upstream choices.
-3. Return to `orig_gb3` and `orig_all6` after the policy has been exercised on
-   expanded tracks.
+1. Rebuild or identify no-channel-drop primary artifacts for `expanded_gb3`.
+2. Re-run the front-of-pipeline train-CV checks with domain-shift diagnostics
+   recorded but without recursive adversarial channel removal.
+3. Treat all existing drop/recdrop summaries below as exploratory sensitivity
+   until reproduced under the no-channel-drop primary policy.
 
-Expanded GB3 progress:
+Expanded GB3 exploratory progress from the previous drop-based branch:
+
+These rows are retained for sensitivity/reporting context only. They are not a
+primary freeze proposal after the no-channel-drop harmonization policy reset.
 
 - Step 0-2 audit saved to `reports/expanded_gb3_step0_2_audit.md`.
 - Step 3-4 feature sweep saved to
@@ -183,7 +184,11 @@ Expanded GB3 progress:
   `Candidate_Passed_Gates` is present, so family diversity cannot pull failed
   candidates into the ensemble.
 
-Expanded GB3 provisional freeze:
+Superseded expanded GB3 provisional drop-based setting:
+
+The setting below was selected before the no-channel-drop primary policy reset.
+Do not use it as the primary pipeline. It may be referenced only as exploratory
+recursive channel-drop sensitivity if explicitly labeled.
 
 | Field | Value |
 | --- | --- |

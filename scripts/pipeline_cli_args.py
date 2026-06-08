@@ -17,6 +17,14 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--importance-subject-aggregates", action="store_true")
     parser.add_argument("--drop-modes", default="drop4,drop6,drop7")
     parser.add_argument(
+        "--allow-channel-drop-sensitivity",
+        action="store_true",
+        help=(
+            "Allow non-empty channel-drop modes. Primary pipeline policy is no-channel-drop; "
+            "use this only for explicitly labeled exploratory sensitivity runs."
+        ),
+    )
+    parser.add_argument(
         "--precomputed-drop-features",
         default="",
         help=(
@@ -52,7 +60,11 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     )
     parser.add_argument("--n-candidates", type=int, default=50)
     parser.add_argument("--base-seed", type=int, default=42)
-    parser.add_argument("--param-profile", choices=["current", "mild_relax", "moderate_relax", "all6_regularized"], default="current")
+    parser.add_argument(
+        "--param-profile",
+        choices=["current", "mild_relax", "moderate_relax", "bounded_mild", "all6_regularized"],
+        default="current",
+    )
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
     parser.add_argument("--ens-num", type=int, default=5)
@@ -103,6 +115,11 @@ def parse_manual_band_rerun_args() -> argparse.Namespace:
     parser.add_argument("--ensemble-min-val-delta", type=float, default=0.08)
     parser.add_argument("--ensemble-max-gap", type=float, default=0.24)
     parser.add_argument("--ensemble-max-per-model-type", type=int, default=2)
+    parser.add_argument(
+        "--allow-final-test",
+        action="store_true",
+        help="Explicitly allow held-out final test evaluation. Do not use during tuning/model selection.",
+    )
     return parser.parse_args()
 
 
@@ -139,6 +156,11 @@ def parse_saved_ensemble_eval_args() -> argparse.Namespace:
     parser.add_argument("--config", default="w40_s20")
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
+    parser.add_argument(
+        "--allow-final-test",
+        action="store_true",
+        help="Explicitly allow held-out final test evaluation. Do not use during tuning/model selection.",
+    )
     return parser.parse_args()
 
 
@@ -242,6 +264,11 @@ def parse_all6_candidate_tuning_args() -> argparse.Namespace:
     parser.add_argument("--candidate-grid", default="20,25,30")
     parser.add_argument("--seed-grid", default="42,123")
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument(
+        "--allow-final-test",
+        action="store_true",
+        help="Explicitly allow held-out final test evaluation. Do not use during tuning/model selection.",
+    )
     return parser.parse_args()
 
 
@@ -255,6 +282,11 @@ def parse_candidate_stability_args() -> argparse.Namespace:
     parser.add_argument("--manual-band-k", default="drop7:3")
     parser.add_argument("--summary-prefix", default="drop_compare_summary_0p3_30hz_0_30hz")
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument(
+        "--allow-final-test",
+        action="store_true",
+        help="Explicitly allow held-out final test evaluation. Do not use during tuning/model selection.",
+    )
     return parser.parse_args()
 
 

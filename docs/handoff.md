@@ -1,6 +1,7 @@
 # Handoff
 
-Current work is the formal expanded GB3 train-CV grid from `reports/formal_expanded_gb3_grid_handoff.md`.
+Current work is the primary-policy alignment reset before more train-CV
+experiments.
 
 Completed recently:
 
@@ -11,21 +12,51 @@ Completed recently:
 - Completed all `w60_s60` formal batches.
 - Filled missing `w30_s15/chcum80/bandk4` `recdrop4/5` rows with a separate non-overwriting summary file.
 - Completed no-retraining multiplicative sensitivity check for the 36-row formal grid.
+- Completed formal expanded all6 grid: 36 rows, 23 eligible, 13 ineligible, held-out final test skipped.
+- Completed formal original GB3 grid: 36 rows, 22 eligible, 14 ineligible, held-out final test skipped.
+- Completed formal original all6 grid: 36 rows, 19 eligible, 17 ineligible, held-out final test skipped.
+- Aggregated formal expanded GB3 summary fragments into `reports/formal_expanded_gb3_grid_results.csv`.
+- Created four-track train-CV comparison summary: `reports/formal_four_track_train_cv_summary.md`.
+- Completed targeted n=50 search-budget sensitivity around the provisional winner settings; summary: `reports/search_budget_sensitivity_n50.md`.
+- Paused GBDT search-space sensitivity pending user approval of reference-defensible ranges; draft: `reports/gbdt_search_space_reference_check.md`.
+- Added broader design-guideline audit and heuristic checklist: `reports/experiment_design_guideline_audit.md`.
+- User approved bounded policies for channel threshold, band count, gates, ensemble size, and all6 no-cap framing.
+- Primary pipeline should move away from adversarial recursive channel drop; use standardization/harmonization + site-aware validation, with recdrop only as exploratory sensitivity/diagnostic.
+- Added policy-alignment check: `reports/pipeline_policy_alignment_check.md`.
+- Guarded channel-drop execution: `scripts/run_drop_mode_comparison.py` now
+  blocks non-empty `drop*`/`recdrop*` modes unless
+  `--allow-channel-drop-sensitivity` is provided; the GBDT search-space wrapper
+  also blocks exploratory recdrop unless `--allow-exploratory-drop` is provided.
+- Guarded legacy held-out-test evaluators:
+  `scripts/rerun_manual_band_k_from_auto.py` and
+  `scripts/evaluate_saved_ensemble_variants.py` now require
+  `--allow-final-test`.
+- Added ineligible-row handling so a drop mode with zero gate-passing candidates is recorded instead of aborting the whole grid.
+- Added completed-batch skipping to the expanded all6 runner.
+- Added `scripts/run_formal_orig_gb3_grid.py`.
+- Added `scripts/run_formal_orig_all6_grid.py`.
 
-In progress:
+In progress / exploratory only after no-drop policy reset:
 
-- Formal expanded GB3 grid is complete at 36 train-CV rows.
-- Current top train-CV candidate is `w40_s20/chcum60min10/bandk3/recdrop5`, CV balanced accuracy 0.8167, CV std 0.0861.
-- Multiplicative sensitivity ranks the same `w40_s20/chcum60min10` upstream family highly but prefers `bandk4/recdrop7`; primary winner is multiplicative rank 4.
+- Formal expanded GB3 exploratory drop/recdrop grid is complete at 36 train-CV rows. Top train-CV candidate is `w40_s20/chcum60min10/bandk3/recdrop5`, CV balanced accuracy 0.8167, CV std 0.0861.
+- Formal expanded all6 exploratory drop/recdrop grid is complete at 36 train-CV rows. Three rows tie at CV balanced accuracy 0.8256; lower CV std favors `w40_s20/chcum60min10/bandk3/recdrop5`, CV std 0.0920.
+- Expanded all6 top ensembles are RF-heavy; report this as a model-family behavior rather than forcing family diversity after selection.
+- Formal original GB3 exploratory drop grid is complete at 36 train-CV rows. Top train-CV candidate is `w60_s60/chcum60min10/bandk4/drop4`, CV balanced accuracy 0.8767, CV std 0.0429.
+- Formal original all6 exploratory drop grid is complete at 36 train-CV rows. Top train-CV candidate is `w60_s60/chcum60min10/bandk3/drop4`, CV balanced accuracy 0.8633, CV std 0.0371.
 
 Next session should:
 
-1. Check for a running Python/formal grid process.
-2. Read `reports/formal_expanded_gb3_grid_summary.md` and `reports/formal_expanded_gb3_sensitivity_check.md`.
-3. Ask whether to freeze the primary gate-additive winner or approve a separate 0.3-40 Hz artifact sensitivity stage.
+1. Read `reports/pipeline_policy_alignment_check.md`.
+2. Identify or rebuild no-channel-drop primary artifacts for the active track.
+3. Use a primary runner command with `--drop-modes none` and
+   `--skip-final-test`; do not use held-out final test.
 
 Do not:
 
 - Use held-out test results for tuning or debugging.
 - Delete/move markdown or result files while a batch is running.
-- Treat the formal GB3 winner as frozen until all planned train-CV summaries are aggregated.
+- Treat any saved track winner as final until it is reproduced under the
+  no-channel-drop primary policy and the user approves freeze/final-test
+  evaluation.
+- Do not treat saved drop/recdrop winners as primary evidence; they are exploratory
+  sensitivity diagnostics after the no-drop primary policy reset.

@@ -31,15 +31,26 @@ BAND_RULES = {
 }
 
 
-def run_batch(window: str, channel_rule: str, band_rule: str, *, dry_run: bool) -> None:
+def run_batch(window: str, channel_rule: str, band_rule: str, *, dry_run: bool, allow_exploratory_drop: bool) -> None:
+    if not allow_exploratory_drop:
+        raise RuntimeError(
+            "This legacy formal grid uses recdrop candidates. Primary pipeline policy is no-channel-drop. "
+            "Use --allow-exploratory-drop only for explicitly labeled exploratory sensitivity."
+        )
     channel_cumulative, channel_min_n = CHANNEL_RULES[channel_rule]
     band_k = BAND_RULES[band_rule]
     run_tag = f"formal_all6_balacc_{window}_{channel_rule}_{band_rule}"
+    summary_path = PROJECT_ROOT / "data" / "processed" / f"drop_compare_summary_{BASE_TAG}_{run_tag}.csv"
+    if summary_path.exists() and not dry_run:
+        print(f"Skipping completed batch: {summary_path}", flush=True)
+        return
     config_overrides = ",".join([f"{mode}:{window}" for mode in ["recdrop4", "recdrop5", "recdrop7"]])
     manual_band_k = ",".join([f"{mode}:{band_k}" for mode in ["recdrop4", "recdrop5", "recdrop7"]])
 
     cmd = [
         sys.executable,
+        "-W",
+        "ignore",
         str(PROJECT_ROOT / "scripts" / "run_drop_mode_comparison.py"),
         "--raw-payload",
         RAW_PAYLOAD,
@@ -100,6 +111,7 @@ def run_batch(window: str, channel_rule: str, band_rule: str, *, dry_run: bool) 
         "0.12",
         "--ensemble-max-per-model-type",
         "0",
+        "--allow-channel-drop-sensitivity",
     ]
     print("\n" + "#" * 100, flush=True)
     print(f"Batch: window={window}, channel_rule={channel_rule}, band_rule={band_rule}", flush=True)
@@ -112,6 +124,11 @@ def run_batch(window: str, channel_rule: str, band_rule: str, *, dry_run: bool) 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the formal expanded all6 train-CV grid.")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--allow-exploratory-drop",
+        action="store_true",
+        help="Allow this legacy recdrop grid as exploratory sensitivity only.",
+    )
     parser.add_argument("--windows", default=",".join(WINDOWS), help="Comma-separated window configs to run.")
     parser.add_argument(
         "--channel-rules",
@@ -136,7 +153,13 @@ def main() -> None:
     for window in windows:
         for channel_rule in channel_rules:
             for band_rule in band_rules:
-                run_batch(window, channel_rule, band_rule, dry_run=args.dry_run)
+                run_batch(
+                    window,
+                    channel_rule,
+                    band_rule,
+                    dry_run=args.dry_run,
+                    allow_exploratory_drop=args.allow_exploratory_drop,
+                )
 
 
 if __name__ == "__main__":

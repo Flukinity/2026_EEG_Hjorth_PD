@@ -8,7 +8,7 @@ This file is a compact index of confirmed design decisions. The formal human-con
 - Treat held-out institution test results as final evaluation only, not as a tuning or debugging signal.
 - For the current formal expanded GB3 search, use train-CV balanced accuracy as the primary selection metric.
 - Use `gate_additive` as the primary candidate policy and multiplicative scoring as sensitivity/diagnostic context, not the primary policy.
-- Keep 0.3-30 Hz / 0-30 Hz as the primary formal condition for the current expanded GB3 run; 0.3-40 Hz is a sensitivity candidate, not the current running batch.
+- Keep 0.3-30 Hz / 0-30 Hz as the primary frequency condition; 0.3-40 Hz is a train-CV-only sensitivity candidate that requires a separate artifact before comparison.
 - Treat GSP extension files as phase-2/future-use references rather than a replacement for the current Hjorth/GDBM pipeline.
 
 ## Open / Needs User Input

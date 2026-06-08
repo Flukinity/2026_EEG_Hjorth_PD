@@ -14,6 +14,12 @@ SUMMARY_OUTPUT_NAME = "all6_candidate_tuning_summary.csv"
 
 def main() -> None:
     args = parse_all6_candidate_tuning_args()
+    if not args.allow_final_test:
+        raise RuntimeError(
+            "This legacy all6 candidate tuning wrapper evaluates the held-out final test. "
+            "Use train-CV-only scripts during tuning/model selection, or add "
+            "--allow-final-test only after the full pipeline is frozen."
+        )
 
     rows = []
     for n_candidates in parse_ints(args.candidate_grid):
@@ -47,6 +53,7 @@ def main() -> None:
                 "0.12",
                 "--ensemble-max-gap",
                 "0.30",
+                "--allow-final-test",
             ]
             print_run_banner(f"All6 candidate tuning: n_candidates={n_candidates}, seed={seed}")
             env = os.environ.copy()

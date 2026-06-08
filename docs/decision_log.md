@@ -42,7 +42,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** It matches the earlier notebook logic and is methodologically cleaner than dropping top-k batches.
 - **Owner:** User
 - **Impact:** Expanded recursive drop order is `[42, 43, 44, 52, 46, 45, 36]`.
-- **Status:** Active
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; recdrop may remain exploratory sensitivity/diagnostic only.
 
 ### 2026-05-30
 
@@ -58,7 +58,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** This setting balanced subject-wise CV performance, low train-validation gap, compact model-family ensemble, and held-out site performance without selecting directly on the test set.
 - **Owner:** User
 - **Impact:** This is the GB3 candidate for expanded split report Figures 6, 7, and 10.
-- **Status:** Superseded for the next tuning/report pass by the 2026-06-02 provisional train-CV freeze candidate.
+- **Status:** Superseded for the primary pipeline by later train-CV-only and no-channel-drop policy resets; retain only as historical exploratory context.
 
 ### 2026-05-30
 
@@ -74,7 +74,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** The 4-member all-model variant had higher internal CV accuracy, but the 6-member all-model ensemble had better held-out-site accuracy and PD recall while retaining higher CV accuracy than the frozen GB3 ensemble.
 - **Owner:** User/Codex
 - **Impact:** This is the all-model row for expanded split Figure 10.
-- **Status:** Active, but final claim wording still needs user review
+- **Status:** Superseded for the primary pipeline by later train-CV-only and no-channel-drop policy resets; retain only as historical exploratory context.
 
 ### 2026-06-01
 
@@ -97,8 +97,8 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Decision:** Provisionally freeze expanded split GB3 as recursive `drop6`, top 10 channels, `band_k=3`, `w60_s45`, current parameter profile, `n_candidates=25`, seed 42, `early=45`, `ens_num=3`, and `gate_additive` gates of validation >= 0.76, gap <= 0.12, train >= 0.84.
 - **Reason:** Balanced rescoring excluded extreme 3-channel candidates as likely underfit/biological-information-loss risks while preserving a compact 10-channel candidate. The train-only rerun produced ensemble CV accuracy 0.7958, best candidate validation accuracy 0.8163, and best candidate gap 0.0995 without using the held-out final test.
 - **Owner:** User
-- **Impact:** This is the current expanded GB3 baseline for the next all6 comparison and report update. Held-out test remains unused for this provisional freeze.
-- **Status:** Active provisional freeze; final claim still requires track freeze review and held-out final test only after model selection is locked.
+- **Impact:** Historical exploratory expanded GB3 baseline for the old drop-based branch. Held-out test remained unused for this provisional freeze.
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; retain as exploratory drop-based sensitivity only.
 
 ### 2026-06-02
 
@@ -106,23 +106,23 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** The all6 pipeline recomputed upstream choices with all six model families rather than reusing GB3-selected features. Threshold 3 was selected from train-CV threshold analysis before held-out test use. Seed 42 and seed 123 both selected the same upstream feature settings and threshold, with ensemble CV accuracies 0.8163 and 0.8063.
 - **Owner:** User
 - **Impact:** This is the current expanded all6 comparator for figure/report regeneration. The ensemble is RF/XGB/CatBoost-dominant under an unconstrained all-model pool and should be described that way.
-- **Status:** Active provisional freeze; held-out final test remains unused for selection.
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; retain as exploratory drop-based sensitivity only.
 
 ### 2026-06-02
 
 - **Decision:** Provisionally freeze original/paper-like GB3 as `drop7`, `w60_s15`, 31 selected channels, `band_k=3`, current parameter profile, `n_candidates=25`, `early=45`, `ens_num=3`, and final threshold 1 from train-CV.
 - **Reason:** The same `gate_additive` train-CV-only policy was applied to the original GB3 track. Seed 42 and seed 123 produced CV accuracies of 0.7600 and 0.7764, respectively, without held-out test use.
 - **Owner:** User/Codex
-- **Impact:** This is the current original GB3 candidate for report regeneration, but seed 123 collapsed to a single CatBoost model under strict gates.
-- **Status:** Active provisional freeze; needs user review before final report wording.
+- **Impact:** Historical exploratory original GB3 candidate for the old drop-based branch; seed 123 collapsed to a single CatBoost model under strict gates.
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; retain as exploratory drop-based sensitivity only.
 
 ### 2026-06-02
 
 - **Decision:** Provisionally freeze original/paper-like all6 as `drop7`, `w60_s30`, 34 selected channels, `band_k=3`, `all6_regularized`, `n_candidates=25`, `early=45`, no model-family cap, and final threshold 1 from train-CV.
 - **Reason:** The same `gate_additive` train-CV-only policy was applied to the original all6 track. Seed 42 and seed 123 produced CV accuracies of 0.7764 and 0.7782, respectively, without held-out test use.
 - **Owner:** User/Codex
-- **Impact:** This is the current original all6 candidate, but both checked seeds collapsed to RF only under strict gates, so the result should be described as an all-model candidate pool selecting RF rather than a true multi-family ensemble.
-- **Status:** Active provisional freeze; needs user review before final report wording.
+- **Impact:** Historical exploratory original all6 candidate for the old drop-based branch; both checked seeds collapsed to RF only under strict gates.
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; retain as exploratory drop-based sensitivity only.
 
 ## Open Decisions
 
@@ -147,7 +147,7 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Decision:** Whether to accept original-track strict-gate ensemble collapse or approve a controlled gate-relaxation pass.
 - **Reason:** Original GB3 seed 123 and original all6 seeds 42/123 select a single model under the current gates. This may be conservative, but it weakens claims about ensemble behavior.
 - **Owner:** User
-- **Impact:** Determines whether Figures 1-5 should be regenerated from the current provisional candidates or after a gate-relaxation experiment.
+- **Impact:** Historical decision point from the old drop-based branch; superseded by the front-of-pipeline/no-drop reset.
 - **Status:** Superseded by gap-sensitivity diagnostic; see the next open decision.
 
 ### 2026-06-02
@@ -206,6 +206,22 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Impact:** Initial pass should target no more than 36 combinations per track; expanded/all6 tracks may use up to 72 pre-specified combinations if compute permits.
 - **Status:** Approved
 
+### 2026-06-09
+
+- **Decision:** Use bounded train-CV candidate rules for exact channel threshold, band count, gates, and ensemble size rather than claiming universal EEG standards.
+- **Reason:** EEG-specific exact thresholds are not standardized. Broader biomedical feature-selection, clinical ML reporting, and HPO literature support pre-specified bounded candidates, train-CV-only selection, stability/near-tie checks, and transparent caveats rather than post-hoc threshold claims.
+- **Owner:** User
+- **Impact:** Channel thresholds should be treated as bounded candidates such as cumulative 0.60/0.80 plus elbow diagnostics; band counts as bounded top-k candidates such as 3/4; gates as project-specific overfit/underfit guards; ensemble sizes as pre-specified small candidates with simpler near-tied models preferred.
+- **Status:** Approved
+
+### 2026-06-09
+
+- **Decision:** Run GBDT-only `bounded_mild` search-space sensitivity as the next controlled train-CV experiment.
+- **Reason:** The prior n=50 sensitivity varied search budget only. Broader HPO literature indicates that search-space adequacy is a separate design issue, especially for tunable model families such as GBDT. The `bounded_mild` profile is documented before result review and keeps all non-search-space factors fixed.
+- **Owner:** User
+- **Impact:** Next run changes only `param_profile` for GB3 provisional winner settings. Held-out final test remains skipped.
+- **Status:** Superseded by the 2026-06-09 no-channel-drop primary harmonization decision; rerun only after no-drop primary artifacts/settings are identified.
+
 ### 2026-06-02
 
 - **Decision:** Keep all four report tracks: `orig_gb3`, `orig_all6`, `expanded_gb3`, and `expanded_all6`.
@@ -220,6 +236,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** Recursive removal matches the current method and is more defensible than batch deletion. Biological signal-loss review should be framed as a pre-specified signal-preservation criterion, not a post-test justification.
 - **Owner:** User
 - **Impact:** Drop selection should be documented before disease-model tuning and before final held-out testing.
+- **Status:** Superseded for the primary pipeline by the 2026-06-09 no-channel-drop primary harmonization decision; recdrop may remain exploratory sensitivity/diagnostic only.
+
+### 2026-06-09
+
+- **Decision:** Move adversarial recursive channel drop out of the primary pipeline.
+- **Reason:** Standardization + harmonization + site-aware validation is more mainstream for small multi-site biomedical data. EEG channels carry spatial biological signal, so removing site-discriminative channels risks deleting disease-relevant or physiologic information. Adversarial validation remains useful as a domain-shift diagnostic, but channel removal should be exploratory sensitivity only.
+- **Owner:** User
+- **Impact:** Primary experiments should use no-channel-drop artifacts/settings with unit alignment, fixed filtering, site/input-space harmonization, subject-wise train-CV, and held-out-site validation. Any recdrop results should be labeled exploratory sensitivity or domain-shift diagnostic.
 - **Status:** Approved
 
 ### 2026-05-30

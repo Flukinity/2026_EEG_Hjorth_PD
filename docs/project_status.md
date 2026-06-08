@@ -1,14 +1,24 @@
 # Project Status
 
-Last updated: 2026-06-02
+Last updated: 2026-06-09
 
 ## Current Goal
 
-Build and document an EEG Parkinson's disease vs healthy control classifier based on 0.3-30 Hz filtered EEG, site-wise normalization, Hjorth parameters, adversarial channel removal, band/channel/window selection, and subject-level evaluation.
+Build and document an EEG Parkinson's disease vs healthy control classifier
+based on 0.3-30 Hz filtered EEG, site-wise normalization/harmonization, Hjorth
+parameters, band/channel/window selection, and subject-level evaluation. The
+primary pipeline is now no-channel-drop; adversarial recursive channel removal
+is exploratory sensitivity/domain-shift diagnostic only.
 
 ## Current Experiment Phase
 
-The formal rewind experiment has completed Stage A artifact/leakage auditing, Stage B trivial-baseline/leakage checking, Stage C no-drop window/step candidate selection, Stage D recursive adversarial drop candidate selection, and the initial 36-combination Stage E/E2 search plan for `expanded_gb3`. The formal grid run was stopped during the fourth batch; see `reports/formal_expanded_gb3_grid_handoff.md` before resuming. Recorded provisional candidates and prior development-stage choices should be treated as exploratory until reproduced under the literature-aligned checkpoint policy; unsaved Colab-era trials should not be cited as stored results. The active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test data after unit alignment to microvolts.
+The previous formal drop/recdrop grids and downstream provisional candidates
+are now exploratory artifacts after the 2026-06-09 no-channel-drop primary
+policy reset. Before any new training, identify or rebuild no-channel-drop
+primary artifacts, use `--drop-modes none`, keep `--skip-final-test`, and rerun
+the pipeline-order checkpoints from artifact audit through seed stability. The
+active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test
+data after unit alignment to microvolts.
 
 ## Repository Structure Summary
 
@@ -26,17 +36,18 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 - `1-s2.0-S1353802022000190.pdf`: primary referenced paper.
 - `data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`: expanded Iowa-train/Jim-test raw payload after BrainVision V to microvolt alignment, 0.3-30 Hz filtering, and site-wise scaling.
 - `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz.pkl`: expanded split feature DB.
-- `data/processed/adversarial_recursive_drop_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recursive_7.csv`: recursive one-by-one adversarial channel drop order.
-- `data/processed/recdrop4567_gb3_bandk_summary.csv`: GB3 comparison for recursive drop4/5/6/7 and selected band-k variants.
-- `data/processed/expanded_final_gb3_all6_summary.csv`: final expanded split GB3/all-model comparison summary.
-- `data/processed/channel_rule_sweep_recdrop6_gb3_k4_summary.csv`: expanded split GB3 channel-selection sweep.
-- `data/processed/chcum60_early_param_profile_summary.csv`: expanded split GB3 early-stopping and parameter-profile comparison.
-- `data/processed/step4_candidate_scores_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-CV candidate table.
-- `data/processed/step4_ensemble_candidates_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 ensemble candidates; all candidates passed the configured gates.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: current provisional expanded GB3 train-only summary; held-out final test skipped.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: expanded all6 seed 42 train-only freeze summary with final threshold 3.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: expanded all6 seed 123 train-only stability summary.
-- `reports/four_track_train_cv_freeze_summary.md`: current four-track train-CV-only freeze summary covering original/expanded GB3 and all6 tracks.
+- `data/processed/adversarial_recursive_drop_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recursive_7.csv`: recursive one-by-one adversarial channel drop order; exploratory diagnostic only.
+- `data/processed/recdrop4567_gb3_bandk_summary.csv`: exploratory GB3 comparison for recursive drop4/5/6/7 and selected band-k variants.
+- `data/processed/expanded_final_gb3_all6_summary.csv`: historical expanded split GB3/all-model comparison summary; not primary evidence after no-drop policy reset.
+- `data/processed/channel_rule_sweep_recdrop6_gb3_k4_summary.csv`: exploratory expanded split GB3 channel-selection sweep.
+- `data/processed/chcum60_early_param_profile_summary.csv`: exploratory expanded split GB3 early-stopping and parameter-profile comparison.
+- `data/processed/step4_candidate_scores_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 train-CV candidate table.
+- `data/processed/step4_ensemble_candidates_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 ensemble candidates.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 train-only summary; held-out final test skipped.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: exploratory expanded all6 seed 42 train-only summary.
+- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: exploratory expanded all6 seed 123 train-only stability summary.
+- `reports/pipeline_policy_alignment_check.md`: latest guardrail/alignment check for no-drop primary policy, exploratory drop gating, and held-out final-test gating.
+- `reports/four_track_train_cv_freeze_summary.md`: historical drop/recdrop four-track train-CV-only summary covering original/expanded GB3 and all6 tracks; exploratory after the no-drop reset.
 - `reports/gate_search_space_diagnostic.md`: gate/search-space diagnostic showing original all6 strict-gate collapse and gap-sensitivity reruns.
 - `reports/pipeline_checkpoint_audit.md`: stage-level checkpoint audit for artifact, window/step, drop, channel/band, search-space, ensemble, seed, and final-test gates.
 - `reports/literature_aligned_rewind_plan.md`: plan to restart tuning from the front of the pipeline using literature-aligned checkpoints.
@@ -61,16 +72,12 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 - Formal rewind primary metric: subject-level balanced accuracy, defined as (PD sensitivity + HC specificity) / 2.
 - Approved frequency sensitivity arm: 0.3-40 Hz. The 0.3-40 Hz expanded artifact is not present yet and must be built before comparison.
 - Formal `expanded_gb3` Stage C window/step candidates: `w30_s15` primary, plus `w40_s20` and `w60_s60` redundancy-control alternatives.
-- Formal `expanded_gb3` Stage D adversarial drop candidates: `recdrop4`, `recdrop5`, and `recdrop7`. Use `recdropN` names because historical `dropN` presets use a different channel order/assumption.
-- Formal `expanded_gb3` Stage E/E2 initial grid: 3 windows x 3 recdrops x 2 channel rules (`chcum60_min10`, `chcum80_min10`) x 2 band counts (`band_k3`, `band_k4`) = 36 train-CV-only combinations.
-- Prepared formal recdrop feature DBs: `formal_recdrop4` 55 channels, `formal_recdrop5` 54 channels, `formal_recdrop7` 52 channels.
-- Formal pipeline smoke check passed for `recdrop4`, `w30_s15`, `chcum60`, `band_k3`, `n_candidates=1`, with `--skip-final-test`; this is a pipeline validation artifact, not a model-selection result.
-- Formal grid progress as of 2026-06-03: three full batches complete (`w30_s15/chcum60/bandk3`, `w30_s15/chcum60/bandk4`, `w30_s15/chcum80/bandk3`); fourth batch partial (`w30_s15/chcum80/bandk4` has `recdrop4` and `recdrop5`, missing `recdrop7`). No held-out final test was run.
+- Recursive `drop*`/`recdrop*` grids and prepared formal recdrop feature DBs are exploratory sensitivity artifacts only, not primary pipeline evidence.
+- Formal pipeline smoke/drop grid outputs remain useful for diagnostics, but must not be resumed as primary evidence. Legacy drop/recdrop wrappers now require `--allow-exploratory-drop` and pass downstream `--allow-channel-drop-sensitivity`.
 - Evaluation must be subject-level, not segment-leaking random segment splits.
 - Institution-held-out test set must not be used for model selection or tuning.
 - Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
 - BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
-- Paper-like/original split all-model-pool tentative candidate: `drop7`, `w60_s30`, `band_k=3`, `ens6_nocap_majority`; this uses all-model candidate scoring without forcing one member from each model family.
 - Provisional downstream candidates exist for expanded/original GB3 and all6, but they are now exploratory artifacts until reproduced under the front-of-pipeline checkpoint policy.
 
 ## Open Decisions Requiring User Input
@@ -83,45 +90,45 @@ The formal rewind experiment has completed Stage A artifact/leakage auditing, St
 
 ## Current Best Result
 
-Paper-like split:
-
-- Previously observed best held-out test accuracy around 0.8214 for both GB3 and all-six variants under selected drop/band/window settings.
-- Tentative all-model-pool `ens6_nocap_majority` over seeds 42 and 123: mean CV accuracy 0.8218, minimum CV accuracy 0.8127, mean test accuracy 0.7500, mean HC recall 0.7143, mean PD recall 0.7857.
+No primary no-channel-drop result is frozen yet. Previous drop/recdrop CV and
+held-out-test observations are exploratory/historical and must not be used for
+new tuning, model selection, feature engineering, threshold choice, or
+debugging.
 
 Expanded Iowa-train/Jim-test split, GB3:
 
-- Provisional train-CV freeze GB3: ensemble CV accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163, best candidate gap 0.0995. Held-out final test was intentionally skipped.
-- Previous report-pass frozen GB3: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786. Treat this as superseded for next tuning/report updates unless explicitly restored.
-- Stability-selected all-model: CV accuracy 0.8268, test accuracy 0.7679, HC recall 0.8929, PD recall 0.6429.
-- Provisional all6 train-CV freeze with threshold 3:
+- Historical exploratory train-CV GB3 drop-based snapshot: ensemble CV accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163, best candidate gap 0.0995. Held-out final test was intentionally skipped.
+- Historical report-pass GB3 drop-based snapshot: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786. Do not use this for current tuning or primary claims.
+- Historical all-model drop-based snapshot: CV accuracy 0.8268, test accuracy 0.7679, HC recall 0.8929, PD recall 0.6429. Do not use this for current tuning or primary claims.
+- Historical exploratory all6 train-CV drop-based snapshot with threshold 3:
   - seed 42 CV accuracy 0.8163, CV std 0.0928;
   - seed 123 CV accuracy 0.8063, CV std 0.0857;
   - mean CV accuracy 0.8113, max-min spread 0.0100;
   - final held-out test intentionally skipped.
 
-Current four-track train-CV-only freeze snapshot:
+Historical four-track drop/recdrop train-CV-only snapshot:
 
 - `expanded_gb3`: seed 42/123 CV accuracy 0.7958/0.7958, threshold 1.
 - `expanded_all6`: seed 42/123 CV accuracy 0.8163/0.8063, threshold 3.
 - `orig_gb3`: seed 42/123 CV accuracy 0.7600/0.7764, threshold 1; seed 123 selected one CatBoost candidate.
 - `orig_all6`: seed 42/123 CV accuracy 0.7764/0.7782, threshold 1; both seeds selected RF only.
 - `orig_all6 gap18 sensitivity`: seed 42/123 CV accuracy 0.7945/0.7945; both seeds selected `RF|RF|RF|RF|CatBoost|RF`; held-out final test skipped.
-- All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071.
+- All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071. This is historical/exploratory only.
 
 ## Experiments Run So Far
 
-- Paper-like split using UNM/Jim train and Iowa test, with recursive/adversarial channel removal and GB3/all-six comparisons.
+- Paper-like split using UNM/Jim train and Iowa test, with recursive/adversarial channel-removal and GB3/all-six comparisons. These are historical/exploratory after the no-drop primary reset.
 - Expanded Iowa-train/Jim-test payload rebuilt after unit alignment.
 - Expanded split feature DB generated for 0-30 Hz bands and 20 window/step configs.
 - Expanded split recursive adversarial drop order: `[42, 43, 44, 52, 46, 45, 36]` corresponding to `P1, P2, P3, POz, P5, P4, Fp1`.
 - Expanded split GB3 drop4/5/6/7 with `band_k=3`.
 - Expanded split GB3 drop5 and drop6 with `band_k=4` and `band_k=5`.
-- Expanded split GB3 channel selection sweep for cumulative and elbow-style rules; `chcum60` was selected as the reportable rule.
-- Expanded split GB3 early stopping, parameter profile, and ensemble-size tuning; `ens_num=3` was frozen.
-- Expanded split GB3 feature complexity was revised after balanced rescoring to avoid extreme 3-channel underfit-risk candidates; the current provisional train-CV freeze uses recursive `drop6`, top 10 channels, `band_k=3`, and `w60_s45`.
+- Expanded split GB3 channel selection sweep for cumulative and elbow-style rules; `chcum60` was selected in the historical drop-based branch.
+- Expanded split GB3 early stopping, parameter profile, and ensemble-size tuning; `ens_num=3` was selected in the historical drop-based branch.
+- Expanded split GB3 feature complexity was revised after balanced rescoring to avoid extreme 3-channel underfit-risk candidates; the historical drop-based branch used recursive `drop6`, top 10 channels, `band_k=3`, and `w60_s45`.
 - Expanded split GB3 train-only rerun enforced gate-passed-only ensemble selection; final held-out test was skipped.
 - Expanded split all-model run recomputed window/step, channel, and band selection using the all-model family; `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz` were selected.
-- Expanded split all-model RF/SVM/LogReg regularization profile was tested; current provisional all6 freeze uses all6-specific `w40_s10`, 23 channels, 4 bands, `all6_regularized`, `ens6`, no family cap, and threshold 3 selected from train-CV.
+- Expanded split all-model RF/SVM/LogReg regularization profile was tested; the historical drop-based branch used all6-specific `w40_s10`, 23 channels, 4 bands, `all6_regularized`, `ens6`, no family cap, and threshold 3 selected from train-CV.
 - Expanded all6 seed stability was checked with seeds 42 and 123 without held-out final test use.
 - Original/paper-like GB3 and all6 seed stability were checked with seeds 42 and 123 without held-out final test use.
 - Original/paper-like all6 gate sensitivity was checked at `candidate_max_gap=0.16` and `0.18`; `gap <= 0.18` stabilized CV at 0.7945 across seeds and avoided one-model collapse, but remained RF-dominant.

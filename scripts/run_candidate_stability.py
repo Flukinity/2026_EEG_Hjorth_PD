@@ -13,6 +13,12 @@ SUMMARY_OUTPUT_NAME = "candidate_seed_stability_drop7_w40_s20.csv"
 
 def main() -> None:
     args = parse_candidate_stability_args()
+    if not args.allow_final_test:
+        raise RuntimeError(
+            "This legacy candidate stability wrapper evaluates the held-out final test. "
+            "Use train-CV-only scripts during tuning/model selection, or add "
+            "--allow-final-test only after the full pipeline is frozen."
+        )
 
     rows = []
     for n_candidates in parse_ints(args.candidate_grid):
@@ -36,6 +42,7 @@ def main() -> None:
                 str(n_candidates),
                 "--base-seed",
                 str(seed),
+                "--allow-final-test",
             ]
             print_run_banner(f"Stability run: n_candidates={n_candidates}, seed={seed}")
             subprocess.run(cmd, check=True)
