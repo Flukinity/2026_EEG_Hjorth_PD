@@ -31,6 +31,9 @@ Completed recently:
   `scripts/rerun_manual_band_k_from_auto.py` and
   `scripts/evaluate_saved_ensemble_variants.py` now require
   `--allow-final-test`.
+- Added primary no-drop runner: `scripts/run_primary_no_drop_grid.py`.
+- Completed expanded GB3 primary no-drop train-CV grid: 12 rows, held-out final
+  test skipped, summary at `reports/primary_nodrop_expanded_gb3_grid_summary.md`.
 - Added ineligible-row handling so a drop mode with zero gate-passing candidates is recorded instead of aborting the whole grid.
 - Added completed-batch skipping to the expanded all6 runner.
 - Added `scripts/run_formal_orig_gb3_grid.py`.
@@ -47,9 +50,9 @@ In progress / exploratory only after no-drop policy reset:
 Next session should:
 
 1. Read `reports/pipeline_policy_alignment_check.md`.
-2. Identify or rebuild no-channel-drop primary artifacts for the active track.
-3. Use a primary runner command with `--drop-modes none` and
-   `--skip-final-test`; do not use held-out final test.
+2. Read `reports/primary_nodrop_expanded_gb3_grid_summary.md`.
+3. Decide the next train-CV-only step: near-tie/stability check,
+   `bounded_mild` sensitivity, or expanded all6 no-drop grid.
 
 Do not:
 

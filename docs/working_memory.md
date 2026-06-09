@@ -2,14 +2,15 @@
 
 ## Current Phase
 
-Formal drop/recdrop train-CV grids have completed but are exploratory after the
-no-channel-drop primary policy reset. Held-out final test must remain skipped
-until model selection is explicitly frozen under the revised primary policy.
+Formal drop/recdrop train-CV grids are exploratory after the no-channel-drop
+primary policy reset. The expanded GB3 primary no-drop train-CV grid is now
+complete. Held-out final test must remain skipped until model selection is
+explicitly frozen under the revised primary policy.
 
 ## Current Task
 
-Align the experiment plan and execution scripts so the primary pipeline cannot
-accidentally run recursive channel-drop settings or held-out final testing.
+Review the expanded GB3 primary no-drop train-CV grid and decide the next
+train-CV-only step.
 
 ## Active Files / Modules
 
@@ -17,7 +18,10 @@ accidentally run recursive channel-drop settings or held-out final testing.
 - `scripts/run_formal_expanded_all6_grid.py`
 - `scripts/run_drop_mode_comparison.py`
 - `scripts/run_gbdt_search_space_sensitivity.py`
+- `scripts/run_primary_no_drop_grid.py`
 - `reports/pipeline_policy_alignment_check.md`
+- `reports/primary_nodrop_expanded_gb3_grid_summary.md`
+- `reports/primary_nodrop_expanded_gb3_grid_results.csv`
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_formal_balacc_*.csv`
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_formal_all6_balacc_*.csv`
 - `reports/formal_expanded_gb3_grid_handoff.md`
@@ -63,15 +67,19 @@ accidentally run recursive channel-drop settings or held-out final testing.
 - No 0.3-40 Hz processed artifact is currently present; cutoff sensitivity would require a separate artifact-building stage.
 - EPS figure copies are in `reports/report_figures_eps/` but are not yet tracked.
 - Markdown cleanup is only at candidate-classification stage until the user approves deletion/move/merge.
+- Expanded GB3 primary no-drop grid completed 12 train-CV rows with no held-out
+  final test. Best completed rows tie at ensemble CV balanced accuracy 0.7956.
+  Top rows include `w30_s15/chcum60min10/bandk4`,
+  `w40_s20/chcum60min10/bandk3`, and `w30_s15/chcum60min10/bandk3`.
+  One row (`w60_s60/chcum60min10/bandk4`) was ineligible because no candidate
+  passed gates.
 
 ## Next Actions
 
-1. Identify or rebuild no-channel-drop primary feature artifacts for
-   `expanded_gb3`.
-2. Add/use a primary runner command with `--drop-modes none`,
-   `--skip-final-test`, and the approved train-CV-only selection policy.
-3. Re-run pipeline-order checks from artifact audit through seed stability
-   before any held-out final test.
+1. Review `reports/primary_nodrop_expanded_gb3_grid_summary.md`.
+2. Choose the next train-CV-only step for expanded GB3: near-tie/stability
+   check, bounded_mild sensitivity, or all6 no-drop grid.
+3. Do not run held-out final test until the full model-selection path is frozen.
 
 ## Constraints To Remember
 

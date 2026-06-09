@@ -28,6 +28,7 @@ the study policy.
 | formal original GB3 grid | complete | original/paper-like payload | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3 | subject-wise train-CV, balanced accuracy | 36 rows; top CV BA 0.8767 at `w60_s60/chcum60min10/bandk4/drop4` | 22 eligible, 14 ineligible; held-out final test skipped |
 | formal original all6 grid | complete | original/paper-like payload | Hjorth, 0.3-30 Hz, 0-30 Hz | all6 | subject-wise train-CV, balanced accuracy | 36 rows; top CV BA 0.8633 at `w60_s60/chcum60min10/bandk3/drop4` | 19 eligible, 17 ineligible; held-out final test skipped |
 | search-budget sensitivity n=50 | complete | expanded and original tracks | Hjorth, 0.3-30 Hz, 0-30 Hz | GB3/all6 | subject-wise train-CV, balanced accuracy | Expanded GB3/all6 and original GB3 winners stable; original all6 CV BA decreased from 0.8633 to 0.8467 | Targeted winner-setting sensitivity only; held-out final test skipped |
+| primary no-drop expanded GB3 grid | complete | expanded Iowa-train / Jim-test payload | Hjorth, 0.3-30 Hz, 0-30 Hz, no channel drop | GB3 | subject-wise train-CV, balanced accuracy | 12 rows; best completed CV BA 0.7956; one row ineligible | `reports/primary_nodrop_expanded_gb3_grid_summary.md`; held-out final test skipped |
 
 ## Running Batch Caution
 

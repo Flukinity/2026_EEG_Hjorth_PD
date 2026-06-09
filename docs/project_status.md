@@ -14,11 +14,10 @@ is exploratory sensitivity/domain-shift diagnostic only.
 
 The previous formal drop/recdrop grids and downstream provisional candidates
 are now exploratory artifacts after the 2026-06-09 no-channel-drop primary
-policy reset. Before any new training, identify or rebuild no-channel-drop
-primary artifacts, use `--drop-modes none`, keep `--skip-final-test`, and rerun
-the pipeline-order checkpoints from artifact audit through seed stability. The
-active expanded split uses Iowa/UI as training data and Jim/UNM as held-out test
-data after unit alignment to microvolts.
+policy reset. The expanded GB3 primary no-drop train-CV grid completed 12 rows
+with held-out final test skipped. The active expanded split uses Iowa/UI as
+training data and Jim/UNM as held-out test data after unit alignment to
+microvolts.
 
 ## Repository Structure Summary
 
@@ -47,6 +46,8 @@ data after unit alignment to microvolts.
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: exploratory expanded all6 seed 42 train-only summary.
 - `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: exploratory expanded all6 seed 123 train-only stability summary.
 - `reports/pipeline_policy_alignment_check.md`: latest guardrail/alignment check for no-drop primary policy, exploratory drop gating, and held-out final-test gating.
+- `reports/primary_nodrop_expanded_gb3_grid_summary.md`: expanded GB3 primary no-drop train-CV grid summary; held-out final test skipped.
+- `reports/primary_nodrop_expanded_gb3_grid_results.csv`: expanded GB3 primary no-drop train-CV grid table.
 - `reports/four_track_train_cv_freeze_summary.md`: historical drop/recdrop four-track train-CV-only summary covering original/expanded GB3 and all6 tracks; exploratory after the no-drop reset.
 - `reports/gate_search_space_diagnostic.md`: gate/search-space diagnostic showing original all6 strict-gate collapse and gap-sensitivity reruns.
 - `reports/pipeline_checkpoint_audit.md`: stage-level checkpoint audit for artifact, window/step, drop, channel/band, search-space, ensemble, seed, and final-test gates.
@@ -93,7 +94,8 @@ data after unit alignment to microvolts.
 No primary no-channel-drop result is frozen yet. Previous drop/recdrop CV and
 held-out-test observations are exploratory/historical and must not be used for
 new tuning, model selection, feature engineering, threshold choice, or
-debugging.
+debugging. The current best no-drop expanded GB3 train-CV rows have ensemble CV
+balanced accuracy 0.7956; this is train-CV only and not a final frozen result.
 
 Expanded Iowa-train/Jim-test split, GB3:
 
