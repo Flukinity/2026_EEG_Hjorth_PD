@@ -90,10 +90,24 @@ def parse_list(value: str) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def build_command(case: PrimaryCase, window: str, channel_rule: str, band_rule: str, n_candidates: int) -> tuple[list[str], str]:
+def build_command(
+    case: PrimaryCase,
+    window: str,
+    channel_rule: str,
+    band_rule: str,
+    n_candidates: int,
+    *,
+    base_seed: int,
+    param_profile: str,
+    tag_suffix: str,
+) -> tuple[list[str], str]:
     channel_cumulative, channel_min_n = CHANNEL_RULES[channel_rule]
     band_k = BAND_RULES[band_rule]
-    run_tag = f"primary_nodrop_balacc_{case.name}_{window}_{channel_rule}_{band_rule}_n{n_candidates}"
+    suffix = f"_{tag_suffix}" if tag_suffix else ""
+    run_tag = (
+        f"primary_nodrop_balacc_{case.name}_{window}_{channel_rule}_{band_rule}_"
+        f"{param_profile}_n{n_candidates}_seed{base_seed}{suffix}"
+    )
     summary_path = (
         PROJECT_ROOT
         / "data"
@@ -132,9 +146,9 @@ def build_command(case: PrimaryCase, window: str, channel_rule: str, band_rule: 
         "--n-candidates",
         str(n_candidates),
         "--base-seed",
-        "42",
+        str(base_seed),
         "--param-profile",
-        case.param_profile,
+        param_profile,
         "--boosting-rounds",
         "500",
         "--early",
@@ -166,8 +180,28 @@ def build_command(case: PrimaryCase, window: str, channel_rule: str, band_rule: 
     return cmd, str(summary_path)
 
 
-def run_batch(case: PrimaryCase, window: str, channel_rule: str, band_rule: str, *, n_candidates: int, dry_run: bool) -> None:
-    cmd, summary_path = build_command(case, window, channel_rule, band_rule, n_candidates)
+def run_batch(
+    case: PrimaryCase,
+    window: str,
+    channel_rule: str,
+    band_rule: str,
+    *,
+    n_candidates: int,
+    base_seed: int,
+    param_profile: str,
+    tag_suffix: str,
+    dry_run: bool,
+) -> None:
+    cmd, summary_path = build_command(
+        case,
+        window,
+        channel_rule,
+        band_rule,
+        n_candidates,
+        base_seed=base_seed,
+        param_profile=param_profile,
+        tag_suffix=tag_suffix,
+    )
     if not dry_run and (PROJECT_ROOT / summary_path).exists():
         print(f"Skipping completed primary no-drop batch: {summary_path}", flush=True)
         return
@@ -175,7 +209,7 @@ def run_batch(case: PrimaryCase, window: str, channel_rule: str, band_rule: str,
     print("\n" + "#" * 100, flush=True)
     print(
         f"Primary no-drop train-CV: {case.name}, {window}/{channel_rule}/{band_rule}, "
-        f"n_candidates={n_candidates}",
+        f"n_candidates={n_candidates}, seed={base_seed}, profile={param_profile}",
         flush=True,
     )
     print(" ".join(cmd), flush=True)
@@ -192,6 +226,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run primary no-channel-drop train-CV grids.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--n-candidates", type=int, default=25)
+    parser.add_argument("--base-seed", type=int, default=42)
+    parser.add_argument(
+        "--param-profile",
+        choices=["", "current", "mild_relax", "moderate_relax", "bounded_mild", "all6_regularized"],
+        default="",
+        help="Override the case default parameter profile. Empty string uses the case default.",
+    )
+    parser.add_argument("--tag-suffix", default="", help="Optional extra suffix for output tags.")
     parser.add_argument("--cases", default="expanded_gb3", help="Comma-separated case names.")
     parser.add_argument("--windows", default=",".join(WINDOWS), help="Comma-separated window configs.")
     parser.add_argument("--channel-rules", default=",".join(CHANNEL_RULES), help="Comma-separated channel rules.")
@@ -216,6 +258,7 @@ def main() -> None:
 
     for case_name in cases:
         case = CASES[case_name]
+        param_profile = args.param_profile or case.param_profile
         for window in windows:
             for channel_rule in channel_rules:
                 for band_rule in band_rules:
@@ -225,6 +268,9 @@ def main() -> None:
                         channel_rule,
                         band_rule,
                         n_candidates=args.n_candidates,
+                        base_seed=args.base_seed,
+                        param_profile=param_profile,
+                        tag_suffix=args.tag_suffix,
                         dry_run=args.dry_run,
                     )
 
