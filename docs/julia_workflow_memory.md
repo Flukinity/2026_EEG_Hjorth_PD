@@ -121,6 +121,18 @@ Current environment note:
   backends produced identical retained feature DB arrays and matching
   rejected-window reports (`max_abs_diff=0.000e+00`) on the tiny synthetic
   payload.
+- Real-payload backend smoke script added:
+  `scripts/check_julia_real_payload_backend_smoke.py` creates a tiny payload
+  from real BrainVision recordings, runs Python and Julia feature-builder
+  backends with `robust_window_qc_standard`, and compares feature DBs plus QC
+  rejected-window reports. Smoke passed with `max_abs_diff=0.000e+00` under
+  `/private/tmp/eeg_hjorth_real_payload_backend_smoke_30k`.
+  The one-subject-per-split QC retention pattern from this smoke is not
+  scientifically interpretable; it is a backend/parity check only.
+- Caution from real-payload smoke: the current 0-2 Hz Chebyshev feature-filter
+  path emitted an overflow warning when cast to float32. This did not break
+  Python/Julia parity, but should be inspected before formal rebuilds rather
+  than silently treated as harmless.
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 

@@ -207,18 +207,26 @@ dataset condition.
 - Tiny feature-builder smoke with `robust_window_qc_standard` also passed:
   Python and Julia Hjorth backends matched exactly after QC retained-window
   masking, and rejected-window reports matched.
+- Added `scripts/check_julia_real_payload_backend_smoke.py` and ran it on real
+  BrainVision recordings. It creates a tiny real payload, runs Python/Julia
+  feature-builder backends with primary QC, and matched exactly
+  (`max_abs_diff=0.000e+00`). The smoke exposed a repeated 0-2 Hz filter
+  float32 overflow warning that needs inspection before formal rebuild. Its
+  one-subject QC retention pattern is not scientifically interpretable.
 
 ## Next Actions
 
-1. Commit the current aligned Python/QC scaffold before larger preprocessing
-   rewrites.
-2. Run formal feature DB rebuild commands for the accepted train-fitted
+1. Inspect the 0-2 Hz Chebyshev feature-filter overflow warning seen in the
+   real-payload smoke without changing feature definitions unless approved.
+2. Commit the current aligned Python/QC/Julia smoke scaffold before larger
+   preprocessing rewrites.
+3. Run formal feature DB rebuild commands for the accepted train-fitted
    payloads with `--artifact-qc-mode robust_window_qc_standard`; do not use
    held-out test for QC threshold/scaler/feature/model decisions.
-3. Run train-CV-only retention/stability diagnostics for the primary QC branch
+4. Run train-CV-only retention/stability diagnostics for the primary QC branch
    and optional minimal/mild/strict sensitivity branches, then re-run alignment
    checks before formal model-wise train-CV.
-4. Start formal model-wise train-CV only after preprocessing artifact paths are
+5. Start formal model-wise train-CV only after preprocessing artifact paths are
    recorded and checked.
 
 ## Constraints To Remember

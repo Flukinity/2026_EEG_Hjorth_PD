@@ -112,6 +112,15 @@ Completed recently:
 - QC-inclusive backend smoke also passed with
   `--artifact-qc-mode robust_window_qc_standard`; Python and Julia backends
   matched after retained-window masking.
+- Real-payload backend smoke script now exists:
+  `scripts/check_julia_real_payload_backend_smoke.py`. It builds a tiny
+  real-recording payload, runs Python and Julia feature-builder backends with
+  primary QC, and matched feature DBs/QC reports exactly
+  (`max_abs_diff=0.000e+00`) in the last smoke.
+  Its one-subject QC retention pattern is not scientifically interpretable.
+- Real-payload smoke caution: the 0-2 Hz feature-filter path emitted a
+  float32 overflow warning. Treat this as a pre-formal-rebuild inspection item,
+  not as permission to change feature definitions silently.
 
 In progress / exploratory only after no-drop policy reset:
 
@@ -125,14 +134,17 @@ If the user says "진행시켜", next session should:
 
 1. Read `reports/next_week_scaling_to_training_runbook.md`.
 2. Review `reports/payload_outlier_audit_trainfit/outlier_audit_summary.md`.
-3. Commit the current aligned Python/QC scaffold before any larger rewrite.
-4. Run formal feature DB rebuild commands with
+3. Inspect the 0-2 Hz feature-filter overflow warning from the real-payload
+   smoke; do not change filter/feature behavior without approval.
+4. Commit the current aligned Python/QC/Julia smoke scaffold before any larger
+   rewrite.
+5. Run formal feature DB rebuild commands with
    `--artifact-qc-mode robust_window_qc_standard`; retain
    minimal, mild, and strict QC branches as sensitivity/diagnostic artifacts
    only if compute permits.
-5. Run retention/stability diagnostics using train-CV only, with held-out test
+6. Run retention/stability diagnostics using train-CV only, with held-out test
    still blind.
-6. Rerun alignment checks, then start formal model-wise train-CV only after the
+7. Rerun alignment checks, then start formal model-wise train-CV only after the
    preprocessing artifact paths are recorded.
 
 Do not:
