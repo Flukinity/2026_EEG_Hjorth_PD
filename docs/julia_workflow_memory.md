@@ -90,6 +90,11 @@ Before using Julia output for real experiments:
   - creates a synthetic payload;
   - runs the Julia script if `julia` is available;
   - compares output to `eeg_pd_hjorth.features.compute_hjorth_params`.
+- `scripts/check_julia_real_recording_smoke.py`
+  - reads one real EEG recording through the existing Python raw reader;
+  - writes a small channel-by-sample CSV slice;
+  - runs the Julia Hjorth prototype;
+  - compares output to the Python Hjorth reference.
 
 Current environment note:
 
@@ -98,6 +103,10 @@ Current environment note:
 - Synthetic parity check passed:
   `Julia/Python Hjorth parity OK: shape=(7, 12), max_abs_diff=1.110e-15`.
 - Parity artifacts were written under `/private/tmp/eeg_hjorth_julia_parity`.
+- Real-recording smoke passed on `data/interim/raw/PD1811.vhdr`:
+  channels=8, samples=5000, fs=500, shape=(17, 24),
+  max_abs_diff=`6.548e-11`.
+  Artifacts were written under `/private/tmp/eeg_hjorth_julia_real_smoke`.
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 

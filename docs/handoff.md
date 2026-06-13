@@ -104,6 +104,8 @@ Completed recently:
   parity-test contract is approved.
 - Julia runtime is installed (`julia version 1.12.6`). Synthetic Julia/Python
   Hjorth parity passed with max absolute difference `1.110e-15`.
+- Real-recording Julia/Python Hjorth smoke passed on
+  `data/interim/raw/PD1811.vhdr` with max absolute difference `6.548e-11`.
 
 In progress / exploratory only after no-drop policy reset:
 

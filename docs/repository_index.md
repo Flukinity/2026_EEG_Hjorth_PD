@@ -34,6 +34,8 @@ only and does not define experiment behavior.
 - `scripts/audit_payload_outliers.py`: payload outlier audit.
 - `scripts/check_julia_hjorth_parity.py`: synthetic Julia/Python Hjorth parity
   check; skips if Julia is not installed.
+- `scripts/check_julia_real_recording_smoke.py`: one-recording Julia/Python
+  Hjorth smoke check using the existing raw reader.
 - `julia/hjorth_features.jl`: minimal standard-library Julia Hjorth prototype.
 
 ## Core Library Areas

@@ -197,6 +197,9 @@ dataset condition.
 - Installed Julia via Homebrew cask and verified `julia version 1.12.6`.
   `scripts/check_julia_hjorth_parity.py` passed on synthetic data with
   max absolute difference `1.110e-15` versus Python Hjorth reference.
+- Added and ran `scripts/check_julia_real_recording_smoke.py` on
+  `data/interim/raw/PD1811.vhdr`: 8 channels, 5000 samples, fs=500,
+  feature shape `(17, 24)`, max absolute difference `6.548e-11`.
 
 ## Next Actions
 
