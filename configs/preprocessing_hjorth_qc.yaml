@@ -1,0 +1,143 @@
+pipeline_name: hjorth_window_qc_trainfit_scaling
+policy_version: 2026-06-13
+
+unit_alignment:
+  final_unit: microvolt
+  require_known_source_scale: true
+  default_conversion_factor: 1.0
+
+filter:
+  low_cut_hz: 0.3
+  high_cut_hz: 30.0
+  filter_type: mne_fir
+  fir_design: firwin
+  phase_mode: zero_phase
+  filter_continuous_before_windowing: true
+  trim_edge_seconds: 0.0
+
+windowing:
+  window_seconds: 20.0
+  step_seconds: 10.0
+  selected_inside_train_cv_only: true
+
+artifact_qc:
+  # Evidence status:
+  # - threshold family primary: channelwise train-derived window thresholds
+  #   supported by EEG artifact methods such as Autoreject/FASTER/PREP.
+  # - exact quantile/MAD constants are not field standards; treat them as
+  #   pre-specified bounded candidates selected inside train-CV only.
+  threshold_mode: robust_quantile_mad
+  threshold_scope: channelwise
+  qc_mode: robust_window_qc_standard
+  within_window_quantile: 0.995
+  train_tail_quantile: 0.990
+  ordinary_quantile: 0.995
+  extreme_quantile: 0.990
+  mad_z: 4.0
+  mad_multiplier: 4.0
+  use_scaled_mad: true
+  complete_window_rejection: false
+  bad_channel_fraction_to_reject_window: 0.20
+  max_bad_channel_fraction_per_window: 0.20
+  flatline_fraction_threshold: 0.98
+  flat_std_uv: 1.0e-6
+  flat_mad_uv: 1.0e-6
+  near_zero_diff_epsilon: 1.0e-12
+  min_retained_windows_per_subject: 3
+  min_retained_fraction: 0.50
+  max_flagged_channel_fraction_per_subject: 0.25
+  catastrophic_bad_subject_channel_ratio: 0.30
+  catastrophic_bad_window_ratio: 0.50
+  sensitivity_threshold_families:
+    minimal_no_extra_rejection:
+      threshold_mode: none
+      status: sensitivity_reference
+      interpretation: paper_faithful_or_minimal_baseline
+      catastrophic_only:
+        unresolved_nan_or_inf_after_import: true
+        original_windows_lt: 3
+    robust_window_qc_mild:
+      status: sensitivity
+      threshold_mode: robust_quantile_mad
+      threshold_scope: channelwise
+      within_window_quantile: 0.999
+      train_tail_quantile: 0.995
+      mad_z: 5.0
+      bad_channel_fraction_to_reject_window: 0.30
+      subject_channel_bad_window_fraction: 0.40
+      min_retained_windows_abs: 3
+      min_retained_fraction: 0.50
+      catastrophic_bad_subject_channel_ratio: 0.30
+      catastrophic_bad_window_ratio: 0.50
+    robust_window_qc_standard:
+      status: primary_formal_qc_branch
+      threshold_mode: robust_quantile_mad
+      threshold_scope: channelwise
+      within_window_quantile: 0.995
+      train_tail_quantile: 0.990
+      mad_z: 4.0
+      bad_channel_fraction_to_reject_window: 0.20
+      subject_channel_bad_window_fraction: 0.30
+      min_retained_windows_abs: 3
+      min_retained_fraction: 0.50
+      catastrophic_bad_subject_channel_ratio: 0.30
+      catastrophic_bad_window_ratio: 0.50
+      interpretation: autoreject_aligned_channelwise_train_thresholds
+    robust_window_qc_strict:
+      status: sensitivity
+      threshold_mode: robust_quantile_mad
+      threshold_scope: channelwise
+      within_window_quantile: 0.990
+      train_tail_quantile: 0.975
+      mad_z: 3.5
+      bad_channel_fraction_to_reject_window: 0.10
+      subject_channel_bad_window_fraction: 0.20
+      min_retained_windows_abs: 4
+      min_retained_fraction: 0.60
+      catastrophic_bad_subject_channel_ratio: 0.30
+      catastrophic_bad_window_ratio: 0.50
+      interpretation: robust_statistical_threshold_sensitivity
+  metrics:
+    - amp_q
+    - max_abs
+    - peak_to_peak
+    - robust_dispersion
+    - diff_q
+    - diff_max_abs
+    - diff_peak_to_peak
+    - flatline_fraction
+    - nan_or_inf_flag
+
+subject_channel_qc:
+  max_bad_channel_window_rate: 0.30
+  min_retained_windows_per_channel: 3
+  persistent_flatline_rate: 0.5
+  max_flagged_channel_fraction_per_subject: 0.30
+  primary_action: flag_and_report
+
+robust_scaling:
+  scope_candidates:
+    - global
+    - channelwise
+  default_scope: channelwise
+  fit_on_retained_training_windows_only: true
+  epsilon: 1.0e-8
+
+hjorth:
+  derivative_scale_by_fs: false
+  epsilon: 1.0e-12
+  compute_derivatives_within_window_only: true
+
+sensitivity:
+  no_extra_qc: true
+  stricter_qc: true
+  looser_qc: true
+  correction_based_qc: false
+
+leakage_controls:
+  forbid_fit_on_splits:
+    - validation
+    - test
+    - heldout
+  save_fitted_objects_per_outer_fold: true
+  heldout_test_blind: true

@@ -4,6 +4,59 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 
 ## Decisions
 
+### 2026-06-10
+
+- **Decision:** Replace the legacy `all6` final-comparison plan with three model-pool tracks per dataset condition: `GB3`, `ClassicalML`, and `FullConventional`.
+- **Reason:** The previous all6 pool was partly ad hoc and omitted common small-sample tabular baselines; adding a classical-only track improves interpretability and methodological defensibility.
+- **Owner:** User
+- **Impact:** The final experiment and figure plan changes from four tracks to six tracks and from `(2 + 2 + 1) x 2` figures to `(2 + 2 + 2 + 1) x 2`.
+- **Status:** Superseded the same day by the model-wise pipeline decision below.
+
+### 2026-06-10
+
+- **Decision:** Use model-wise pipeline selection for the final comparison.
+- **Reason:** Grouping models before window/channel/band selection can force
+  different classifiers to inherit feature settings optimized for other model
+  families. A model-wise design is more defensible for handcrafted Hjorth
+  tabular features.
+- **Owner:** User
+- **Impact:** Each pre-specified classifier should select window/step,
+  channel rule/count, band count, hyperparameters, and optional within-model
+  ensemble inside subject-wise train-CV before final per-model ranking.
+- **Status:** Active
+
+### 2026-06-10
+
+- **Decision:** Do not pursue capped/diversity ensemble sensitivity for now.
+- **Reason:** Model-family caps are not a standard primary ensemble-selection rule and add an arbitrary constraint without strong external justification.
+- **Owner:** User
+- **Impact:** Broad model-pool comparisons should use no-cap selection unless a capped/diversity analysis is explicitly re-approved.
+- **Status:** Active
+
+### 2026-06-10
+
+- **Decision:** Include ExtraTrees in the primary model-wise candidate list.
+- **Reason:** ExtraTrees is a standard randomized tree-ensemble comparator in tabular ML toolkits/benchmarks and can be interpreted with RF as the bagged/randomized tree family.
+- **Owner:** User/Codex
+- **Impact:** The revised primary model-wise list has ten classifiers: LogReg, shrinkage LDA, GaussianNB, KNN, SVM, RF, ExtraTrees, LGBM, XGBoost, and CatBoost.
+- **Status:** Active
+
+### 2026-06-10
+
+- **Decision:** Use bounded train-CV feature-setting grids for KNN/GaussianNB instead of native feature-importance extraction.
+- **Reason:** These models are useful small-sample baselines but do not expose stable native channel/band importance in the current pipeline.
+- **Owner:** User/Codex
+- **Impact:** KNN/GaussianNB can participate in model-wise selection without adding permutation importance as a new feature-selection method.
+- **Status:** Active
+
+### 2026-06-10
+
+- **Decision:** Run cross-model ensemble only as secondary/sensitivity after per-model candidates are frozen.
+- **Reason:** Per-model ranking should remain the primary result; cross-model ensembling can test whether combining frozen per-model candidates improves robustness.
+- **Owner:** User
+- **Impact:** Cross-model ensemble must not influence upstream per-model feature or hyperparameter selection.
+- **Status:** Active
+
 ### 2026-05-30
 
 - **Decision:** Use binary PD vs healthy control classification as the primary task.
@@ -187,8 +240,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Decision:** Treat robust site-wise scaling as a fixed harmonization step for the rewind protocol, while treating the upper frequency cutoff as a candidate/sensitivity axis.
 - **Reason:** Site-wise scaling is methodologically more defensible for cross-site EEG feature comparison than no scaling or subject-wise scaling, but the development history included exploratory preprocessing changes after viewing test performance. The final rewind protocol should therefore fix harmonization before model selection and label earlier development-stage choices and remaining artifacts as exploratory. The 0.3-30 Hz / 0-30 Hz condition remains paper-faithful, but upper cutoff choices vary across EEG studies and should not be silently fixed from earlier development history.
 - **Owner:** User
-- **Impact:** Methods text should describe robust site-wise scaling as pre-specified harmonization for the rewind protocol. The constrained pipeline search may include 0.3-30 Hz as the primary/paper-faithful candidate and one broader cutoff such as 0.3-40 Hz or 0.3-45 Hz as a train-CV-only sensitivity candidate if compute permits. The previous 60 Hz exploratory route should not be used as final without explicit clinical/methodological justification.
-- **Status:** Approved in principle; exact frequency candidate set and Methods wording still to be finalized before expensive tuning.
+- **Historical impact:** At the time, Methods text was expected to describe
+  robust site-wise scaling as pre-specified harmonization for the rewind
+  protocol. This is no longer the active primary policy after the 2026-06-13
+  scaling diagnostic update.
+- **Status:** Superseded by the 2026-06-13 scaling diagnostic/policy update.
+  Current active policy treats existing site-wise scaled artifacts as
+  transductive sensitivity and requires train-fitted robust-scaling artifacts
+  before formal primary model-wise training.
 
 ### 2026-06-02
 
@@ -244,6 +303,14 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** Standardization + harmonization + site-aware validation is more mainstream for small multi-site biomedical data. EEG channels carry spatial biological signal, so removing site-discriminative channels risks deleting disease-relevant or physiologic information. Adversarial validation remains useful as a domain-shift diagnostic, but channel removal should be exploratory sensitivity only.
 - **Owner:** User
 - **Impact:** Primary experiments should use no-channel-drop artifacts/settings with unit alignment, fixed filtering, site/input-space harmonization, subject-wise train-CV, and held-out-site validation. Any recdrop results should be labeled exploratory sensitivity or domain-shift diagnostic.
+- **Status:** Approved
+
+### 2026-06-13
+
+- **Decision:** Promote `robust_window_qc_standard` to the primary artifact-QC branch.
+- **Reason:** The branch was pre-specified from the evidence-expanded artifact-QC policy as the central leakage-safe, channel-wise train-derived threshold candidate. The minimal/no-extra-QC, mild, and strict branches remain available as sensitivity or diagnostic comparisons.
+- **Owner:** User
+- **Impact:** The next formal preprocessing rebuild should use `robust_window_qc_standard` as the primary QC setting before model-wise train-CV. Held-out test data must remain blind to QC threshold fitting, scaler fitting, feature selection, model selection, and hyperparameter tuning.
 - **Status:** Approved
 
 ### 2026-05-30

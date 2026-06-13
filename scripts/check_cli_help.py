@@ -11,6 +11,9 @@ ROOT = add_project_paths(__file__)
 
 CLI_SCRIPTS = [
     "scripts/run_drop_mode_comparison.py",
+    "scripts/run_model_wise_no_drop_grid.py",
+    "scripts/run_model_wise_feature_grid.py",
+    "scripts/write_all_feature_settings.py",
     "scripts/rerun_manual_band_k_from_auto.py",
     "scripts/evaluate_saved_ensemble_variants.py",
     "scripts/feature_subset_sweep.py",

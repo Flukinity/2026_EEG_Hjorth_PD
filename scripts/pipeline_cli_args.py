@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from pipeline_model_registry import supported_model_sets
+
 
 def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Automated drop-mode comparison for tune2 EEG PD experiments.")
@@ -11,7 +13,7 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--base-features", type=Path, default=Path("data/processed/unified_features_cut_bands_0p3_30hz_0_30hz.pkl"))
     parser.add_argument("--base-tag", default="0p3_30hz_0_30hz")
     parser.add_argument("--run-tag", default="auto", help="Suffix added to output tags. Use empty string to overwrite canonical drop tags.")
-    parser.add_argument("--model-set", choices=["gb3", "all6"], default="gb3")
+    parser.add_argument("--model-set", choices=supported_model_sets(), default="gb3")
     add_primary_metric_arg(parser)
     parser.add_argument("--step1-subject-aggregates", action="store_true")
     parser.add_argument("--importance-subject-aggregates", action="store_true")
@@ -62,7 +64,7 @@ def parse_drop_mode_comparison_args() -> argparse.Namespace:
     parser.add_argument("--base-seed", type=int, default=42)
     parser.add_argument(
         "--param-profile",
-        choices=["current", "mild_relax", "moderate_relax", "bounded_mild", "all6_regularized"],
+        choices=["current", "mild_relax", "moderate_relax", "bounded_mild", "literature_bounded", "all6_regularized"],
         default="current",
     )
     parser.add_argument("--boosting-rounds", type=int, default=500)
@@ -97,7 +99,7 @@ def parse_manual_band_rerun_args() -> argparse.Namespace:
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--raw-payload", type=Path, default=Path("data/processed/paper_raw_standardized_data_0p3_30.pkl"))
     parser.add_argument("--base-tag", default="0p3_30hz_0_30hz")
-    parser.add_argument("--model-set", choices=["gb3", "all6"], default="gb3")
+    parser.add_argument("--model-set", choices=supported_model_sets(), default="gb3")
     add_primary_metric_arg(parser)
     parser.add_argument("--source-run-tag", default="auto")
     parser.add_argument("--output-run-tag", default="manualk")
@@ -126,7 +128,7 @@ def parse_manual_band_rerun_args() -> argparse.Namespace:
 def add_candidate_selection_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--candidate-selection-rule",
-        choices=["additive_current", "gate_additive", "multiplicative"],
+        choices=["additive_current", "gate_additive", "multiplicative", "gate_ba_parsimony"],
         default="additive_current",
         help="Train-CV-only candidate ranking rule. Default preserves historical additive scoring.",
     )
@@ -256,6 +258,23 @@ def parse_build_unified_features_args() -> argparse.Namespace:
     parser.add_argument("--low-band", type=int, default=0)
     parser.add_argument("--high-band", type=int, default=30)
     parser.add_argument("--band-width", type=int, default=2)
+    parser.add_argument(
+        "--artifact-qc-mode",
+        choices=[
+            "off",
+            "minimal_no_extra_rejection",
+            "robust_window_qc_mild",
+            "robust_window_qc_standard",
+            "robust_window_qc_strict",
+        ],
+        default="off",
+        help="Optional train-fitted window-level artifact QC applied before Hjorth feature extraction.",
+    )
+    parser.add_argument("--qc-report-dir", type=Path, default=Path("reports/qc"))
+    parser.add_argument("--max-subjects-per-split", type=int, default=None, help="Smoke-test limit; do not use for formal builds.")
+    parser.add_argument("--max-configs", type=int, default=None, help="Smoke-test limit; do not use for formal builds.")
+    parser.add_argument("--dry-run", action="store_true", help="Print planned build settings without writing feature DBs.")
+    parser.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing output feature DB.")
     return parser.parse_args()
 
 

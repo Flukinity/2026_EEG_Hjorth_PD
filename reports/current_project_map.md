@@ -2,6 +2,13 @@
 
 Generated during the overnight refactor safety pass. This file documents the current repository shape without changing preprocessing, feature extraction, split, model, or metric behavior.
 
+Status note: this map describes repository structure at the time of the
+refactor pass. Some policy statements below are historical. For active
+experiment policy, prefer `docs/decisions.md`,
+`reports/experiment_design_guideline_audit.md`,
+`reports/pipeline_literature_alignment_check.md`, and
+`reports/model_wise_execution_plan.md`.
+
 ## Entry Points
 
 - `preprocess.ipynb`: interactive preprocessing notebook for raw EEG loading, filtering, scaling, and payload creation.
@@ -26,7 +33,12 @@ Generated during the overnight refactor safety pass. This file documents the cur
 
 ## Preprocessing
 
-- Current paper-faithful preprocessing is documented as 0.3-30 Hz filtering followed by site-wise robust scaling.
+- Historical paper-faithful preprocessing artifacts used 0.3-30 Hz filtering
+  followed by site-wise robust scaling.
+- Current planning treats site-wise robust scaling as transductive sensitivity
+  if held-out-site distribution statistics are used. The preferred
+  deployment-style primary direction is train-fitted robust scaling, pending
+  scaling diagnostics after microvolt unit alignment.
 - Expanded BrainVision data must be converted from volts to microvolts before mixed-source scale comparisons or preprocessing.
 - Preprocessing behavior was not changed during this refactor pass.
 - Potentially sensitive logic lives in notebooks and payload rebuild scripts; do not alter without explicit user approval.
@@ -41,8 +53,11 @@ Generated during the overnight refactor safety pass. This file documents the cur
 
 ## Models
 
-- GB3 model family: LGBM, XGBoost, CatBoost.
-- All-model pool: LGBM, XGBoost, CatBoost, Random Forest, SVM, Logistic Regression.
+- Historical grouped model sets included GB3 (LGBM, XGBoost, CatBoost) and an
+  all-model pool.
+- Current planning uses model-wise selection for the pre-specified classifier
+  list: Logistic Regression, shrinkage LDA, GaussianNB, KNN, SVM, Random
+  Forest, ExtraTrees, LGBM, XGBoost, and CatBoost.
 - Candidate generation and parameter profiles are in `scripts/run_drop_mode_comparison.py`.
 - Saved candidate variant evaluation is in `scripts/evaluate_saved_ensemble_variants.py`.
 - No model architecture, hyperparameter range, early stopping, threshold, or ensemble voting behavior was changed during this refactor pass.
@@ -85,4 +100,3 @@ Generated during the overnight refactor safety pass. This file documents the cur
 - Segment-level leakage risk exists if windows from the same subject are split across train/validation folds.
 - Adversarial channel removal uses site labels and must remain frozen before disease-model selection.
 - Site-wise scaling protocol must be clearly stated because train-only fitting vs transductive harmonization changes interpretation.
-

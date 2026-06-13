@@ -3,6 +3,9 @@
 This file tracks planned model-selection experiments. It is not approval to use
 the held-out test set for tuning.
 
+Literature and guideline sources supporting this plan are collected in
+`reports/literature_basis_for_experiment_design.md`.
+
 ## Guardrails
 
 - Do not use held-out institution test performance for tuning, feature
@@ -24,25 +27,39 @@ Recent tuning alternates between underfitting and overfitting:
 - The current additive selection score can let one good term compensate too much
   for a weak term.
 
-## Four Main Experiment Tracks
+## Main Experiment Tracks
 
-The project currently has four primary model-selection tracks. All four should
-be tuned with the same train-CV-only selection policy so that differences are
-interpretable instead of being artifacts of ad hoc tuning.
+The project now uses model-wise pipeline selection. For each dataset condition,
+each candidate classifier should receive its own train-CV-only pipeline
+selection rather than inheriting window/channel/band settings from an artificial
+model group.
 
-1. Original/paper dataset, gradient boosting 3 models:
-   - LGBM, XGB, CatBoost.
-2. Original/paper dataset, all 6 models:
-   - LGBM, XGB, CatBoost, RF, SVM, Logistic Regression.
-3. Expanded/new dataset, gradient boosting 3 models:
-   - LGBM, XGB, CatBoost.
-4. Expanded/new dataset, all 6 models:
-   - LGBM, XGB, CatBoost, RF, SVM, Logistic Regression.
+Dataset conditions:
+
+1. Original/paper dataset.
+2. Expanded/new dataset.
+
+Candidate classifiers:
+
+1. Logistic Regression.
+2. Shrinkage LDA.
+3. Gaussian Naive Bayes.
+4. KNN.
+5. SVM.
+6. Random Forest.
+7. ExtraTrees.
+8. LGBM.
+9. XGBoost.
+10. CatBoost.
+
+Legacy note: previous `GB3` and `all6` outputs are intermediate exploration.
+Do not treat them as final evidence without rerunning or mapping them under the
+model-wise selection policy.
 
 For each track, record:
 
 - dataset condition and train/test institution direction;
-- model set;
+- model;
 - preprocessing artifact used;
 - domain-shift handling mode (`none` for primary; recursive channel drop only
   for explicitly labeled exploratory sensitivity);
@@ -51,7 +68,7 @@ For each track, record:
 - window/step;
 - candidate selection rule;
 - hyperparameter profile;
-- ensemble size/cap rule;
+- within-model ensemble rule, if used;
 - seed/stability setting;
 - final frozen validation summary.
 
@@ -75,9 +92,9 @@ Rewind policy:
   the checkpoint policy.
 - Restart from the front of the pipeline for each track:
   artifact/leakage -> baseline -> window/step -> domain-shift diagnostic ->
-  channel/band candidate narrowing -> constrained pipeline-level inner-CV
-  search -> search-space adequacy -> hyperparameter/ensemble -> ablation ->
-  seed stability -> final test.
+  channel/band candidate narrowing -> constrained model-wise pipeline-level
+  inner-CV search -> search-space adequacy -> hyperparameter/within-model
+  ensemble -> ablation -> seed stability -> final test.
 - If a downstream issue appears, return to the earliest unfrozen upstream stage
   instead of patching the downstream symptom.
 
@@ -113,27 +130,33 @@ Run each track in pipeline order:
    - freeze-ready only after standardization/harmonization and site-aware
      validation are documented.
 4. Channel selection:
-   - compare cumulative-importance thresholds and elbow candidates;
-   - allow track-specific channel counts;
+   - compare bounded channel-selection candidates for the current model;
+   - allow model-specific channel counts;
    - flag extremely small channel counts as biological-information-loss risk.
    - freeze-ready only after extreme low-channel candidates are either rejected
      or explicitly justified.
 5. Band selection:
    - compare clinically plausible `band_k` values and elbow candidates;
-   - allow track-specific band counts;
+   - allow model-specific band counts;
    - keep choices train-CV-only.
    - freeze-ready only after manual/elbow/near-tie choices are documented.
 6. Hyperparameter tuning:
-   - run only after steps 1-5 are fixed for that track;
+   - run only after steps 1-5 are fixed for that model or inside a
+     pre-specified constrained model-wise pipeline search;
    - use `gate_additive` as primary ranking and `multiplicative` as sensitivity;
-   - tune all6 model families with all6-appropriate ranges.
+   - tune each model with documented model-specific ranges.
+   - KNN/GaussianNB should use bounded train-CV feature-setting grids rather
+     than native feature-importance stages.
    - freeze-ready only after the search-space adequacy audit is complete.
 7. Ensemble tuning:
-   - compare ensemble size/cap only after candidate pool is fixed;
-   - do not force one model from each family unless that is an explicit
-     ablation.
-   - freeze-ready only after candidate-pool health, family collapse, and
-     CV-threshold selection are documented.
+   - primary comparison is per-model frozen candidates;
+   - within-model ensemble is allowed only after that model's candidate pool is
+     fixed;
+   - cross-model ensemble is secondary/sensitivity only and must be run after
+     per-model candidates are frozen;
+   - model-family caps are not part of the primary plan after review.
+   - freeze-ready only after candidate-pool health and CV-threshold selection
+     are documented.
 8. Seed stability:
    - run after the track has a candidate freeze proposal.
    - freeze-ready only after mean/min/std subject-wise CV are recorded.
@@ -143,13 +166,14 @@ Run each track in pipeline order:
    - freeze-ready only after exact artifact paths, selected settings, and
      threshold are locked.
 
-Current priority after the domain-shift policy reset:
+Current priority after the domain-shift and model-wise policy reset:
 
-1. Rebuild or identify no-channel-drop primary artifacts for `expanded_gb3`.
-2. Re-run the front-of-pipeline train-CV checks with domain-shift diagnostics
-   recorded but without recursive adversarial channel removal.
-3. Treat all existing drop/recdrop summaries below as exploratory sensitivity
-   until reproduced under the no-channel-drop primary policy.
+1. Keep no-channel-drop primary artifacts.
+2. Add or confirm model-wise runner support before training.
+3. Re-run front-of-pipeline train-CV checks per model with domain-shift
+   diagnostics recorded but without recursive adversarial channel removal.
+4. Treat all existing group-based drop/no-drop summaries below as exploratory
+   until reproduced under the model-wise primary policy.
 
 Expanded GB3 exploratory progress from the previous drop-based branch:
 
@@ -209,12 +233,14 @@ recursive channel-drop sensitivity if explicitly labeled.
 
 Next after this provisional freeze:
 
-1. Apply the same pipeline-order policy to `expanded_all6`.
-2. Allow all6-specific upstream choices rather than reusing GB3-selected
-   features by default.
-3. After expanded all6 is provisionally frozen, regenerate expanded report
-   figures/captions and decide whether the held-out final test should be run
-   once for the frozen candidates.
+1. Replace the legacy group-based `GB3`/`all6` plan with model-wise pipeline
+   selection.
+2. Allow each classifier to recompute window/channel/band choices under the
+   same train-CV-only policy rather than reusing GB3-selected features by
+   default.
+3. After per-model candidates are provisionally frozen for a dataset condition,
+   regenerate report figures/captions and decide whether the held-out final
+   test should be run once for the frozen candidates.
 
 ## Token/Compute-Aware Execution Queue
 

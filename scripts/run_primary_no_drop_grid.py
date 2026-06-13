@@ -229,7 +229,7 @@ def main() -> None:
     parser.add_argument("--base-seed", type=int, default=42)
     parser.add_argument(
         "--param-profile",
-        choices=["", "current", "mild_relax", "moderate_relax", "bounded_mild", "all6_regularized"],
+        choices=["", "current", "mild_relax", "moderate_relax", "bounded_mild", "literature_bounded", "all6_regularized"],
         default="",
         help="Override the case default parameter profile. Empty string uses the case default.",
     )

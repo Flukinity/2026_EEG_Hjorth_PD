@@ -11,6 +11,9 @@ This audit pauses further training until the experiment plan distinguishes:
 
 No held-out final test result should be used while resolving this audit.
 
+Collected references for this audit are maintained in
+`reports/literature_basis_for_experiment_design.md`.
+
 ## Guideline Anchors
 
 Clinical / diagnostic ML reporting:
@@ -49,14 +52,15 @@ Evidence hierarchy used in this audit:
 | Window/step grid | Selected from discrete candidates | Small steps may inflate correlated segments | EEG leakage guidance supports subject-wise CV and segment-density checks | Include segment-density / overlap checkpoint before freeze |
 | Adversarial channel drop count | recursive drop4/5/6/7 style candidates from exploratory work | Could remove biological signal or tune to held-out site | Feature/channel removal is less standard than harmonization + site-aware validation | Move channel drop out of the primary pipeline; retain only as domain-shift diagnostic or exploratory sensitivity |
 | Channel selection threshold | cumulative 0.60/0.80, elbow/min count | Very small channel counts can underfit or lose physiology | Feature selection must be inside train-CV; no universal EEG threshold | Use bounded candidate set; reject extreme low-channel candidates unless justified |
-| Band count | manual top 3/4 and elbow | Can look hand-picked | Clinically plausible EEG bands justify bounded candidates; exact k needs train-CV rule | Pre-specify `band_k` candidates and elbow/manual tie rule |
+| Band count | all bands, elbow min3, top 3/4 | Can look hand-picked | EEG/DSP filter-bank and subband-selection literature supports comparing all-band, elbow, and compact top-k candidates | Pre-specify `bandall`, `bandelbowmin3`, `bandk3`, and `bandk4`; do not claim exact k is a field standard |
 | Primary metric | balanced accuracy | Metric choice changes winners | Clinical binary classification should report sensitivity/specificity; balanced accuracy is defensible for class balance | Keep BA primary; report PD recall/sensitivity and HC specificity as required secondary metrics |
 | Candidate gates | val >= threshold, gap <= threshold, train >= threshold | Gate values may look arbitrary | Gate-based model selection is defensible, exact values are project-specific | Freeze gate values before comparing final candidates; sensitivity only if pre-specified |
 | Additive score | `gate_additive` primary | Can allow compensation among score/gap/std | HPO literature supports explicit objective design; no universal score | Keep as primary only if documented; multiplicative as sensitivity |
-| Hyperparameter budget | `n_candidates=25`, n=50 sensitivity | Equal n is not equal effective coverage across model families | Bergstra/Bengio support random search; Probst et al. warn search-space adequacy matters | Document budget as finite; use search-budget sensitivity only as secondary |
-| GBDT search space | `current`; proposed `bounded_mild` sensitivity | GBDT may be underfit by strong regularization | Official docs identify relevant axes; broader HPO literature supports search-space sensitivity | Do not run until bounded range is approved and documented |
-| all6 no-cap ensemble | no model-family quota | RF/CatBoost collapse may be policy/search artifact | Defensible as model-pool selection, not proof of family superiority | Report as selection-policy outcome; do not force cap post hoc |
-| Ensemble size | ens3/ens6 etc. | Can tune to CV noise | Should be after candidate pool is fixed | Compare only pre-specified sizes; prefer simpler near-tied model |
+| Hyperparameter budget | n=25 pilot; n=60 preferred freeze budget | Equal n is not equal effective coverage across model families | Bergstra/Bengio and scikit-learn support randomized search with a user-defined finite budget; Probst et al. warn search-space adequacy matters | Use n=25 only for pilot/provisional runs; use n=60 for freeze-ready runs when feasible; run coverage/boundary diagnostics |
+| Parameter search space | proposed `literature_bounded` profile | Legacy current/strict-relax profiles may be hand-tuned | Official docs identify relevant axes; broader HPO literature supports search-space sensitivity | Implement and document `literature_bounded` before formal reruns |
+| Model list and grouping | legacy `GB3`/`all6` group-based selection | Artificial groups can give some models inherited window/channel/band choices | Broader tabular/biomedical ML comparisons usually compare pre-specified algorithms; grouping is mainly for interpretation | Use model-wise pipeline selection for a pre-specified classifier list |
+| Cross-model ensemble | optional after per-model ranking | Can obscure which model actually works and invite arbitrary diversity rules | Defensible only as secondary ensemble analysis | Keep primary comparison per-model; cross-model ensemble is sensitivity only |
+| Ensemble size | single vs ens3 vs ens5 | Can tune to CV noise | Should be after candidate pool is fixed | Compare only pre-specified sizes; prefer simpler near-tied model |
 | Threshold selection | CV-derived vote threshold | Can tune sensitivity/specificity | Acceptable only if train-CV and frozen before final test | Record threshold table and freeze before held-out test |
 | Seed stability | limited seeds | Single seed may be unstable | Reproducibility expectations support seed checks | Run minimal seed check for frozen candidates or disclose limitation |
 
@@ -101,6 +105,8 @@ Supporting sources:
 - EEG channel selection survey: https://link.springer.com/article/10.1007/s10462-019-09694-8
 - EEG channel selection review/new perspectives: https://pmc.ncbi.nlm.nih.gov/articles/PMC9774545/
 - Feature-selection stability in high-dimensional small-sample data: https://www.sciencedirect.com/science/article/pii/S0167947313002570
+- Broader feature-selection stability review: https://www.jmlr.org/papers/v18/17-514.html
+- Kneedle/elbow detection method: https://ieeexplore.ieee.org/document/5961514
 
 ### Band Selection
 
@@ -108,12 +114,18 @@ EEG literature supports clinically meaningful frequency-band analysis, but not a
 
 Protocol implication:
 
-- Use paper-faithful / clinically plausible bands as candidate sets.
-- Treat `band_k=3/4` or elbow-based selection as bounded candidate rules, not universal standards.
+- Use paper-faithful / clinically plausible frequency bins as the feature
+  source.
+- Compare `bandall`, `bandelbowmin3`, `bandk3`, and `bandk4` as bounded
+  subband-selection candidates, not universal standards.
 - Record selected bands and selection rule before downstream model tuning.
+- Do not describe `bandk3`/`bandk4` as field standards. Describe them as
+  compact top-k sensitivity candidates over interpretable EEG frequency bins.
 
 Project-specific rationale still needed:
 
+- Final manuscript references for PD spectral-band biomarkers should be checked
+  during writing.
 - If a selected band count differs from the reference PD paper, explain it as train-CV feature-selection behavior under the current data/split, not as a clinical claim.
 
 ### Window / Step
@@ -137,15 +149,23 @@ Broader HPO literature supports the concern that equal nominal search budgets ar
 
 Protocol implication:
 
-- `n_candidates=25` can be described as a finite randomized-search budget, not as exhaustive optimization.
-- `n_candidates=50` is a budget sensitivity inside the same space.
-- A separate GBDT search-space sensitivity is justified if the original search space may have over-regularized GBDT models.
+- `n_candidates=25` should be treated as pilot/provisional only.
+- `n_candidates=60` is the preferred freeze-ready budget when feasible.
+- `n_candidates=50` is acceptable only as a reduced-budget sensitivity when
+  compute is constrained and explicitly documented.
+- Candidate coverage should be checked by inspecting failure modes and whether
+  top-ranked candidates sit on the edge of sampled parameter ranges.
 - Search-space ranges should be documented before running and should not be revised after seeing results.
+- Implement a model-wise `literature_bounded` profile before formal reruns.
+- Before freeze, run candidate-coverage diagnostics: pass/fail by gate,
+  top-candidate boundary concentration, and whether a model family fails mainly
+  because its search space was too narrow.
 
 Supporting sources:
 
 - Bergstra and Bengio random search: https://www.jmlr.org/papers/v13/bergstra12a.html
 - Probst et al. tunability: https://jmlr.csail.mit.edu/papers/v20/18-444.html
+- scikit-learn randomized search documentation: https://scikit-learn.org/stable/modules/grid_search.html
 - XGBoost parameters: https://xgboost.readthedocs.io/en/stable/parameter.html
 - LightGBM tuning: https://lightgbm.readthedocs.io/en/stable/Parameters-Tuning.html
 - CatBoost parameters: https://catboost.ai/docs/en/references/training-parameters/
@@ -166,19 +186,49 @@ Supporting sources:
 - TRIPOD+AI: https://www.bmj.com/content/385/bmj-2023-078378
 - PROBAST+AI: https://www.bmj.com/content/388/bmj-2024-082505
 
-### all6 No-Cap Ensemble
+### Model-Wise Algorithm Comparison
 
-No-cap is a model-pool policy, not a claim that all six families are equally represented.
+The previous `GB3` and `all6` pools were useful exploratory work but are not
+sufficiently defensible as the final comparison because grouped model selection
+can force different algorithms to inherit one shared window/channel/band choice.
+For handcrafted tabular Hjorth features, the cleaner design is to define a
+candidate classifier list and optimize the pipeline separately for each model
+inside subject-wise train-CV.
 
 Protocol implication:
 
-- If RF-heavy or CatBoost-heavy ensembles appear, report them as selection-policy outcomes.
+- Use a pre-specified model list: Logistic Regression, shrinkage LDA,
+  GaussianNB, KNN, SVM, RF, ExtraTrees, LGBM, XGBoost, and CatBoost.
+- Treat previous group-based `GB3`/`all6` outputs as intermediate exploration
+  unless rerun or explicitly mapped under the model-wise policy.
+- Do not use a feature subset selected by one model group as the primary
+  feature subset for another model.
+- KNN and GaussianNB do not provide native feature-importance outputs
+  compatible with the current channel/band importance implementation. They
+  should use bounded train-CV performance selection for feature-setting
+  choices.
+- ExtraTrees should be interpreted with RF as a randomized tree-ensemble family,
+  not as a boosting method.
+
+### Cross-Model Ensemble
+
+Cross-model ensembling may be reported as secondary/sensitivity analysis after
+per-model candidates are frozen. It should not replace the primary per-model
+ranking unless explicitly approved before held-out testing.
+
+Protocol implication:
+
+- Primary result: per-model ranking.
+- Optional secondary result: cross-model ensemble of frozen per-model
+  candidates, run only after the per-model ranking path is frozen.
 - Do not force family balance after seeing results.
-- If model-family collapse persists, treat it as a limitation or sensitivity issue, not a biological conclusion.
+- If an ensemble is dominated by one family, report it as a selection-policy
+  outcome, not a biological conclusion.
 
 Project-specific rationale still needed:
 
-- Whether all6 is framed as a primary comparator or exploratory model-pool sensitivity.
+- Cross-model ensemble is approved as secondary/sensitivity after per-model
+  candidates are frozen.
 
 ### Threshold Selection
 
@@ -218,30 +268,58 @@ Approved primary direction after guideline review:
 - Keep adversarial validation as a diagnostic for site discriminability.
 - Treat recursive channel drop only as exploratory sensitivity if it is reported at all.
 
+Scaling/harmonization protocol clarification after external audit:
+
+- Primary deployment-style analysis should use train-fitted robust scaling:
+  scaler statistics are estimated from training data only and applied unchanged
+  to validation or held-out-site data.
+- Model-internal train-fitted scaling should be used for scale-sensitive
+  classifiers such as Logistic Regression, SVM, KNN, LDA, and GaussianNB when
+  appropriate.
+- Current site-wise robust scaling is retained only as transductive
+  sensitivity, because the held-out site is scaled using its own unlabeled
+  distribution.
+- No post-filter scaling after microvolt unit alignment is a pre-specified
+  sensitivity option, not a post hoc rescue path.
+- Train-only ComBat/harmonization may be considered later as a bounded
+  candidate, but pooled or held-out-inclusive harmonization must not be used for
+  the primary external-validation estimate.
+- Held-out-site diagnostic plots are allowed only as descriptive dataset-shift
+  reporting after the primary preprocessing protocol is frozen.
+
 ## Approved Bounded Policies
 
 The following policies are approved for the next controlled tuning pass:
 
 - Channel rule: compare bounded cumulative-importance candidates such as 0.60/0.80 with elbow diagnostics; reject extreme low-channel elbows unless explicitly justified.
-- Band rule: compare clinically plausible bounded top-k candidates, primarily `band_k=3/4`; use wider `band_k` only as pre-specified sensitivity if elbow/near-tie behavior supports it.
+- Band rule: compare `bandall`, `bandelbowmin3`, `bandk3`, and `bandk4`.
+  This is an EEG/DSP subband-selection candidate set, not a claim that exactly
+  3 or 4 bands are standard.
 - Gate values: treat validation/gap/train gates as project-specific overfit/underfit guards, not field standards; use sensitivity only if pre-specified and train-CV-only.
-- Ensemble size: use small pre-specified ensembles; prefer simpler ensembles when CV performance is near-tied; no post-hoc family balancing.
-- all6: treat as an unconstrained model-pool comparison unless separately designated as exploratory/sensitivity in the report.
+- Hyperparameter budget: use `n_candidates=25` only for pilot/provisional
+  checks; use `n_candidates=60` for freeze-ready formal runs when feasible.
+- Parameter search space: implement `literature_bounded` using documented
+  model-family ranges and official implementation references; before freeze,
+  check whether winning candidates concentrate at range boundaries or whether a
+  model family fails mostly due to search-space constraints.
+- Ensemble size: primary comparison is per-model. If within-model ensembling is
+  used, compare only pre-specified small ensemble sizes and prefer the smaller
+  near-tied ensemble. There is no identified universal 2-3 model guideline for
+  this EEG task. Cross-model ensembles are secondary/sensitivity only after
+  per-model candidates are frozen.
+- Model comparison: replace legacy group-based `GB3`/`all6` final comparison
+  with model-wise pipeline selection for the pre-specified classifier list.
 
 ## Proposed Next Controlled Run
 
-If approved, run only this search-space sensitivity:
+Before the next formal train-CV run:
 
-- Track: GB3 only.
-- Cases:
-  - expanded GB3 provisional winner setting;
-  - original GB3 provisional winner setting.
-- Changed factor: GBDT search-space profile only.
-- Profile: `bounded_mild`, as defined in `reports/gbdt_search_space_reference_check.md` and `scripts/pipeline_params.py`.
-- Candidate budget: `n_candidates=25`.
-- Metric/gates/split/window/band/ensemble rules unchanged.
-- Channel-drop setting should be `no_drop` for the primary pipeline; any recdrop run is exploratory sensitivity only.
-- Held-out final test skipped.
+- implement `literature_bounded` in `scripts/pipeline_params.py`;
+- keep no-channel-drop primary policy;
+- use model-wise execution, not legacy grouped GB3/all6 final selection;
+- use n=25 only for dry-run/pilot checks;
+- use n=60 for freeze-ready train-CV when feasible;
+- run no held-out final test.
 
 ## Items Still Requiring Project-Specific Rationale
 
@@ -258,14 +336,18 @@ These choices have partial external support but no universal field-standard thre
 
 3. Exact band count.
    - External support: EEG band features are clinically interpretable.
-   - Project rationale needed: why `band_k=3/4` is chosen for the track and whether elbow/near-tie behavior supports it.
+   - Project rationale needed: whether `bandall`, `bandelbowmin3`, `bandk3`,
+     or `bandk4` is selected inside train-CV, and whether near-tie behavior
+     supports the chosen complexity.
 
 4. Exact gate values.
    - External support: transparent model-selection criteria and overfitting control are required.
    - Project rationale needed: why the selected validation/gap/train gates are acceptable for this sample size and task.
 
 5. Exact ensemble size.
-   - External support: simpler models are preferred when performance is near-tied.
+   - External support: ensemble pruning / diminishing-return literature supports
+     small or pruned ensembles when they retain performance, but does not give a
+     universal EEG-specific size.
    - Project rationale needed: why `ens_num` is chosen and whether smaller/larger ensembles changed CV materially.
 
 6. Whether all6 is primary or exploratory.

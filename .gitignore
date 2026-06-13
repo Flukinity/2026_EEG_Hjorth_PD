@@ -15,6 +15,7 @@ eeg_pd_newdata/data/
 **/tuning_results_cache/
 **/feature_cache/
 **/saved_models/
+.cache/
 *.pkl
 *.parquet
 *.mat
@@ -28,6 +29,7 @@ eeg_pd_newdata/data/
 *.html
 reports/run_logs/
 reports/figures/
+reports/scaling_diagnostics_smoke/
 reports/eeg_pd_figures.docx
 Codex Refactoring Overnight Instructio.md
 

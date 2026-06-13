@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import gc
+import json
 import pickle
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from script_bootstrap import add_project_paths
 
@@ -11,6 +16,8 @@ PROJECT_ROOT = add_project_paths(__file__)
 
 from eeg_pd_hjorth.features import cheby2_bandpass_filter, compute_hjorth_params
 from eeg_pd_hjorth.payload import normalize_payload
+from eeg_pd_hjorth.preprocessing import ArtifactQC, ArtifactQCConfig
+from eeg_pd_hjorth.reports.qc_reports import summarize_qc
 from pipeline_cli_args import parse_build_unified_features_args
 from pipeline_tagging import make_config_key
 
@@ -23,11 +30,192 @@ def config_grid() -> list[tuple[float, float, str]]:
     return configs
 
 
-def segment_hjorth(filtered: np.ndarray, *, fs: int, window_sec: float, step_sec: float) -> np.ndarray:
+def qc_config_for_mode(mode: str) -> ArtifactQCConfig:
+    if mode in {"off", "minimal_no_extra_rejection"}:
+        return ArtifactQCConfig(threshold_mode="none")
+    if mode == "robust_window_qc_mild":
+        return ArtifactQCConfig(
+            within_window_quantile=0.999,
+            train_tail_quantile=0.995,
+            mad_z=5.0,
+            mad_multiplier=5.0,
+            bad_channel_fraction_to_reject_window=0.30,
+            max_bad_channel_fraction_per_window=0.30,
+        )
+    if mode == "robust_window_qc_standard":
+        return ArtifactQCConfig()
+    if mode == "robust_window_qc_strict":
+        return ArtifactQCConfig(
+            within_window_quantile=0.990,
+            train_tail_quantile=0.975,
+            extreme_quantile=0.975,
+            mad_z=3.5,
+            mad_multiplier=3.5,
+            bad_channel_fraction_to_reject_window=0.10,
+            max_bad_channel_fraction_per_window=0.10,
+        )
+    raise ValueError(f"Unknown artifact QC mode: {mode}")
+
+
+def window_starts(n_samples: int, *, fs: int, window_sec: float, step_sec: float) -> list[int]:
     window_size = int(round(window_sec * fs))
     step_size = int(round(step_sec * fs))
+    if window_size <= 0 or step_size <= 0:
+        raise ValueError("window_sec and step_sec must be positive")
+    return list(range(0, n_samples - window_size + 1, step_size))
+
+
+def make_windows_for_qc(
+    subjects: list[np.ndarray],
+    *,
+    fs: int,
+    window_sec: float,
+    step_sec: float,
+    split: str,
+    labels: list[Any] | np.ndarray | None,
+    site_id: str,
+) -> tuple[np.ndarray, pd.DataFrame, list[int]]:
+    window_size = int(round(window_sec * fs))
+    windows: list[np.ndarray] = []
+    rows: list[dict[str, Any]] = []
+    counts: list[int] = []
+    for subject_idx, subject in enumerate(subjects):
+        arr = np.asarray(subject, dtype=np.float32)
+        starts = window_starts(arr.shape[1], fs=fs, window_sec=window_sec, step_sec=step_sec)
+        counts.append(len(starts))
+        label = labels[subject_idx] if labels is not None and subject_idx < len(labels) else ""
+        for window_idx, start in enumerate(starts):
+            end = start + window_size
+            windows.append(arr[:, start:end])
+            rows.append(
+                {
+                    "split": split,
+                    "subject_index": subject_idx,
+                    "subject_id": f"{split}_{subject_idx:03d}",
+                    "label": label,
+                    "site_id": site_id,
+                    "window_index": window_idx,
+                    "start_sample": start,
+                    "end_sample": end,
+                    "start_time_sec": start / fs,
+                    "end_time_sec": end / fs,
+                }
+            )
+    if not windows:
+        return np.zeros((0, 0, 0), dtype=np.float32), pd.DataFrame(rows), counts
+    return np.asarray(windows, dtype=np.float32), pd.DataFrame(rows), counts
+
+
+def split_retained_by_subject(retained: np.ndarray, counts: list[int]) -> list[np.ndarray]:
+    masks = []
+    offset = 0
+    for count in counts:
+        masks.append(np.asarray(retained[offset : offset + count], dtype=bool))
+        offset += count
+    return masks
+
+
+def write_qc_reports(
+    *,
+    report_dir: Path,
+    tag: str,
+    config_key: str,
+    mode: str,
+    qc: ArtifactQC,
+    split_reports: dict[str, dict[str, pd.DataFrame]],
+) -> None:
+    out_dir = report_dir / tag / config_key
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "artifact_thresholds.json").open("w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "artifact_qc_mode": mode,
+                "config_key": config_key,
+                "config": asdict(qc.config),
+                "thresholds": qc.thresholds_,
+            },
+            f,
+            indent=2,
+            default=lambda obj: obj.tolist() if hasattr(obj, "tolist") else obj,
+        )
+    for split, reports in split_reports.items():
+        reports["artifact_scores"].to_csv(out_dir / f"{split}_artifact_scores.csv", index=False)
+        reports["rejected_windows"].to_csv(out_dir / f"{split}_rejected_windows.csv", index=False)
+        for name, summary in summarize_qc(reports["rejected_windows"]).items():
+            summary.to_csv(out_dir / f"{split}_{name}.csv", index=False)
+
+
+def build_qc_masks(
+    train_subjects: list[np.ndarray],
+    test_subjects: list[np.ndarray],
+    *,
+    y_train: list[Any] | np.ndarray | None,
+    y_test: list[Any] | np.ndarray | None,
+    fs: int,
+    configs: list[tuple[float, float, str]],
+    mode: str,
+    report_dir: Path,
+    tag: str,
+    train_site: str,
+    test_site: str,
+) -> tuple[dict[str, list[np.ndarray]], dict[str, list[np.ndarray]]]:
+    train_masks: dict[str, list[np.ndarray]] = {}
+    test_masks: dict[str, list[np.ndarray]] = {}
+    for window, step, key in configs:
+        print(f"  QC {key}: fit train, transform train/test", flush=True)
+        train_windows, train_meta, train_counts = make_windows_for_qc(
+            train_subjects,
+            fs=fs,
+            window_sec=window,
+            step_sec=step,
+            split="train",
+            labels=y_train,
+            site_id=train_site,
+        )
+        test_windows, test_meta, test_counts = make_windows_for_qc(
+            test_subjects,
+            fs=fs,
+            window_sec=window,
+            step_sec=step,
+            split="test",
+            labels=y_test,
+            site_id=test_site,
+        )
+        qc = ArtifactQC(qc_config_for_mode(mode)).fit(train_windows, train_meta)
+        train_retained, train_scores, train_rejected = qc.transform(train_windows, train_meta)
+        test_retained, test_scores, test_rejected = qc.transform(test_windows, test_meta)
+        train_masks[key] = split_retained_by_subject(train_retained, train_counts)
+        test_masks[key] = split_retained_by_subject(test_retained, test_counts)
+        write_qc_reports(
+            report_dir=report_dir,
+            tag=tag,
+            config_key=key,
+            mode=mode,
+            qc=qc,
+            split_reports={
+                "train": {"artifact_scores": train_scores, "rejected_windows": train_rejected},
+                "test": {"artifact_scores": test_scores, "rejected_windows": test_rejected},
+            },
+        )
+    return train_masks, test_masks
+
+
+def segment_hjorth(
+    filtered: np.ndarray,
+    *,
+    fs: int,
+    window_sec: float,
+    step_sec: float,
+    retained_mask: np.ndarray | None = None,
+) -> np.ndarray:
+    window_size = int(round(window_sec * fs))
     features = []
-    for start in range(0, filtered.shape[1] - window_size + 1, step_size):
+    starts = window_starts(filtered.shape[1], fs=fs, window_sec=window_sec, step_sec=step_sec)
+    if retained_mask is not None and len(retained_mask) != len(starts):
+        raise ValueError(f"retained_mask length {len(retained_mask)} does not match window count {len(starts)}")
+    for window_idx, start in enumerate(starts):
+        if retained_mask is not None and not retained_mask[window_idx]:
+            continue
         segment = filtered[:, start : start + window_size]
         features.append(compute_hjorth_params(segment, fs=fs).reshape(-1))
     if not features:
@@ -41,6 +229,7 @@ def build_split_features(
     fs: int,
     bands: list[tuple[int, int]],
     configs: list[tuple[float, float, str]],
+    retained_masks: dict[str, list[np.ndarray]] | None = None,
 ) -> dict[str, list[list[np.ndarray]]]:
     chunks = {key: [[] for _ in subjects] for _, _, key in configs}
     for band_idx, (low, high) in enumerate(bands, start=1):
@@ -48,7 +237,10 @@ def build_split_features(
         for subject_idx, subject in enumerate(subjects):
             filtered = cheby2_bandpass_filter(np.asarray(subject, dtype=np.float64), low, high, fs).astype(np.float32)
             for window, step, key in configs:
-                chunks[key][subject_idx].append(segment_hjorth(filtered, fs=fs, window_sec=window, step_sec=step))
+                mask = retained_masks[key][subject_idx] if retained_masks is not None else None
+                chunks[key][subject_idx].append(
+                    segment_hjorth(filtered, fs=fs, window_sec=window, step_sec=step, retained_mask=mask)
+                )
     return chunks
 
 
@@ -68,15 +260,56 @@ def main() -> None:
     fs = int(payload.get("fs", 500))
     bands = [(low, low + args.band_width) for low in range(args.low_band, args.high_band, args.band_width)]
     configs = config_grid()
+    if args.max_configs is not None:
+        configs = configs[: args.max_configs]
     print(f"Payload: {args.payload}")
     x_train = payload["X_train"]
     x_test = payload["X_test"]
+    if args.max_subjects_per_split is not None:
+        x_train = x_train[: args.max_subjects_per_split]
+        x_test = x_test[: args.max_subjects_per_split]
+        if "y_train" in payload:
+            payload["y_train"] = payload["y_train"][: args.max_subjects_per_split]
+        if "y_test" in payload:
+            payload["y_test"] = payload["y_test"][: args.max_subjects_per_split]
     print(f"Train subjects: {len(x_train)}, Test subjects: {len(x_test)}")
     print(f"Channels: {len(payload['common_channels'])}, Bands: {len(bands)}, Configs: {len(configs)}")
+    print(f"Artifact QC mode: {args.artifact_qc_mode}")
+    if args.dry_run:
+        print("Dry run: no feature DB or QC report files will be written.")
+        return
+    out_path = args.output_dir / f"unified_features_cut_bands_{args.tag}.pkl"
+    if out_path.exists() and not args.overwrite:
+        raise FileExistsError(f"Refusing to overwrite existing feature DB: {out_path}. Pass --overwrite only if intentional.")
+
+    train_masks = None
+    test_masks = None
+    if args.artifact_qc_mode != "off":
+        print("\nFitting artifact QC masks on train windows and applying to train/test...")
+        train_masks, test_masks = build_qc_masks(
+            x_train,
+            x_test,
+            y_train=payload.get("y_train"),
+            y_test=payload.get("y_test"),
+            fs=fs,
+            configs=configs,
+            mode=args.artifact_qc_mode,
+            report_dir=args.qc_report_dir,
+            tag=args.tag,
+            train_site=str(payload.get("train_site", "train")),
+            test_site=str(payload.get("test_site", "test")),
+        )
 
     db = {"common_channels": list(payload["common_channels"])}
+    if args.artifact_qc_mode != "off":
+        db["artifact_qc"] = {
+            "mode": args.artifact_qc_mode,
+            "qc_report_dir": str(args.qc_report_dir / args.tag),
+            "fit_split": "train",
+            "heldout_excluded_from_fit": True,
+        }
     print("\nBuilding train features...")
-    train_chunks = build_split_features(x_train, fs=fs, bands=bands, configs=configs)
+    train_chunks = build_split_features(x_train, fs=fs, bands=bands, configs=configs, retained_masks=train_masks)
     train_features = concat_chunks(train_chunks)
     del train_chunks
     payload.pop("X_train", None)
@@ -85,7 +318,7 @@ def main() -> None:
     gc.collect()
 
     print("\nBuilding test features...")
-    test_chunks = build_split_features(x_test, fs=fs, bands=bands, configs=configs)
+    test_chunks = build_split_features(x_test, fs=fs, bands=bands, configs=configs, retained_masks=test_masks)
     test_features = concat_chunks(test_chunks)
     del test_chunks
     payload.pop("X_test", None)
@@ -99,7 +332,6 @@ def main() -> None:
     gc.collect()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    out_path = args.output_dir / f"unified_features_cut_bands_{args.tag}.pkl"
     with out_path.open("wb") as f:
         pickle.dump(db, f, protocol=pickle.HIGHEST_PROTOCOL)
 

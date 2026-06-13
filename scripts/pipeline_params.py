@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from scipy.stats import randint, uniform
+import numpy as np
+from scipy.stats import loguniform, randint, uniform
 from sklearn.model_selection import ParameterSampler
 
 from pipeline_model_registry import enabled_model_types
 
 
 def param_distributions(profile: str = "current") -> dict[str, dict]:
+    if profile == "literature_bounded":
+        profile = "bounded_mild"
     if profile == "current":
         distributions = {
             "LGBM": {
@@ -204,7 +207,31 @@ def param_distributions(profile: str = "current") -> dict[str, dict]:
             "class_weight": ["balanced", None],
         },
         }
+    model_wise_shared = {
+        "ExtraTrees": {
+            "max_depth": randint(2, 10),
+            "min_samples_split": randint(4, 24),
+            "min_samples_leaf": randint(2, 14),
+            "max_features": ["sqrt", "log2", 0.20, 0.30, 0.40],
+            "bootstrap": [False, True],
+            "class_weight": ["balanced", "balanced_subsample", None],
+        },
+        "LDA": {
+            "solver": ["lsqr"],
+            "shrinkage": ["auto", *list(np.linspace(0.0, 1.0, 6))],
+        },
+        "GNB": {
+            "var_smoothing": loguniform(1e-12, 1e-6),
+        },
+        "KNN": {
+            "n_neighbors": randint(3, 18),
+            "weights": ["uniform", "distance"],
+            "metric": ["minkowski"],
+            "p": [1, 2],
+        },
+    }
     distributions.update({name: value for name, value in shared.items() if value})
+    distributions.update(model_wise_shared)
     return {name: distributions[name] for name in enabled_model_types()}
 
 

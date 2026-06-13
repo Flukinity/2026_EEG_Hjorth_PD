@@ -1,11 +1,27 @@
 # Expanded GB3 Pipeline-Order Plan
 
+Status: superseded / historical.
+
+This document records an older expanded-GB3-only plan. It is retained for
+provenance, but it is no longer the active formal experiment plan. Current
+planning is model-wise, no-channel-drop primary, train-CV-only, and uses the
+scaling/harmonization policy in:
+
+- `reports/experiment_design_guideline_audit.md`
+- `reports/pipeline_literature_alignment_check.md`
+- `reports/model_wise_execution_plan.md`
+- `reports/hpo_ensemble_search_space_policy.md`
+
+Do not use this file to justify new training runs unless the user explicitly
+re-approves this legacy GB3-only/drop-based workflow.
+
 This plan is for the next controlled tuning pass on `expanded_gb3`. It should
 be followed before any downstream candidate freeze or final held-out test use.
 
 ## Fixed Policy
 
-- Primary selection rule: `gate_additive`.
+- Historical primary selection rule in this superseded plan was
+  `gate_additive`; this is not the active formal selection policy.
 - Sensitivity check: `multiplicative`.
 - Validation source: subject-wise train-CV only.
 - Held-out institution test: final reporting only after freeze.

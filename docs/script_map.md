@@ -23,6 +23,13 @@ This map documents the active script layout after the behavior-preserving refact
   - Applies the approved gate-additive primary policy and multiplicative sensitivity score to saved candidate tables without retraining.
 - `scripts/summarize_tuning_inventory.py`
   - Inventories saved candidate score tables by experiment track and compares top candidates under exploratory train-CV-only scoring rules.
+- `scripts/build_unified_features_from_payload.py`
+  - Active feature DB builder from saved train/test payloads.
+  - Supports optional `--artifact-qc-mode robust_window_qc_standard`.
+  - When QC is enabled, fits artifact thresholds on train windows only, applies
+    the retained-window mask to train/test, and uses the same mask across all
+    2-Hz bands for a given window/step config.
+  - Refuses to overwrite an existing feature DB unless `--overwrite` is passed.
 
 ## Pipeline Helpers
 
@@ -89,6 +96,9 @@ This map documents the active script layout after the behavior-preserving refact
   - Explicit paper/expanded MNE filtering wrappers and site-wise scaling helpers.
 - `scripts/build_unified_features_from_payload.py`
   - Builds unified feature DBs from saved raw payloads.
+  - Current primary artifact-QC branch is `robust_window_qc_standard`; use
+    `--artifact-qc-mode robust_window_qc_standard` for the next formal feature
+    rebuild.
 - `scripts/audit_raw_payload.py`
   - Audits saved payload structure and counts.
 - `scripts/snapshot_raw_payload.py`
@@ -119,3 +129,5 @@ This map documents the active script layout after the behavior-preserving refact
 - Do not infer clinical decisions from this map.
 - Do not use held-out test results to choose channels, bands, model family, hyperparameters, ensemble size, threshold, or claims.
 - Do not change preprocessing, feature definitions, label logic, split logic, metric logic, or clinical assumptions without explicit user approval.
+- Do not rewrite the preprocessing builders in Julia or any other language until
+  the Python output contract, validation target, and commit boundary are frozen.

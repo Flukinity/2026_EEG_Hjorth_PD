@@ -38,7 +38,25 @@ def candidate_selection_score(
         gap_factor = max(0.0, 1.0 - min(max(gap, 0.0) / safe_gap_scale, 1.0))
         stability_factor = max(0.0, 1.0 - min(max(val_std, 0.0) / safe_std_scale, 1.0))
         return val_acc * gap_factor * stability_factor, passed_gates
+    if selection_rule == "gate_ba_parsimony":
+        return (val_acc if passed_gates else -999.0 + val_acc), passed_gates
     raise ValueError(f"Unknown candidate selection rule: {selection_rule!r}")
+
+
+def model_complexity_rank(model_name: str) -> int:
+    ranks = {
+        "GNB": 1,
+        "LDA": 2,
+        "LogReg": 3,
+        "KNN": 4,
+        "SVM": 5,
+        "RF": 6,
+        "ExtraTrees": 7,
+        "LGBM": 8,
+        "XGB": 9,
+        "CatBoost": 10,
+    }
+    return ranks.get(str(model_name), 99)
 
 
 def evaluate_candidates(
@@ -128,5 +146,22 @@ def evaluate_candidates(
             )
 
     df = pd.DataFrame(rows).sort_values(["Selection_Score", "Val_Acc", "Gap"], ascending=[False, False, True])
+    if not df.empty:
+        df["Model_Complexity_Rank"] = df["Model_Type"].map(model_complexity_rank).astype(int)
+        df["N_Features"] = int(x_subjects[0].shape[1]) if x_subjects and np.asarray(x_subjects[0]).ndim == 2 else np.nan
+    if selection_rule == "gate_ba_parsimony" and not df.empty:
+        df = df.sort_values(
+            [
+                "Candidate_Passed_Gates",
+                "Val_Acc",
+                "Gap",
+                "Val_Std",
+                "N_Features",
+                "Model_Complexity_Rank",
+            ],
+            ascending=[False, False, True, True, True, True],
+        )
+    else:
+        df = df.sort_values(["Selection_Score", "Val_Acc", "Gap"], ascending=[False, False, True])
     df.to_csv(output_path, index=False)
     return df

@@ -15,9 +15,10 @@ Iowa/UI-train vs Jim/UNM-test results.
 
 Two analysis groups are currently documented:
 
-- Original/paper-like split: used for Figures 1-5.
-- Expanded split: Iowa/UI training cohort and Jim/UNM held-out test cohort, used
-  for Figures 6-10.
+- Original/paper-like split: planned for model-wise train-CV and final
+  held-out summaries.
+- Expanded split: Iowa/UI training cohort and Jim/UNM held-out test cohort,
+  planned for model-wise train-CV and final held-out summaries.
 
 Raw data are local and ignored by git. Important generated artifacts live under
 `data/processed/`, also ignored by git.
@@ -38,7 +39,8 @@ The active analysis pipeline is:
 4. 0-30 Hz 2-Hz band layout.
 5. Hjorth feature extraction.
 6. Window/step selection using subject-wise CV.
-7. Adversarial channel review/removal for site dependence.
+7. Adversarial/site-dependence review as a diagnostic only for the primary
+   pipeline.
 8. Channel and band selection.
 9. Subject-level model training, ensemble voting, and held-out testing.
 
@@ -52,7 +54,9 @@ current reproducible workflow is script-first:
    - Expanded Iowa-train/Jim-test: `scripts/rebuild_expanded_iowa_train_payload.py`
 2. Build unified Hjorth feature DBs with `scripts/build_unified_features_from_payload.py`.
 3. Run adversarial/site channel ranking with `scripts/run_adversarial_channel_ranking.py`.
-4. Run drop/window/channel/band/model comparisons with `scripts/run_drop_mode_comparison.py`.
+4. Run no-channel-drop window/channel/band/model comparisons with
+   `scripts/run_drop_mode_comparison.py`. Non-empty drop/recdrop modes are
+   exploratory sensitivity only.
 5. Reuse saved outputs for manual band-k or ensemble checks with:
    - `scripts/rerun_manual_band_k_from_auto.py`
    - `scripts/evaluate_saved_ensemble_variants.py`
@@ -80,8 +84,10 @@ Report artifacts can be regenerated with:
 
 ## Results Structure
 
-- `reports/report_figures/figure1_...` through `figure5_...`: original/paper-like figures.
-- `reports/report_figures/figure6_...` through `figure10_...`: expanded split figures.
+- `reports/revised_figure_plan.md`: current planned model-wise figure structure.
+- `reports/report_figures/figure1_...` through `figure10_...`: legacy figure
+  outputs from the previous GB3/all6 structure; regenerate after the revised
+  model-wise tracks are frozen.
 - `reports/report_figures/figure_captions.md`: caption source text.
 - `reports/eeg_pd_figures_methods.docx`: Word draft for report editing.
 - `reports/document_editing_handoff.md`: handoff file for continuing report editing.
