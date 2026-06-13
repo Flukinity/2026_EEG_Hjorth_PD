@@ -213,13 +213,18 @@ dataset condition.
   (`max_abs_diff=0.000e+00`). The smoke exposed a repeated 0-2 Hz filter
   float32 overflow warning that needs inspection before formal rebuild. Its
   one-subject QC retention pattern is not scientifically interpretable.
+- Added `scripts/diagnose_feature_filter_overflow.py`. On three real
+  recordings and 0-10 Hz 2-Hz bins, direct-form Cheby2/filtfilt had nonfinite
+  values and float32 overflow risk only in 0-2 Hz (`worst_direct_abs_max`
+  about `5.44e306`), while equivalent SOS filtering had no nonfinite rows and
+  `worst_sos_abs_max` about `368.65`.
 
 ## Next Actions
 
-1. Inspect the 0-2 Hz Chebyshev feature-filter overflow warning seen in the
-   real-payload smoke without changing feature definitions unless approved.
-2. Commit the current aligned Python/QC/Julia smoke scaffold before larger
-   preprocessing rewrites.
+1. Decide whether to switch the Cheby2 feature-filter implementation from
+   direct-form `filtfilt` to numerically stable SOS `sosfiltfilt`; this changes
+   generated feature values and needs explicit approval.
+2. Commit the current filter-overflow diagnostic artifacts.
 3. Run formal feature DB rebuild commands for the accepted train-fitted
    payloads with `--artifact-qc-mode robust_window_qc_standard`; do not use
    held-out test for QC threshold/scaler/feature/model decisions.

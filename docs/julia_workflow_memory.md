@@ -133,6 +133,11 @@ Current environment note:
   path emitted an overflow warning when cast to float32. This did not break
   Python/Julia parity, but should be inspected before formal rebuilds rather
   than silently treated as harmless.
+- Follow-up diagnostic showed the warning is specific to direct-form
+  Cheby2/filtfilt in the 0-2 Hz bank: direct-form filtering produced nonfinite
+  values and float32 overflow risk, while equivalent SOS filtering did not.
+  No implementation switch has been made yet because generated feature values
+  would change.
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 

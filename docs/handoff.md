@@ -121,6 +121,12 @@ Completed recently:
 - Real-payload smoke caution: the 0-2 Hz feature-filter path emitted a
   float32 overflow warning. Treat this as a pre-formal-rebuild inspection item,
   not as permission to change feature definitions silently.
+- Filter-overflow diagnostic was run with
+  `scripts/diagnose_feature_filter_overflow.py`. Direct-form Cheby2/filtfilt
+  produced nonfinite values and float32 overflow risk in 0-2 Hz on all three
+  checked real recordings; equivalent SOS filtering did not. This supports an
+  SOS implementation change, but that still needs explicit approval because it
+  changes generated feature values.
 
 In progress / exploratory only after no-drop policy reset:
 
@@ -134,10 +140,9 @@ If the user says "진행시켜", next session should:
 
 1. Read `reports/next_week_scaling_to_training_runbook.md`.
 2. Review `reports/payload_outlier_audit_trainfit/outlier_audit_summary.md`.
-3. Inspect the 0-2 Hz feature-filter overflow warning from the real-payload
-   smoke; do not change filter/feature behavior without approval.
-4. Commit the current aligned Python/QC/Julia smoke scaffold before any larger
-   rewrite.
+3. Decide whether to switch the Cheby2 feature-filter implementation to SOS
+   `sosfiltfilt`; do not change filter/feature behavior without approval.
+4. Commit current diagnostic artifacts if not already committed.
 5. Run formal feature DB rebuild commands with
    `--artifact-qc-mode robust_window_qc_standard`; retain
    minimal, mild, and strict QC branches as sensitivity/diagnostic artifacts
