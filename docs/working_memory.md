@@ -223,17 +223,23 @@ dataset condition.
   remains Cheby2/order=4/rs=40; only the numerical implementation changed.
   Real-payload Python/Julia backend smoke passed after the switch with no
   feature-filter overflow warning and `max_abs_diff=0.000e+00`.
+- Formal primary-QC SOS feature DB rebuilds completed for four train-fitted
+  payloads: paper/global, paper/channel, expanded/global, expanded/channel.
+  Output feature DBs are in `data/processed/*primaryqc_sos.pkl`; QC reports are
+  under `reports/qc/` and are large (~1.2GB, not committed). Retention summary
+  saved to `reports/preprocessing_audit/primaryqc_sos_feature_db_retention_summary.*`.
+  Some configs have zero retained windows for some subjects, especially
+  expanded longer-window configs, so run retention-aware train-CV/selection
+  checks before model training.
 
 ## Next Actions
 
-1. Commit the SOS feature-filter implementation and post-switch smoke record.
-2. Run formal feature DB rebuild commands for the accepted train-fitted
-   payloads with `--artifact-qc-mode robust_window_qc_standard`; do not use
-   held-out test for QC threshold/scaler/feature/model decisions.
-3. Run train-CV-only retention/stability diagnostics for the primary QC branch
+1. Commit the feature rebuild retention summary and memory update; do not
+   commit `reports/qc/` unless explicitly requested.
+2. Run train-CV-only retention/stability diagnostics for the primary QC branch
    and optional minimal/mild/strict sensitivity branches, then re-run alignment
    checks before formal model-wise train-CV.
-4. Start formal model-wise train-CV only after preprocessing artifact paths are
+3. Start formal model-wise train-CV only after preprocessing artifact paths are
    recorded and checked.
 
 ## Constraints To Remember

@@ -130,6 +130,14 @@ Completed recently:
   `sosfiltfilt` with the same Cheby2/order/rs/band settings. Real-payload
   Python/Julia backend smoke passed after the switch with no feature-filter
   overflow warning.
+- Formal feature DB rebuilds completed for train-fitted primary-QC SOS
+  artifacts: paper/global, paper/channel, expanded/global, and expanded/channel.
+  Feature DBs are in `data/processed/*primaryqc_sos.pkl`; QC reports are under
+  `reports/qc/` and are large (~1.2GB, not committed by default). Retention
+  summary is in
+  `reports/preprocessing_audit/primaryqc_sos_feature_db_retention_summary.md`.
+  Some configs have zero retained windows for some subjects, so do
+  retention-aware train-CV checks before training.
 
 In progress / exploratory only after no-drop policy reset:
 
@@ -143,14 +151,11 @@ If the user says "진행시켜", next session should:
 
 1. Read `reports/next_week_scaling_to_training_runbook.md`.
 2. Review `reports/payload_outlier_audit_trainfit/outlier_audit_summary.md`.
-3. Commit current SOS implementation artifacts if not already committed.
-4. Run formal feature DB rebuild commands with
-   `--artifact-qc-mode robust_window_qc_standard`; retain
-   minimal, mild, and strict QC branches as sensitivity/diagnostic artifacts
-   only if compute permits.
-5. Run retention/stability diagnostics using train-CV only, with held-out test
+3. Review the primary-QC SOS retention summary and decide how to handle configs
+   with zero retained windows during train-CV selection.
+4. Run retention/stability diagnostics using train-CV only, with held-out test
    still blind.
-6. Rerun alignment checks, then start formal model-wise train-CV only after the
+5. Rerun alignment checks, then start formal model-wise train-CV only after the
    preprocessing artifact paths are recorded.
 
 Do not:
