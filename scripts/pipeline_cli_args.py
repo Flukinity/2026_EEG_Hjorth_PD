@@ -275,6 +275,18 @@ def parse_build_unified_features_args() -> argparse.Namespace:
     parser.add_argument("--max-configs", type=int, default=None, help="Smoke-test limit; do not use for formal builds.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned build settings without writing feature DBs.")
     parser.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing output feature DB.")
+    parser.add_argument(
+        "--hjorth-backend",
+        choices=["python", "julia"],
+        default="python",
+        help="Backend for window-level Hjorth extraction. Julia is experimental and must pass parity checks.",
+    )
+    parser.add_argument(
+        "--julia-work-dir",
+        type=Path,
+        default=Path("/private/tmp/eeg_hjorth_julia_backend"),
+        help="Temporary directory used when --hjorth-backend=julia.",
+    )
     return parser.parse_args()
 
 

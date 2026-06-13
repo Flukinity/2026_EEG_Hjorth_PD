@@ -3,6 +3,8 @@ from __future__ import annotations
 import gc
 import json
 import pickle
+import shutil
+import subprocess
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -207,7 +209,22 @@ def segment_hjorth(
     window_sec: float,
     step_sec: float,
     retained_mask: np.ndarray | None = None,
+    backend: str = "python",
+    julia_work_dir: Path | None = None,
+    julia_prefix: str = "subject",
 ) -> np.ndarray:
+    if backend == "julia":
+        return segment_hjorth_julia(
+            filtered,
+            fs=fs,
+            window_sec=window_sec,
+            step_sec=step_sec,
+            retained_mask=retained_mask,
+            work_dir=julia_work_dir or Path("/private/tmp/eeg_hjorth_julia_backend"),
+            prefix=julia_prefix,
+        )
+    if backend != "python":
+        raise ValueError(f"Unknown Hjorth backend: {backend}")
     window_size = int(round(window_sec * fs))
     features = []
     starts = window_starts(filtered.shape[1], fs=fs, window_sec=window_sec, step_sec=step_sec)
@@ -223,6 +240,56 @@ def segment_hjorth(
     return np.asarray(features, dtype=np.float32)
 
 
+def segment_hjorth_julia(
+    filtered: np.ndarray,
+    *,
+    fs: int,
+    window_sec: float,
+    step_sec: float,
+    retained_mask: np.ndarray | None,
+    work_dir: Path,
+    prefix: str,
+) -> np.ndarray:
+    starts = window_starts(filtered.shape[1], fs=fs, window_sec=window_sec, step_sec=step_sec)
+    if retained_mask is not None and len(retained_mask) != len(starts):
+        raise ValueError(f"retained_mask length {len(retained_mask)} does not match window count {len(starts)}")
+    if not starts:
+        return np.zeros((0, filtered.shape[0] * 3), dtype=np.float32)
+
+    julia = shutil.which("julia")
+    if julia is None:
+        raise RuntimeError("Hjorth backend 'julia' requested, but julia is not on PATH")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    safe_prefix = "".join(ch if ch.isalnum() or ch in {"-", "_"} else "_" for ch in prefix)
+    input_csv = work_dir / f"{safe_prefix}_input.csv"
+    output_csv = work_dir / f"{safe_prefix}_features.csv"
+    np.savetxt(input_csv, np.asarray(filtered, dtype=np.float64), delimiter=",")
+    subprocess.run(
+        [
+            julia,
+            "--startup-file=no",
+            str(PROJECT_ROOT / "julia" / "hjorth_features.jl"),
+            "--input-csv",
+            str(input_csv),
+            "--output-csv",
+            str(output_csv),
+            "--fs",
+            str(fs),
+            "--window-samples",
+            str(int(round(window_sec * fs))),
+            "--step-samples",
+            str(int(round(step_sec * fs))),
+        ],
+        check=True,
+    )
+    features = np.loadtxt(output_csv, delimiter=",")
+    if features.ndim == 1:
+        features = features.reshape(1, -1)
+    if retained_mask is not None:
+        features = features[np.asarray(retained_mask, dtype=bool)]
+    return np.asarray(features, dtype=np.float32)
+
+
 def build_split_features(
     subjects: list[np.ndarray],
     *,
@@ -230,6 +297,9 @@ def build_split_features(
     bands: list[tuple[int, int]],
     configs: list[tuple[float, float, str]],
     retained_masks: dict[str, list[np.ndarray]] | None = None,
+    hjorth_backend: str = "python",
+    julia_work_dir: Path | None = None,
+    split_name: str = "split",
 ) -> dict[str, list[list[np.ndarray]]]:
     chunks = {key: [[] for _ in subjects] for _, _, key in configs}
     for band_idx, (low, high) in enumerate(bands, start=1):
@@ -239,7 +309,16 @@ def build_split_features(
             for window, step, key in configs:
                 mask = retained_masks[key][subject_idx] if retained_masks is not None else None
                 chunks[key][subject_idx].append(
-                    segment_hjorth(filtered, fs=fs, window_sec=window, step_sec=step, retained_mask=mask)
+                    segment_hjorth(
+                        filtered,
+                        fs=fs,
+                        window_sec=window,
+                        step_sec=step,
+                        retained_mask=mask,
+                        backend=hjorth_backend,
+                        julia_work_dir=julia_work_dir,
+                        julia_prefix=f"{split_name}_sub{subject_idx:03d}_band{band_idx:02d}_{key}",
+                    )
                 )
     return chunks
 
@@ -275,6 +354,7 @@ def main() -> None:
     print(f"Train subjects: {len(x_train)}, Test subjects: {len(x_test)}")
     print(f"Channels: {len(payload['common_channels'])}, Bands: {len(bands)}, Configs: {len(configs)}")
     print(f"Artifact QC mode: {args.artifact_qc_mode}")
+    print(f"Hjorth backend: {args.hjorth_backend}")
     if args.dry_run:
         print("Dry run: no feature DB or QC report files will be written.")
         return
@@ -301,6 +381,11 @@ def main() -> None:
         )
 
     db = {"common_channels": list(payload["common_channels"])}
+    db["hjorth_backend"] = {
+        "backend": args.hjorth_backend,
+        "julia_work_dir": str(args.julia_work_dir) if args.hjorth_backend == "julia" else None,
+        "status": "experimental" if args.hjorth_backend == "julia" else "reference",
+    }
     if args.artifact_qc_mode != "off":
         db["artifact_qc"] = {
             "mode": args.artifact_qc_mode,
@@ -309,7 +394,16 @@ def main() -> None:
             "heldout_excluded_from_fit": True,
         }
     print("\nBuilding train features...")
-    train_chunks = build_split_features(x_train, fs=fs, bands=bands, configs=configs, retained_masks=train_masks)
+    train_chunks = build_split_features(
+        x_train,
+        fs=fs,
+        bands=bands,
+        configs=configs,
+        retained_masks=train_masks,
+        hjorth_backend=args.hjorth_backend,
+        julia_work_dir=args.julia_work_dir / args.tag / "train" if args.hjorth_backend == "julia" else None,
+        split_name="train",
+    )
     train_features = concat_chunks(train_chunks)
     del train_chunks
     payload.pop("X_train", None)
@@ -318,7 +412,16 @@ def main() -> None:
     gc.collect()
 
     print("\nBuilding test features...")
-    test_chunks = build_split_features(x_test, fs=fs, bands=bands, configs=configs, retained_masks=test_masks)
+    test_chunks = build_split_features(
+        x_test,
+        fs=fs,
+        bands=bands,
+        configs=configs,
+        retained_masks=test_masks,
+        hjorth_backend=args.hjorth_backend,
+        julia_work_dir=args.julia_work_dir / args.tag / "test" if args.hjorth_backend == "julia" else None,
+        split_name="test",
+    )
     test_features = concat_chunks(test_chunks)
     del test_chunks
     payload.pop("X_test", None)

@@ -106,6 +106,9 @@ Completed recently:
   Hjorth parity passed with max absolute difference `1.110e-15`.
 - Real-recording Julia/Python Hjorth smoke passed on
   `data/interim/raw/PD1811.vhdr` with max absolute difference `6.548e-11`.
+- Feature builder now supports experimental `--hjorth-backend julia`.
+  Tiny synthetic feature DB smoke matched Python backend exactly
+  (`max_abs_diff=0.000e+00`).
 
 In progress / exploratory only after no-drop policy reset:
 

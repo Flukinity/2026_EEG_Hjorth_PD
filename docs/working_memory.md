@@ -200,6 +200,10 @@ dataset condition.
 - Added and ran `scripts/check_julia_real_recording_smoke.py` on
   `data/interim/raw/PD1811.vhdr`: 8 channels, 5000 samples, fs=500,
   feature shape `(17, 24)`, max absolute difference `6.548e-11`.
+- Added experimental `--hjorth-backend julia` to
+  `scripts/build_unified_features_from_payload.py`. Tiny feature-builder smoke
+  showed Python backend and Julia backend feature DB arrays matched exactly
+  (`max_abs_diff=0.000e+00`).
 
 ## Next Actions
 

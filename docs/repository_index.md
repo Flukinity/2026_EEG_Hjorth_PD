@@ -28,6 +28,8 @@ only and does not define experiment behavior.
   payload builder.
 - `scripts/build_unified_features_from_payload.py`: feature DB builder; use
   `--artifact-qc-mode robust_window_qc_standard` for primary artifact-QC builds.
+  It also supports experimental `--hjorth-backend julia` after Python/Julia
+  parity checks.
 - `scripts/run_model_wise_no_drop_grid.py`: model-wise native-importance path.
 - `scripts/run_model_wise_feature_grid.py`: all-feature path for KNN/GNB.
 - `scripts/diagnose_scaling_protocols.py`: scaling diagnostics.

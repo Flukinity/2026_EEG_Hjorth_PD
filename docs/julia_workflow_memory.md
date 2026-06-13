@@ -95,6 +95,12 @@ Before using Julia output for real experiments:
   - writes a small channel-by-sample CSV slice;
   - runs the Julia Hjorth prototype;
   - compares output to the Python Hjorth reference.
+- `scripts/build_unified_features_from_payload.py --hjorth-backend julia`
+  - experimental feature-builder integration;
+  - Python still handles payload loading, filtering, QC masks, feature DB
+    assembly, and pickle output;
+  - Julia computes window-level Hjorth rows for each filtered
+    subject/band/config slice.
 
 Current environment note:
 
@@ -107,6 +113,9 @@ Current environment note:
   channels=8, samples=5000, fs=500, shape=(17, 24),
   max_abs_diff=`6.548e-11`.
   Artifacts were written under `/private/tmp/eeg_hjorth_julia_real_smoke`.
+- Feature-builder backend smoke passed on a tiny synthetic payload:
+  Python backend and Julia backend produced identical feature DB arrays
+  (`max_abs_diff=0.000e+00`) for one config and two 2-Hz bands.
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 

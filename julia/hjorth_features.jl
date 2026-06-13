@@ -76,9 +76,32 @@ function diff_vector(values::AbstractVector{<:Real})::Vector{Float64}
     return out
 end
 
+function sanitize_value(value::Real)::Float64
+    x = Float64(value)
+    if isnan(x)
+        return 0.0
+    end
+    if x == Inf
+        return 1.0e6
+    end
+    if x == -Inf
+        return -1.0e6
+    end
+    return clamp(x, -1.0e6, 1.0e6)
+end
+
+function sanitized_vector(values::AbstractVector{<:Real})::Vector{Float64}
+    out = Vector{Float64}(undef, length(values))
+    @inbounds for i in eachindex(values)
+        out[i] = sanitize_value(values[i])
+    end
+    return out
+end
+
 function hjorth_channel(values::AbstractVector{<:Real}, cfg::HjorthConfig)::NTuple{3,Float64}
-    activity = variance_1d(values)
-    d1 = diff_vector(values)
+    clean_values = sanitized_vector(values)
+    activity = variance_1d(clean_values)
+    d1 = diff_vector(clean_values)
     if cfg.derivative_scale_by_fs
         @inbounds for i in eachindex(d1)
             d1[i] *= cfg.fs
@@ -153,4 +176,3 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     main()
 end
-
