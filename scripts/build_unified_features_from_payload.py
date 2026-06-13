@@ -108,6 +108,88 @@ def make_windows_for_qc(
     return np.asarray(windows, dtype=np.float32), pd.DataFrame(rows), counts
 
 
+def make_subject_windows_for_qc(
+    subject: np.ndarray,
+    *,
+    fs: int,
+    window_sec: float,
+    step_sec: float,
+    split: str,
+    subject_idx: int,
+    label: Any,
+    site_id: str,
+) -> tuple[np.ndarray, pd.DataFrame, int]:
+    window_size = int(round(window_sec * fs))
+    arr = np.asarray(subject, dtype=np.float32)
+    starts = window_starts(arr.shape[1], fs=fs, window_sec=window_sec, step_sec=step_sec)
+    windows: list[np.ndarray] = []
+    rows: list[dict[str, Any]] = []
+    for window_idx, start in enumerate(starts):
+        end = start + window_size
+        windows.append(arr[:, start:end])
+        rows.append(
+            {
+                "split": split,
+                "subject_index": subject_idx,
+                "subject_id": f"{split}_{subject_idx:03d}",
+                "label": label,
+                "site_id": site_id,
+                "window_index": window_idx,
+                "start_sample": start,
+                "end_sample": end,
+                "start_time_sec": start / fs,
+                "end_time_sec": end / fs,
+            }
+        )
+    if not windows:
+        return np.zeros((0, arr.shape[0], window_size), dtype=np.float32), pd.DataFrame(rows), 0
+    return np.asarray(windows, dtype=np.float32), pd.DataFrame(rows), len(starts)
+
+
+def concat_score_chunks(chunks: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
+    if not chunks:
+        return {}
+    out: dict[str, np.ndarray] = {}
+    for name in chunks[0]:
+        out[name] = np.concatenate([chunk[name] for chunk in chunks], axis=0)
+    return out
+
+
+def score_subjects_for_qc(
+    qc: ArtifactQC,
+    subjects: list[np.ndarray],
+    *,
+    fs: int,
+    window_sec: float,
+    step_sec: float,
+    split: str,
+    labels: list[Any] | np.ndarray | None,
+    site_id: str,
+) -> tuple[dict[str, np.ndarray], pd.DataFrame, list[int]]:
+    score_chunks: list[dict[str, np.ndarray]] = []
+    meta_chunks: list[pd.DataFrame] = []
+    counts: list[int] = []
+    for subject_idx, subject in enumerate(subjects):
+        label = labels[subject_idx] if labels is not None and subject_idx < len(labels) else ""
+        windows, meta, count = make_subject_windows_for_qc(
+            subject,
+            fs=fs,
+            window_sec=window_sec,
+            step_sec=step_sec,
+            split=split,
+            subject_idx=subject_idx,
+            label=label,
+            site_id=site_id,
+        )
+        counts.append(count)
+        meta_chunks.append(meta)
+        if count:
+            score_chunks.append(qc.score(windows))
+        del windows
+    meta_df = pd.concat(meta_chunks, ignore_index=True) if meta_chunks else pd.DataFrame()
+    return concat_score_chunks(score_chunks), meta_df, counts
+
+
 def split_retained_by_subject(retained: np.ndarray, counts: list[int]) -> list[np.ndarray]:
     masks = []
     offset = 0
@@ -165,7 +247,9 @@ def build_qc_masks(
     test_masks: dict[str, list[np.ndarray]] = {}
     for window, step, key in configs:
         print(f"  QC {key}: fit train, transform train/test", flush=True)
-        train_windows, train_meta, train_counts = make_windows_for_qc(
+        qc = ArtifactQC(qc_config_for_mode(mode))
+        train_scores, train_meta, train_counts = score_subjects_for_qc(
+            qc,
             train_subjects,
             fs=fs,
             window_sec=window,
@@ -174,7 +258,8 @@ def build_qc_masks(
             labels=y_train,
             site_id=train_site,
         )
-        test_windows, test_meta, test_counts = make_windows_for_qc(
+        test_scores, test_meta, test_counts = score_subjects_for_qc(
+            qc,
             test_subjects,
             fs=fs,
             window_sec=window,
@@ -183,9 +268,9 @@ def build_qc_masks(
             labels=y_test,
             site_id=test_site,
         )
-        qc = ArtifactQC(qc_config_for_mode(mode)).fit(train_windows, train_meta)
-        train_retained, train_scores, train_rejected = qc.transform(train_windows, train_meta)
-        test_retained, test_scores, test_rejected = qc.transform(test_windows, test_meta)
+        qc.fit_scores(train_scores, train_meta)
+        train_retained, train_score_df, train_rejected = qc.transform_scores(train_scores, train_meta)
+        test_retained, test_score_df, test_rejected = qc.transform_scores(test_scores, test_meta)
         train_masks[key] = split_retained_by_subject(train_retained, train_counts)
         test_masks[key] = split_retained_by_subject(test_retained, test_counts)
         write_qc_reports(
@@ -195,8 +280,8 @@ def build_qc_masks(
             mode=mode,
             qc=qc,
             split_reports={
-                "train": {"artifact_scores": train_scores, "rejected_windows": train_rejected},
-                "test": {"artifact_scores": test_scores, "rejected_windows": test_rejected},
+                "train": {"artifact_scores": train_score_df, "rejected_windows": train_rejected},
+                "test": {"artifact_scores": test_score_df, "rejected_windows": test_rejected},
             },
         )
     return train_masks, test_masks

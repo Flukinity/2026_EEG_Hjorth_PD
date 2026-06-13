@@ -83,6 +83,16 @@ class ArtifactQC:
             rows = metadata.to_dict("records") if isinstance(metadata, pd.DataFrame) else metadata
             assert_no_forbidden_fit_splits(rows, component="ArtifactQC")
         scores = self.score(windows)
+        return self.fit_scores(scores, metadata)
+
+    def fit_scores(
+        self,
+        scores: dict[str, np.ndarray],
+        metadata: pd.DataFrame | list[dict[str, Any]] | None = None,
+    ) -> "ArtifactQC":
+        if metadata is not None:
+            rows = metadata.to_dict("records") if isinstance(metadata, pd.DataFrame) else metadata
+            assert_no_forbidden_fit_splits(rows, component="ArtifactQC")
         self.thresholds_ = self._fit_thresholds(scores)
         self.fitted_ = True
         return self
@@ -141,6 +151,14 @@ class ArtifactQC:
     ) -> tuple[np.ndarray, pd.DataFrame, pd.DataFrame]:
         require_fitted(self.fitted_, component="ArtifactQC")
         scores = self.score(windows)
+        return self.transform_scores(scores, metadata)
+
+    def transform_scores(
+        self,
+        scores: dict[str, np.ndarray],
+        metadata: pd.DataFrame | None = None,
+    ) -> tuple[np.ndarray, pd.DataFrame, pd.DataFrame]:
+        require_fitted(self.fitted_, component="ArtifactQC")
         bad = np.asarray(scores["nan_or_inf_flag"], dtype=bool).copy()
         bad |= np.asarray(scores["flat_signal_flag"], dtype=bool)
         assert self.thresholds_ is not None
