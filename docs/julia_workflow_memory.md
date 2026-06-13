@@ -1,0 +1,113 @@
+# Julia Workflow Memory
+
+Purpose: project-local memory for using Julia in this EEG/Hjorth/GSP project
+without re-learning the same setup every session.
+
+This file supplements `AGENTS.md`, `docs/decisions.md`, and active reports. It
+does not define scientific policy.
+
+## Why Julia Is Being Considered
+
+- Immediate Hjorth pipeline: reduce RAM pressure during large continuous-signal
+  preprocessing and feature artifact generation.
+- Next project phase: graph signal processing from raw EEG may benefit from
+  Julia's numerical-array performance and graph/signal-processing ecosystem.
+- Python remains the orchestration, sklearn modeling, evaluation, and report
+  layer unless explicitly changed.
+
+## Current Recommendation
+
+1. Keep the current Python feature builder as the reference implementation.
+2. Add streaming/chunked Python improvements first when the goal is only RAM
+   reduction.
+3. Use Julia as a prototype artifact builder only after the Python output
+   contract is frozen.
+4. Promote Julia only if parity checks pass and peak RAM/runtime improve.
+
+## Scientific Boundaries
+
+Julia code must not change:
+
+- labels;
+- subject/site split logic;
+- filter settings;
+- artifact-QC policy;
+- train/test fitting boundaries;
+- Hjorth formulas;
+- feature layout order;
+- model selection logic;
+- metric definitions.
+
+If any of these would change, stop and ask the user.
+
+## Output Contract For Julia Prototypes
+
+Preferred Julia output should be Python-readable:
+
+- dense feature arrays per config/split/subject;
+- retained-window masks;
+- QC summaries as CSV/Arrow-compatible tables;
+- thresholds/scaler provenance as JSON;
+- layout metadata: bands, channels, Hjorth or GSP feature order, window/step
+  config, split labels, fit provenance.
+
+For compatibility with existing Python modeling scripts, a Python adapter may
+convert Julia artifacts into the existing `unified_features_cut_bands_*.pkl`
+contract.
+
+## Julia Performance Rules To Reuse
+
+- Put performance-critical code inside functions.
+- Avoid untyped globals.
+- Use concrete element types, usually `Float32` or `Float64`.
+- Preallocate output arrays when output size is known.
+- Process subject-by-subject or config-by-config instead of materializing all
+  intermediate windows.
+- Use views/in-place operations where safe.
+- Measure allocation as well as runtime.
+- Keep file I/O streaming-friendly.
+
+## Validation Checklist
+
+Before using Julia output for real experiments:
+
+1. Synthetic tiny payload parity check against Python.
+2. One real-subject smoke check.
+3. Compare retained-window counts.
+4. Compare feature matrix shapes.
+5. Compare feature layout order.
+6. Compare numeric values within a documented tolerance.
+7. Confirm no held-out test data were used for fit operations.
+8. Record config, seed, Julia version, package versions, and artifact paths.
+
+## Current Prototype Files
+
+- `julia/hjorth_features.jl`
+  - standard-library-only Hjorth feature prototype;
+  - reads a numeric CSV matrix with channels as rows and samples as columns;
+  - writes flattened `(channel, Hjorth)` feature rows.
+- `scripts/check_julia_hjorth_parity.py`
+  - creates a synthetic payload;
+  - runs the Julia script if `julia` is available;
+  - compares output to `eeg_pd_hjorth.features.compute_hjorth_params`.
+
+Current environment note:
+
+- Julia was installed via Homebrew cask on 2026-06-13.
+- Verified runtime: `julia version 1.12.6`.
+- Synthetic parity check passed:
+  `Julia/Python Hjorth parity OK: shape=(7, 12), max_abs_diff=1.110e-15`.
+- Parity artifacts were written under `/private/tmp/eeg_hjorth_julia_parity`.
+- Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
+  install, but Julia itself linked and ran successfully.
+
+## Useful References
+
+- Julia Performance Tips:
+  https://docs.julialang.org/en/v1/manual/performance-tips/
+- PythonCall / JuliaCall:
+  https://juliapy.github.io/PythonCall.jl/stable/
+- Arrow.jl:
+  https://arrow.apache.org/julia/dev/manual/
+- JLD2:
+  https://juliaio.github.io/JLD2.jl/stable/

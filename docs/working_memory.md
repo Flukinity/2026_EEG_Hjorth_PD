@@ -192,6 +192,11 @@ dataset condition.
 - Julia/Python bilingual preprocessing remains planning-only. Do not implement
   it until the current Python/QC scaffold is committed and parity criteria are
   explicit.
+- Added `docs/julia_workflow_memory.md` so future sessions can reuse the Julia
+  workflow boundaries and validation checklist without re-deriving them.
+- Installed Julia via Homebrew cask and verified `julia version 1.12.6`.
+  `scripts/check_julia_hjorth_parity.py` passed on synthetic data with
+  max absolute difference `1.110e-15` versus Python Hjorth reference.
 
 ## Next Actions
 

@@ -19,6 +19,8 @@ only and does not define experiment behavior.
 - `reports/preprocessing_audit/artifact_threshold_family_decision.md`:
   artifact-QC threshold rationale and candidate set.
 - `configs/preprocessing_hjorth_qc.yaml`: current preprocessing/QC config.
+- `docs/julia_workflow_memory.md`: project-local Julia/Python workflow memory
+  for future Hjorth/GSP artifact-builder work.
 
 ## Current Active Code Entry Points
 
@@ -30,6 +32,9 @@ only and does not define experiment behavior.
 - `scripts/run_model_wise_feature_grid.py`: all-feature path for KNN/GNB.
 - `scripts/diagnose_scaling_protocols.py`: scaling diagnostics.
 - `scripts/audit_payload_outliers.py`: payload outlier audit.
+- `scripts/check_julia_hjorth_parity.py`: synthetic Julia/Python Hjorth parity
+  check; skips if Julia is not installed.
+- `julia/hjorth_features.jl`: minimal standard-library Julia Hjorth prototype.
 
 ## Core Library Areas
 
@@ -64,4 +69,3 @@ smoke commands when pytest is unavailable.
 - `eeg_gsp_ad_pd_literature_pack.md`
 
 These are future GSP-extension references.
-

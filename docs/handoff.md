@@ -102,6 +102,8 @@ Completed recently:
 - Julia/Python bilingual preprocessing is planning-only. Do not rewrite the
   feature builder in Julia until the current Python state is committed and a
   parity-test contract is approved.
+- Julia runtime is installed (`julia version 1.12.6`). Synthetic Julia/Python
+  Hjorth parity passed with max absolute difference `1.110e-15`.
 
 In progress / exploratory only after no-drop policy reset:
 
