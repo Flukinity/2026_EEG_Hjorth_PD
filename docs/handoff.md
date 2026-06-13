@@ -138,6 +138,9 @@ Completed recently:
   `reports/preprocessing_audit/primaryqc_sos_feature_db_retention_summary.md`.
   Some configs have zero retained windows for some subjects, so do
   retention-aware train-CV checks before training.
+- Retention eligibility check found zero configs where all train/test subjects
+  retain at least one window. Do not start model training until the user
+  approves how to handle QC-failed subjects/configs.
 
 In progress / exploratory only after no-drop policy reset:
 
@@ -151,8 +154,9 @@ If the user says "진행시켜", next session should:
 
 1. Read `reports/next_week_scaling_to_training_runbook.md`.
 2. Review `reports/payload_outlier_audit_trainfit/outlier_audit_summary.md`.
-3. Review the primary-QC SOS retention summary and decide how to handle configs
-   with zero retained windows during train-CV selection.
+3. User decision needed: handle subjects/configs with zero retained windows
+   after `robust_window_qc_standard` (subject exclusion, looser QC rebuild, or
+   standard-QC-as-sensitivity).
 4. Run retention/stability diagnostics using train-CV only, with held-out test
    still blind.
 5. Rerun alignment checks, then start formal model-wise train-CV only after the

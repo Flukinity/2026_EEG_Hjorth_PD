@@ -231,16 +231,21 @@ dataset condition.
   Some configs have zero retained windows for some subjects, especially
   expanded longer-window configs, so run retention-aware train-CV/selection
   checks before model training.
+- Retention eligibility check found no config in any of the four feature DBs
+  where every train/test subject has at least one retained window. This creates
+  a human-controlled preprocessing/evaluation decision: define QC-failed
+  subject handling, loosen/sensitize QC, or use a no-extra-QC primary branch.
+  Do not start model training until the user approves the handling rule.
 
 ## Next Actions
 
 1. Commit the feature rebuild retention summary and memory update; do not
    commit `reports/qc/` unless explicitly requested.
-2. Run train-CV-only retention/stability diagnostics for the primary QC branch
-   and optional minimal/mild/strict sensitivity branches, then re-run alignment
-   checks before formal model-wise train-CV.
-3. Start formal model-wise train-CV only after preprocessing artifact paths are
-   recorded and checked.
+2. Ask the user to choose the QC-failed subject handling policy before model
+   training. Options include pre-specified subject exclusion, loosening QC and
+   rebuilding, or making standard QC sensitivity-only.
+3. After approval, run train-CV-only retention/stability diagnostics and re-run
+   alignment checks before formal model-wise train-CV.
 
 ## Constraints To Remember
 
