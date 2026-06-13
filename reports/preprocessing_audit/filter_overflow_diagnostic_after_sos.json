@@ -1,0 +1,10 @@
+{
+  "output_csv": "reports/preprocessing_audit/filter_overflow_diagnostic_after_sos.csv",
+  "n_rows": 15,
+  "direct_overflow_risk_rows": 3,
+  "sos_overflow_risk_rows": 0,
+  "direct_nonfinite_rows": 3,
+  "sos_nonfinite_rows": 0,
+  "worst_direct_abs_max": 5.442990986166272e+306,
+  "worst_sos_abs_max": 368.6482523782977
+}

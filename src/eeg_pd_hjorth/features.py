@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 import numpy as np
-from scipy.signal import cheby2, filtfilt
+from scipy.signal import cheby2, sosfiltfilt
 
 
 def cheby2_bandpass_filter(
@@ -15,15 +15,20 @@ def cheby2_bandpass_filter(
     rs: float = 40,
     order: int = 4,
 ) -> np.ndarray:
-    """Apply the causal Chebyshev type-II bandpass used in the paper."""
+    """Apply the zero-phase Chebyshev type-II bandpass used in the paper.
+
+    The filter is evaluated as second-order sections for numeric stability.
+    This preserves the Cheby2/order/stopband specification while avoiding the
+    direct-form overflow observed in the 0-2 Hz feature bank.
+    """
 
     nyquist = 0.5 * fs
     low = max(0.01, lowcut) / nyquist
     high = min(nyquist - 0.1, highcut) / nyquist
     if not 0 < low < high < 1:
         raise ValueError(f"Invalid bandpass range: {lowcut}-{highcut}Hz for fs={fs}")
-    b, a = cheby2(order, rs, [low, high], btype="band")
-    return filtfilt(b, a, data, axis=-1)
+    sos = cheby2(order, rs, [low, high], btype="band", output="sos")
+    return sosfiltfilt(sos, data, axis=-1)
 
 
 def compute_hjorth_params(

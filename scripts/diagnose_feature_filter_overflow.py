@@ -12,7 +12,6 @@ from script_bootstrap import add_project_paths
 
 add_project_paths(__file__)
 
-from eeg_pd_hjorth.features import cheby2_bandpass_filter
 from eeg_pd_hjorth.raw_readers import normalize_channel_name, read_recording
 
 
@@ -57,6 +56,22 @@ def stable_sos_filter(data: np.ndarray, lowcut: float, highcut: float, fs: int, 
     high = min(nyquist - 0.1, highcut) / nyquist
     sos = cheby2(order, rs, [low, high], btype="band", output="sos")
     return sosfiltfilt(sos, data, axis=-1)
+
+
+def legacy_direct_filter(
+    data: np.ndarray,
+    lowcut: float,
+    highcut: float,
+    fs: int,
+    *,
+    rs: float = 40,
+    order: int = 4,
+) -> np.ndarray:
+    nyquist = 0.5 * fs
+    low = max(0.01, lowcut) / nyquist
+    high = min(nyquist - 0.1, highcut) / nyquist
+    b, a = cheby2(order, rs, [low, high], btype="band")
+    return filtfilt(b, a, data, axis=-1)
 
 
 def summarize_values(arr: np.ndarray) -> dict[str, float | int | bool]:
@@ -125,7 +140,7 @@ def main() -> int:
             }
             row_base.update(ba_coeff_summary(low, high, int(fs)))
 
-            direct = cheby2_bandpass_filter(data, low, high, int(fs))
+            direct = legacy_direct_filter(data, low, high, int(fs))
             direct_summary = {f"direct_{key}": value for key, value in summarize_values(direct).items()}
             sos = stable_sos_filter(data, low, high, int(fs))
             sos_summary = {f"sos_{key}": value for key, value in summarize_values(sos).items()}

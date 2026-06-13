@@ -13,7 +13,7 @@ class BandpassFilterConfig:
     low_cut_hz: float = 0.3
     high_cut_hz: float = 30.0
     fs: int = 500
-    filter_type: str = "cheby2_filtfilt"
+    filter_type: str = "cheby2_sosfiltfilt"
     order: int = 4
     rs: float = 40.0
     phase_mode: str = "zero_phase"

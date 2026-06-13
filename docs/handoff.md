@@ -124,9 +124,12 @@ Completed recently:
 - Filter-overflow diagnostic was run with
   `scripts/diagnose_feature_filter_overflow.py`. Direct-form Cheby2/filtfilt
   produced nonfinite values and float32 overflow risk in 0-2 Hz on all three
-  checked real recordings; equivalent SOS filtering did not. This supports an
-  SOS implementation change, but that still needs explicit approval because it
-  changes generated feature values.
+  checked real recordings; equivalent SOS filtering did not. This supported
+  the now-approved SOS implementation change.
+- User approved SOS implementation. `cheby2_bandpass_filter()` now uses
+  `sosfiltfilt` with the same Cheby2/order/rs/band settings. Real-payload
+  Python/Julia backend smoke passed after the switch with no feature-filter
+  overflow warning.
 
 In progress / exploratory only after no-drop policy reset:
 
@@ -140,16 +143,14 @@ If the user says "진행시켜", next session should:
 
 1. Read `reports/next_week_scaling_to_training_runbook.md`.
 2. Review `reports/payload_outlier_audit_trainfit/outlier_audit_summary.md`.
-3. Decide whether to switch the Cheby2 feature-filter implementation to SOS
-   `sosfiltfilt`; do not change filter/feature behavior without approval.
-4. Commit current diagnostic artifacts if not already committed.
-5. Run formal feature DB rebuild commands with
+3. Commit current SOS implementation artifacts if not already committed.
+4. Run formal feature DB rebuild commands with
    `--artifact-qc-mode robust_window_qc_standard`; retain
    minimal, mild, and strict QC branches as sensitivity/diagnostic artifacts
    only if compute permits.
-6. Run retention/stability diagnostics using train-CV only, with held-out test
+5. Run retention/stability diagnostics using train-CV only, with held-out test
    still blind.
-7. Rerun alignment checks, then start formal model-wise train-CV only after the
+6. Rerun alignment checks, then start formal model-wise train-CV only after the
    preprocessing artifact paths are recorded.
 
 Do not:

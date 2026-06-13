@@ -218,20 +218,22 @@ dataset condition.
   values and float32 overflow risk only in 0-2 Hz (`worst_direct_abs_max`
   about `5.44e306`), while equivalent SOS filtering had no nonfinite rows and
   `worst_sos_abs_max` about `368.65`.
+- User approved switching the Cheby2 feature-filter implementation from
+  direct-form `filtfilt` to SOS `sosfiltfilt`. The filter specification
+  remains Cheby2/order=4/rs=40; only the numerical implementation changed.
+  Real-payload Python/Julia backend smoke passed after the switch with no
+  feature-filter overflow warning and `max_abs_diff=0.000e+00`.
 
 ## Next Actions
 
-1. Decide whether to switch the Cheby2 feature-filter implementation from
-   direct-form `filtfilt` to numerically stable SOS `sosfiltfilt`; this changes
-   generated feature values and needs explicit approval.
-2. Commit the current filter-overflow diagnostic artifacts.
-3. Run formal feature DB rebuild commands for the accepted train-fitted
+1. Commit the SOS feature-filter implementation and post-switch smoke record.
+2. Run formal feature DB rebuild commands for the accepted train-fitted
    payloads with `--artifact-qc-mode robust_window_qc_standard`; do not use
    held-out test for QC threshold/scaler/feature/model decisions.
-4. Run train-CV-only retention/stability diagnostics for the primary QC branch
+3. Run train-CV-only retention/stability diagnostics for the primary QC branch
    and optional minimal/mild/strict sensitivity branches, then re-run alignment
    checks before formal model-wise train-CV.
-5. Start formal model-wise train-CV only after preprocessing artifact paths are
+4. Start formal model-wise train-CV only after preprocessing artifact paths are
    recorded and checked.
 
 ## Constraints To Remember

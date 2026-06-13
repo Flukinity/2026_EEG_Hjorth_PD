@@ -136,8 +136,10 @@ Current environment note:
 - Follow-up diagnostic showed the warning is specific to direct-form
   Cheby2/filtfilt in the 0-2 Hz bank: direct-form filtering produced nonfinite
   values and float32 overflow risk, while equivalent SOS filtering did not.
-  No implementation switch has been made yet because generated feature values
-  would change.
+- User approved the SOS implementation switch. After changing
+  `cheby2_bandpass_filter()` to `sosfiltfilt`, real-payload backend smoke
+  passed with no feature-filter overflow warning and Python/Julia Hjorth
+  backends still matched exactly (`max_abs_diff=0.000e+00`).
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 
