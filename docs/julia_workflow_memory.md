@@ -116,6 +116,11 @@ Current environment note:
 - Feature-builder backend smoke passed on a tiny synthetic payload:
   Python backend and Julia backend produced identical feature DB arrays
   (`max_abs_diff=0.000e+00`) for one config and two 2-Hz bands.
+- Feature-builder backend smoke with primary artifact QC also passed:
+  `--artifact-qc-mode robust_window_qc_standard` plus Python/Julia Hjorth
+  backends produced identical retained feature DB arrays and matching
+  rejected-window reports (`max_abs_diff=0.000e+00`) on the tiny synthetic
+  payload.
 - Homebrew emitted a `pkgconf`/`pkg-config` link conflict warning during
   install, but Julia itself linked and ran successfully.
 

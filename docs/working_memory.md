@@ -204,6 +204,9 @@ dataset condition.
   `scripts/build_unified_features_from_payload.py`. Tiny feature-builder smoke
   showed Python backend and Julia backend feature DB arrays matched exactly
   (`max_abs_diff=0.000e+00`).
+- Tiny feature-builder smoke with `robust_window_qc_standard` also passed:
+  Python and Julia Hjorth backends matched exactly after QC retained-window
+  masking, and rejected-window reports matched.
 
 ## Next Actions
 

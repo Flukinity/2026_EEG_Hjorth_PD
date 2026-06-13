@@ -109,6 +109,9 @@ Completed recently:
 - Feature builder now supports experimental `--hjorth-backend julia`.
   Tiny synthetic feature DB smoke matched Python backend exactly
   (`max_abs_diff=0.000e+00`).
+- QC-inclusive backend smoke also passed with
+  `--artifact-qc-mode robust_window_qc_standard`; Python and Julia backends
+  matched after retained-window masking.
 
 In progress / exploratory only after no-drop policy reset:
 
