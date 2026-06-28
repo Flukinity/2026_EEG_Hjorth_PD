@@ -11,15 +11,15 @@ pause before training and update the execution plan.
 
 ## Primary Dataset Conditions
 
-Status after scaling diagnostics:
+Status after scaling diagnostics and QC-retention stop-rule review:
 
 - The payloads and feature DBs listed below are existing site-wise-scaled
   artifacts. They are retained as transductive sensitivity/provenance inputs,
   not formal primary inputs.
-- Formal primary model-wise runs require new train-fitted robust-scaling
-  payloads and feature DBs built from unscaled filtered signals.
-- Do not start formal model-wise train-CV until the train-fitted artifact paths
-  are created and recorded here.
+- Formal primary model-wise runs require train-fitted robust-scaling payloads
+  and QC-retention-feasible feature DBs built from those payloads.
+- Do not start formal model-wise train-CV until the script-alignment checklist
+  passes and the user confirms restart.
 - Train-fitted payload builder:
   `scripts/rebuild_trainfit_scaling_payload.py`.
   - Supports `--dataset original|expanded`.
@@ -35,43 +35,51 @@ Status after scaling diagnostics:
     rebuild;
   - use this to check whether microvolt unit alignment plus fixed filtering
     leaves severe residual site shift before formal feature extraction.
-- Primary artifact-QC branch:
-  - `robust_window_qc_standard`;
-  - implemented in `scripts/build_unified_features_from_payload.py` via
-    `--artifact-qc-mode robust_window_qc_standard`;
+- Artifact-QC branch selection:
+  - use the pre-specified retention ladder, not classifier performance:
+    `robust_window_qc_standard` -> `robust_window_qc_mild` ->
+    `robust_window_qc_retention_rescue` -> `minimal_no_extra_rejection`;
   - thresholds are fitted on train windows only and applied unchanged to train
     and held-out test windows;
   - the same retained-window mask is applied across all 2-Hz bands for the same
-    window/step config.
+    window/step config;
+  - current stop-rule result: paper/original uses mild QC; expanded uses
+    retention-rescue QC after label-blind catastrophic QC-failed exclusion.
 
 1. `original`
    - Current transductive/site-wise payload:
      `data/processed/paper_raw_standardized_data_0p3_30.pkl`
    - Current transductive/site-wise features:
      `data/processed/unified_features_cut_bands_0p3_30hz_0_30hz.pkl`
-   - Required primary payload: TBD, train-fitted robust scaling.
-   - Required primary features: TBD, built from the train-fitted payload with
-     `--artifact-qc-mode robust_window_qc_standard`.
    - Candidate train-fitted payload paths:
      - `data/processed/paper_raw_trainfit_global_0p3_30.pkl`
      - `data/processed/paper_raw_trainfit_channel_0p3_30.pkl`
+   - Current formal feature DBs:
+     - `data/processed/unified_features_cut_bands_paper_trainfit_global_0p3_30_0_30hz_mildqc_sos.pkl`
+     - `data/processed/unified_features_cut_bands_paper_trainfit_channel_0p3_30_0_30hz_mildqc_sos.pkl`
+   - Selected retention-feasible config for current formal rerun: `w20_s5`.
    - GNB/KNN feature settings:
-     `data/processed/modelwise_feature_settings_original_all_all.csv`
+     - `data/processed/modelwise_feature_settings_paper_global_qc_w20_s5_all_all.csv`
+     - `data/processed/modelwise_feature_settings_paper_channel_qc_w20_s5_all_all.csv`
 
 2. `expanded`
    - Current transductive/site-wise payload:
      `data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`
    - Current transductive/site-wise features:
      `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz.pkl`
-   - Required primary payload: TBD, train-fitted robust scaling after unit
-     alignment.
-   - Required primary features: TBD, built from the train-fitted payload with
-     `--artifact-qc-mode robust_window_qc_standard`.
    - Candidate train-fitted payload paths:
      - `data/processed/expanded_iowa_train_jim_test_raw_trainfit_global_0p3_30_uv_aligned.pkl`
      - `data/processed/expanded_iowa_train_jim_test_raw_trainfit_channel_0p3_30_uv_aligned.pkl`
+   - Current formal QC-failed-excluded payloads:
+     - `data/processed/expanded_iowa_train_jim_test_raw_trainfit_global_0p3_30_uv_aligned_qcfail_excluded.pkl`
+     - `data/processed/expanded_iowa_train_jim_test_raw_trainfit_channel_0p3_30_uv_aligned_qcfail_excluded.pkl`
+   - Current formal feature DBs:
+     - `data/processed/unified_features_cut_bands_expanded_trainfit_global_0p3_30_0_30hz_rescueqc_sos_qcfail_excluded.pkl`
+     - `data/processed/unified_features_cut_bands_expanded_trainfit_channel_0p3_30_0_30hz_rescueqc_sos_qcfail_excluded.pkl`
+   - Selected retention-feasible config for current formal rerun: `w20_s5`.
    - GNB/KNN feature settings:
-     `data/processed/modelwise_feature_settings_expanded_all_all.csv`
+     - `data/processed/modelwise_feature_settings_expanded_global_qc_w20_s5_all_all.csv`
+     - `data/processed/modelwise_feature_settings_expanded_channel_qc_w20_s5_all_all.csv`
 
 ## Model Groups By Runner
 
@@ -91,9 +99,9 @@ Models:
 - `CatBoost`
 
 This path uses the existing native feature-importance channel/band selection
-inside the no-channel-drop primary pipeline. Use `--windows auto` as the
-primary setting so each model performs the existing Step1 window/step search
-over every config in the feature DB before channel/band selection.
+inside the no-channel-drop primary pipeline. For the current QC-retention
+rerun, use the stop-rule-selected `w20_s5` config. Do not use `auto` until
+zero-window handling is integrated into the upstream window/step search.
 
 ### Explicit All-Feature Grid Path
 
@@ -105,8 +113,9 @@ Models:
 - `KNN`
 
 This path uses `channels=all` and `bands=all` for every available window/step
-config. It does not perform channel/band feature selection in the primary
-analysis.
+config in the active formal feature-setting CSV. For the current QC-retention
+rerun, that CSV is restricted to the stop-rule-selected `w20_s5` config. It
+does not perform channel/band feature selection in the primary analysis.
 
 ## Recommended Execution Order
 
@@ -167,9 +176,9 @@ Use these unless explicitly changed before running:
 - Seeds: start with seed 42; run seed stability only after provisional
   per-model winners are selected.
 - Native-compatible model grid:
-  - windows: `auto`
-    - `auto` means: do not override the Step1 config; run the existing
-      train-CV window/step search across all feature-DB configs.
+  - windows: `w20_s5` for the current QC-retention-feasible rerun.
+    - `auto` is retained only as a future option after the window/step search
+      can explicitly exclude zero-window-infeasible configs.
   - channel rules: `chcum60min10,chcum80min10,chelbowmin10`
     - cumulative-importance candidates provide bounded feature-set sizes;
     - elbow is retained as a data-driven diagnostic candidate;
@@ -181,7 +190,7 @@ Use these unless explicitly changed before running:
     - `bandk3`/`bandk4`: bounded compact top-k subband candidates;
     - `bandall`: no band selection baseline.
 - GNB/KNN all-feature grid:
-  - all 20 window/step configs from the feature DB;
+  - `w20_s5` only for the current QC-retention-feasible rerun;
   - all channels;
   - all bands.
 

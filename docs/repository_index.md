@@ -10,10 +10,25 @@ only and does not define experiment behavior.
 - `docs/decision_log.md`: formal human-controlled decision log.
 - `docs/handoff.md`: one-screen continuation handoff.
 - `docs/working_memory.md`: short current-session memory.
+- `docs/working_memory_library_2026_06_14.md`: archived long working-memory
+  history. Treat as a library/reference file, not active task state.
+- `docs/status_update_protocol.md`: when to update memory, status, decision,
+  experiment, and handoff files.
+- `docs/document_inventory.md`: classifies markdown files as active/tracked,
+  active-when-relevant, historical/provenance, library, or future-use.
 
-## Current Active Planning Documents
+## Current Final Package Documents
 
-- `reports/model_wise_execution_plan.md`: current model-wise execution order.
+- `reports/professor_report_final_results_methods.docx`: final Word report.
+- `reports/professor_report_final_results_methods.md`: Markdown report source.
+- `reports/final_report_eps/`: EPS files collected for reporting/submission.
+- `reports/final_test_results_table.csv`: consolidated held-out final-test
+  result table for the approved 16 per-model targets.
+- `reports/reference_paper_alignment_audit.md`: confirms the direct
+  Hjorth-PD-GBDT reference paper and citation alignment.
+- `reports/model_wise_execution_plan.md`: formal execution plan used during
+  the current project phase; keep for provenance, not as an instruction to
+  keep training.
 - `reports/pipeline_literature_alignment_check.md`: literature/policy alignment.
 - `reports/hpo_ensemble_search_space_policy.md`: HPO and ensemble policy.
 - `reports/preprocessing_audit/artifact_threshold_family_decision.md`:
@@ -23,6 +38,9 @@ only and does not define experiment behavior.
   for future Hjorth/GSP artifact-builder work.
 
 ## Current Active Code Entry Points
+
+The current report package is closed. Do not run these entry points as part of
+the closed phase unless the user opens a new study phase.
 
 - `scripts/rebuild_trainfit_scaling_payload.py`: train-fitted robust-scaling
   payload builder.
@@ -66,6 +84,11 @@ smoke commands when pytest is unavailable.
   preserve provenance, but may not reflect the current active policy.
 - `scripts/run_drop_mode_comparison.py` and drop/recdrop scripts: exploratory
   sensitivity only unless explicitly re-approved.
+- See `docs/document_inventory.md` before using an older markdown report as
+  current evidence. Documents not classified as active/tracked are not
+  authoritative for formal runs unless promoted first.
+- Large logs and `reports/qc/` are provenance artifacts and are intentionally
+  ignored by git in the closed package.
 
 ## Future / Do Not Delete Without Approval
 

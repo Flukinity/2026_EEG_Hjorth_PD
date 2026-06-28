@@ -223,7 +223,22 @@ def run_batch(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run primary no-channel-drop train-CV grids.")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Legacy group-based no-channel-drop train-CV grids. "
+            "Current formal runs should use scripts/run_model_wise_no_drop_grid.py "
+            "and scripts/run_model_wise_feature_grid.py unless this script is "
+            "explicitly being used as a labeled sensitivity runner."
+        )
+    )
+    parser.add_argument(
+        "--allow-legacy-group-runner",
+        action="store_true",
+        help=(
+            "Required acknowledgement that this script is the legacy GB3/all6 "
+            "group runner and is not the current formal model-wise entry point."
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--n-candidates", type=int, default=25)
     parser.add_argument("--base-seed", type=int, default=42)
@@ -239,6 +254,14 @@ def main() -> None:
     parser.add_argument("--channel-rules", default=",".join(CHANNEL_RULES), help="Comma-separated channel rules.")
     parser.add_argument("--band-rules", default=",".join(BAND_RULES), help="Comma-separated band rules.")
     args = parser.parse_args()
+
+    if not args.allow_legacy_group_runner:
+        raise SystemExit(
+            "Blocked: scripts/run_primary_no_drop_grid.py is a legacy group-based runner. "
+            "Use scripts/run_model_wise_no_drop_grid.py for formal native-importance "
+            "model-wise runs, or rerun with --allow-legacy-group-runner only for a "
+            "clearly labeled sensitivity/legacy batch."
+        )
 
     cases = parse_list(args.cases)
     windows = parse_list(args.windows)

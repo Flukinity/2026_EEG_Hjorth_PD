@@ -109,7 +109,7 @@ Current environment note:
 - Synthetic parity check passed:
   `Julia/Python Hjorth parity OK: shape=(7, 12), max_abs_diff=1.110e-15`.
 - Parity artifacts were written under `/private/tmp/eeg_hjorth_julia_parity`.
-- Real-recording smoke passed on `data/interim/raw/PD1811.vhdr`:
+- Real-recording smoke passed on a local raw recording:
   channels=8, samples=5000, fs=500, shape=(17, 24),
   max_abs_diff=`6.548e-11`.
   Artifacts were written under `/private/tmp/eeg_hjorth_julia_real_smoke`.

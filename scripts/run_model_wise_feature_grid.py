@@ -182,7 +182,7 @@ def main() -> None:
     parser.add_argument("--base-features", type=Path, default=Path("data/processed/unified_features_cut_bands_0p3_30hz_0_30hz.pkl"))
     parser.add_argument("--base-tag", default="0p3_30hz_0_30hz")
     parser.add_argument("--run-tag", required=False, default="modelwise_feature_grid")
-    parser.add_argument("--model-set", choices=supported_model_sets(), required=True)
+    parser.add_argument("--model-set", choices=supported_model_sets())
     parser.add_argument("--feature-settings", type=Path, help="CSV with setting_id,config,channels,bands.")
     parser.add_argument("--write-template", type=Path, help="Write an editable feature-settings CSV template and exit.")
     parser.add_argument("--dry-run", action="store_true", help="Validate settings and print planned rows without fitting models.")
@@ -190,9 +190,9 @@ def main() -> None:
     parser.add_argument(
         "--param-profile",
         choices=["current", "mild_relax", "moderate_relax", "bounded_mild", "literature_bounded", "all6_regularized"],
-        default="current",
+        default="literature_bounded",
     )
-    parser.add_argument("--n-candidates", type=int, default=25)
+    parser.add_argument("--n-candidates", type=int, default=60)
     parser.add_argument("--base-seed", type=int, default=42)
     parser.add_argument("--boosting-rounds", type=int, default=500)
     parser.add_argument("--early", type=int, default=45)
@@ -201,7 +201,7 @@ def main() -> None:
     parser.add_argument(
         "--candidate-selection-rule",
         choices=["additive_current", "gate_additive", "multiplicative", "gate_ba_parsimony"],
-        default="gate_additive",
+        default="gate_ba_parsimony",
     )
     parser.add_argument("--candidate-min-val-acc", type=float, default=0.76)
     parser.add_argument("--candidate-max-gap", type=float, default=0.12)
@@ -215,6 +215,8 @@ def main() -> None:
     if args.write_template:
         write_template(args.write_template)
         return
+    if not args.model_set:
+        raise SystemExit("--model-set is required unless --write-template is used")
     if not args.feature_settings:
         raise SystemExit("--feature-settings is required unless --write-template is used")
 
@@ -236,7 +238,7 @@ def main() -> None:
         try:
             print(f"Evaluating setting: {row['setting_id']} ({args.model_set})", flush=True)
             results.append(evaluate_setting(args=args, row=row, feature_db=feature_db, y_train=y_train))
-        except ValueError as exc:
+        except (KeyError, ValueError) as exc:
             results.append(
                 {
                     "setting_id": str(row.get("setting_id", "")),

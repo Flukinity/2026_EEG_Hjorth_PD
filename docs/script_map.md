@@ -25,11 +25,34 @@ This map documents the active script layout after the behavior-preserving refact
   - Inventories saved candidate score tables by experiment track and compares top candidates under exploratory train-CV-only scoring rules.
 - `scripts/build_unified_features_from_payload.py`
   - Active feature DB builder from saved train/test payloads.
-  - Supports optional `--artifact-qc-mode robust_window_qc_standard`.
+  - Supports optional `--artifact-qc-mode` values for the pre-specified QC
+    ladder: standard, mild, retention-rescue, strict, and minimal/no-extra-QC.
   - When QC is enabled, fits artifact thresholds on train windows only, applies
     the retained-window mask to train/test, and uses the same mask across all
     2-Hz bands for a given window/step config.
   - Refuses to overwrite an existing feature DB unless `--overwrite` is passed.
+- `scripts/summarize_qc_ladder_stop_rule.py`
+  - Applies the pre-specified artifact-QC retention stop rule to generated
+    feature DBs and QC reports before model training.
+  - Selects the first available QC ladder branch that passes the hard
+    train-retention rule; held-out/test retention columns are descriptive only.
+- `scripts/check_formal_artifact_alignment.py`
+  - Smoke-checks formal raw payload and feature DB alignment before formal
+    train-CV batches.
+  - Verifies paired train/test subject counts and confirms the selected config
+    has no zero-window training subjects. It does not fit models.
+- `scripts/run_model_wise_no_drop_grid.py`
+  - Current formal native-importance model-wise no-channel-drop train-CV entry
+    point for models that support the existing feature-importance path.
+  - Formal QC-aligned dataset cases include expanded global/channel
+    QC-failed-excluded artifacts and paper global/channel mild-QC artifacts.
+- `scripts/run_model_wise_feature_grid.py`
+  - Current bounded feature-setting train-CV entry point for model families
+    such as GNB/KNN that should not drive native feature importance.
+- `scripts/run_primary_no_drop_grid.py`
+  - Legacy group-based GB3/all6 no-channel-drop runner.
+  - Blocked by default; use only as explicitly labeled sensitivity/legacy work
+    with `--allow-legacy-group-runner`.
 
 ## Pipeline Helpers
 
@@ -96,9 +119,11 @@ This map documents the active script layout after the behavior-preserving refact
   - Explicit paper/expanded MNE filtering wrappers and site-wise scaling helpers.
 - `scripts/build_unified_features_from_payload.py`
   - Builds unified feature DBs from saved raw payloads.
-  - Current primary artifact-QC branch is `robust_window_qc_standard`; use
-    `--artifact-qc-mode robust_window_qc_standard` for the next formal feature
-    rebuild.
+  - Current artifact-QC policy is an ordered retention ladder, not a fixed
+    single branch: standard -> mild -> retention-rescue ->
+    minimal/no-extra-QC. Use `scripts/summarize_qc_ladder_stop_rule.py` after
+    each feature rebuild to decide whether the branch is retention-feasible
+    before model training.
 - `scripts/audit_raw_payload.py`
   - Audits saved payload structure and counts.
 - `scripts/snapshot_raw_payload.py`

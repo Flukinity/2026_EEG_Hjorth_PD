@@ -1,191 +1,128 @@
 # Project Status
 
-Last updated: 2026-06-09
+Last updated: 2026-06-28
 
 ## Current Goal
 
-Build and document an EEG Parkinson's disease vs healthy control classifier
-based on 0.3-30 Hz filtered EEG, site-wise normalization/harmonization, Hjorth
-parameters, band/channel/window selection, and subject-level evaluation. The
-primary pipeline is now no-channel-drop; adversarial recursive channel removal
-is exploratory sensitivity/domain-shift diagnostic only.
+Current project phase closed. The repository now preserves the final
+EEG-Hjorth-PD report package, figures, result tables, and decision trail so the
+work can be understood later without relying on chat history.
 
 ## Current Experiment Phase
 
-The previous formal drop/recdrop grids and downstream provisional candidates
-are now exploratory artifacts after the 2026-06-09 no-channel-drop primary
-policy reset. The expanded GB3 primary no-drop train-CV grid completed 12 rows
-with held-out final test skipped. The active expanded split uses Iowa/UI as
-training data and Jim/UNM as held-out test data after unit alignment to
-microvolts.
+Complete / archived for the current report package. Do not continue tuning,
+final-test evaluation, model-selection changes, or preprocessing changes in
+this phase unless the user explicitly opens a new study phase.
 
 ## Repository Structure Summary
 
-- `preprocess.ipynb`: raw data loading, filtering, site-wise scaling, payload creation.
-- `Adversarial_Validatio.ipynb`: older notebook for domain/adversarial channel analysis.
-- `tune2.ipynb`, `tune3.ipynb`: main interactive tuning notebooks.
-- `src/eeg_pd_hjorth/`: shared utilities for payloads, features, feature layout, readers, and audits.
-- `scripts/`: reproducible command-line helpers for payload rebuilds, feature extraction, adversarial ranking, drop-mode comparison, and report figures.
-- `tests/`: lightweight tests for payload/feature/layout helpers.
-- `reports/report_figures/`: report figure outputs.
-- `data/processed/`: large generated payloads, feature DBs, CSV summaries, and selected channel/band artifacts.
+- `AGENTS.md`: highest-priority project operating rules.
+- `docs/`: compact memory, decisions, status, handoff, and lifecycle notes.
+- `reports/`: final report assets, experiment plans, audit notes, result
+  tables, and historical exploratory outputs.
+- `configs/`: preprocessing and QC configuration.
+- `scripts/`: reproducible builders, runners, aggregators, and report scripts.
+- `src/`: reusable EEG/Hjorth preprocessing and feature utilities.
+- `data/`: generated data and feature artifacts; intentionally ignored by git.
 
 ## Important Files
 
-- `1-s2.0-S1353802022000190.pdf`: primary referenced paper.
-- `data/processed/expanded_iowa_train_jim_test_raw_rebuilt_0p3_30_uv_aligned.pkl`: expanded Iowa-train/Jim-test raw payload after BrainVision V to microvolt alignment, 0.3-30 Hz filtering, and site-wise scaling.
-- `data/processed/unified_features_cut_bands_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz.pkl`: expanded split feature DB.
-- `data/processed/adversarial_recursive_drop_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recursive_7.csv`: recursive one-by-one adversarial channel drop order; exploratory diagnostic only.
-- `data/processed/recdrop4567_gb3_bandk_summary.csv`: exploratory GB3 comparison for recursive drop4/5/6/7 and selected band-k variants.
-- `data/processed/expanded_final_gb3_all6_summary.csv`: historical expanded split GB3/all-model comparison summary; not primary evidence after no-drop policy reset.
-- `data/processed/channel_rule_sweep_recdrop6_gb3_k4_summary.csv`: exploratory expanded split GB3 channel-selection sweep.
-- `data/processed/chcum60_early_param_profile_summary.csv`: exploratory expanded split GB3 early-stopping and parameter-profile comparison.
-- `data/processed/step4_candidate_scores_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 train-CV candidate table.
-- `data/processed/step4_ensemble_candidates_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 ensemble candidates.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_top10_k3_gate_trainonly.csv`: exploratory expanded GB3 train-only summary; held-out final test skipped.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_threshold3_trainonly.csv`: exploratory expanded all6 seed 42 train-only summary.
-- `data/processed/drop_compare_summary_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_recdrop6_all6_policy_seed123_trainonly.csv`: exploratory expanded all6 seed 123 train-only stability summary.
-- `reports/pipeline_policy_alignment_check.md`: latest guardrail/alignment check for no-drop primary policy, exploratory drop gating, and held-out final-test gating.
-- `reports/primary_nodrop_expanded_gb3_grid_summary.md`: expanded GB3 primary no-drop train-CV grid summary; held-out final test skipped.
-- `reports/primary_nodrop_expanded_gb3_grid_results.csv`: expanded GB3 primary no-drop train-CV grid table.
-- `reports/four_track_train_cv_freeze_summary.md`: historical drop/recdrop four-track train-CV-only summary covering original/expanded GB3 and all6 tracks; exploratory after the no-drop reset.
-- `reports/gate_search_space_diagnostic.md`: gate/search-space diagnostic showing original all6 strict-gate collapse and gap-sensitivity reruns.
-- `reports/pipeline_checkpoint_audit.md`: stage-level checkpoint audit for artifact, window/step, drop, channel/band, search-space, ensemble, seed, and final-test gates.
-- `reports/literature_aligned_rewind_plan.md`: plan to restart tuning from the front of the pipeline using literature-aligned checkpoints.
-- `reports/experiment_design_preflight.md`: final preflight before restarting experiments; lists start conditions, remaining user decisions, and risks.
-- `reports/publication_sanity_check.md`: publication-oriented leakage, validation, threshold, and reporting sanity check.
-- `reports/report_figures/figure6_expanded_gb3_window_step_heatmap.png` through `figure10_expanded_performance_table.png`: expanded split report figures.
-- `reports/report_figures/figure1_gb3_window_step_heatmap.png` through `figure5_gb3_performance_table.png`: original/paper-like split report figures.
-- `reports/report_figures/figure_captions.md`: figure captions and report wording notes.
-- `reports/eeg_pd_figures_methods.docx`: Word draft containing Figures 1-10, captions, and simple/detailed Methods sections.
-- `reports/document_editing_handoff.md`: handoff summary for continuing document editing in ChatGPT or another writing environment.
-- `expanded_band_selection_review.ipynb`: visual review notebook for expanded split band selection.
-- `scripts/run_adversarial_channel_ranking.py`: adversarial channel ranking, including recursive one-by-one greedy removal.
-- `scripts/run_drop_mode_comparison.py`: automated window/channel/band/model comparison pipeline.
-- `scripts/build_unified_features_from_payload.py`: feature DB builder with memory-conscious cleanup.
-- `scripts/rebuild_expanded_iowa_train_payload.py`: expanded split payload rebuilder.
+- Final Word report: `reports/professor_report_final_results_methods.docx`
+- Report Markdown: `reports/professor_report_final_results_methods.md`
+- Final EPS folder: `reports/final_report_eps/`
+- Final held-out result table: `reports/final_test_results_table.csv`
+- Figure captions: `reports/report_figures/figure_captions.md`
+- Reference alignment audit: `reports/reference_paper_alignment_audit.md`
+- Formal train-CV aggregate: `reports/formal_modelwise_train_cv_aggregate.csv`
+- Final-test progress table:
+  `reports/frozen_per_model_final_tests_progress.csv`
 
 ## Frozen Decisions
 
-- Task: binary PD vs healthy control classification.
-- Feature family: band-wise Hjorth Activity, Mobility, Complexity.
-- Paper-faithful primary frequency condition: 0.3-30 Hz filtered EEG and 0-30 Hz 2 Hz bands. Upper cutoff is now an open candidate/sensitivity axis for the rewind protocol, with 0.3-40 Hz or 0.3-45 Hz as possible broader train-CV-only candidates if approved.
-- Formal rewind primary metric: subject-level balanced accuracy, defined as (PD sensitivity + HC specificity) / 2.
-- Approved frequency sensitivity arm: 0.3-40 Hz. The 0.3-40 Hz expanded artifact is not present yet and must be built before comparison.
-- Formal `expanded_gb3` Stage C window/step candidates: `w30_s15` primary, plus `w40_s20` and `w60_s60` redundancy-control alternatives.
-- Recursive `drop*`/`recdrop*` grids and prepared formal recdrop feature DBs are exploratory sensitivity artifacts only, not primary pipeline evidence.
-- Formal pipeline smoke/drop grid outputs remain useful for diagnostics, but must not be resumed as primary evidence. Legacy drop/recdrop wrappers now require `--allow-exploratory-drop` and pass downstream `--allow-channel-drop-sensitivity`.
-- Evaluation must be subject-level, not segment-leaking random segment splits.
-- Institution-held-out test set must not be used for model selection or tuning.
-- Legacy `jim/iowa` names in feature DBs are compatibility aliases for train/test in some scripts.
-- BrainVision data read via MNE must be converted from volts to microvolts before raw-scale comparisons or mixed-source preprocessing.
-- Provisional downstream candidates exist for expanded/original GB3 and all6, but they are now exploratory artifacts until reproduced under the front-of-pipeline checkpoint policy.
+- Direct project reference paper:
+  `papers/1-s2.0-S1353802022000190.pdf`.
+- Citation [1] in the final report refers to Lee et al.,
+  "Predicting Parkinson's disease using gradient boosting decision tree models
+  with electroencephalography signals," Parkinsonism and Related Disorders 95
+  (2022) 77-85, DOI `10.1016/j.parkreldis.2022.01.011`.
+- Original and expanded dataset results must remain distinct.
+- Held-out test data are final evaluation only, not a tuning/debugging signal.
+- Final-test row set for this package is the approved 16 per-model
+  best-single candidates.
+- Cross-model ensemble was not included in the current final-test target set.
+- Recursive/adversarial channel drop is not primary evidence in this package.
 
 ## Open Decisions Requiring User Input
 
-- Final clinical claim strength.
-- Exact final metric ordering before expensive tuning; approved scope is subject-level accuracy/balanced performance plus PD recall/sensitivity, HC recall/specificity, F1, and CV variability.
-- Final threshold choice for reportable model.
-- Exact Methods wording for site-wise scaling/harmonization and upper frequency-cutoff candidate handling.
-- Final threshold choice and final claim strength after CV-selected pipeline freeze.
+None for the closed report package.
+
+Future work would require a new decision if it changes clinical claim strength,
+preprocessing, feature representation, final-test targets, model-selection
+policy, or manuscript scope.
 
 ## Current Best Result
 
-No primary no-channel-drop result is frozen yet. Previous drop/recdrop CV and
-held-out-test observations are exploratory/historical and must not be used for
-new tuning, model selection, feature engineering, threshold choice, or
-debugging. The current best no-drop expanded GB3 train-CV rows have ensemble CV
-balanced accuracy 0.7956; this is train-CV only and not a final frozen result.
+Final held-out-test results are recorded in
+`reports/final_test_results_table.csv` and summarized in
+`reports/professor_report_final_results_methods.md`.
 
-Expanded Iowa-train/Jim-test split, GB3:
+High-level reading:
 
-- Historical exploratory train-CV GB3 drop-based snapshot: ensemble CV accuracy 0.7958, CV std 0.1097, best candidate validation accuracy 0.8163, best candidate gap 0.0995. Held-out final test was intentionally skipped.
-- Historical report-pass GB3 drop-based snapshot: CV accuracy 0.8058, test accuracy 0.8036, HC recall 0.9286, PD recall 0.6786. Do not use this for current tuning or primary claims.
-- Historical all-model drop-based snapshot: CV accuracy 0.8268, test accuracy 0.7679, HC recall 0.8929, PD recall 0.6429. Do not use this for current tuning or primary claims.
-- Historical exploratory all6 train-CV drop-based snapshot with threshold 3:
-  - seed 42 CV accuracy 0.8163, CV std 0.0928;
-  - seed 123 CV accuracy 0.8063, CV std 0.0857;
-  - mean CV accuracy 0.8113, max-min spread 0.0100;
-  - final held-out test intentionally skipped.
-
-Historical four-track drop/recdrop train-CV-only snapshot:
-
-- `expanded_gb3`: seed 42/123 CV accuracy 0.7958/0.7958, threshold 1.
-- `expanded_all6`: seed 42/123 CV accuracy 0.8163/0.8063, threshold 3.
-- `orig_gb3`: seed 42/123 CV accuracy 0.7600/0.7764, threshold 1; seed 123 selected one CatBoost candidate.
-- `orig_all6`: seed 42/123 CV accuracy 0.7764/0.7782, threshold 1; both seeds selected RF only.
-- `orig_all6 gap18 sensitivity`: seed 42/123 CV accuracy 0.7945/0.7945; both seeds selected `RF|RF|RF|RF|CatBoost|RF`; held-out final test skipped.
-- All-model regularized ensemble with 4 members had higher internal CV accuracy but lower held-out-site performance: CV accuracy 0.8368, test accuracy 0.7321, HC recall 0.8571, PD recall 0.6071. This is historical/exploratory only.
+- Expanded dataset best held-out balanced accuracy: CatBoost, 0.732.
+- Original/paper-like dataset best held-out balanced accuracy: RF, 0.643.
+- These values should be interpreted with the report limitations and the
+  train-CV/final-test distinction preserved.
 
 ## Experiments Run So Far
 
-- Paper-like split using UNM/Jim train and Iowa test, with recursive/adversarial channel-removal and GB3/all-six comparisons. These are historical/exploratory after the no-drop primary reset.
-- Expanded Iowa-train/Jim-test payload rebuilt after unit alignment.
-- Expanded split feature DB generated for 0-30 Hz bands and 20 window/step configs.
-- Expanded split recursive adversarial drop order: `[42, 43, 44, 52, 46, 45, 36]` corresponding to `P1, P2, P3, POz, P5, P4, Fp1`.
-- Expanded split GB3 drop4/5/6/7 with `band_k=3`.
-- Expanded split GB3 drop5 and drop6 with `band_k=4` and `band_k=5`.
-- Expanded split GB3 channel selection sweep for cumulative and elbow-style rules; `chcum60` was selected in the historical drop-based branch.
-- Expanded split GB3 early stopping, parameter profile, and ensemble-size tuning; `ens_num=3` was selected in the historical drop-based branch.
-- Expanded split GB3 feature complexity was revised after balanced rescoring to avoid extreme 3-channel underfit-risk candidates; the historical drop-based branch used recursive `drop6`, top 10 channels, `band_k=3`, and `w60_s45`.
-- Expanded split GB3 train-only rerun enforced gate-passed-only ensemble selection; final held-out test was skipped.
-- Expanded split all-model run recomputed window/step, channel, and band selection using the all-model family; `w40_s10`, 23 channels, and bands `6-8Hz`, `8-10Hz`, `2-4Hz`, `4-6Hz` were selected.
-- Expanded split all-model RF/SVM/LogReg regularization profile was tested; the historical drop-based branch used all6-specific `w40_s10`, 23 channels, 4 bands, `all6_regularized`, `ens6`, no family cap, and threshold 3 selected from train-CV.
-- Expanded all6 seed stability was checked with seeds 42 and 123 without held-out final test use.
-- Original/paper-like GB3 and all6 seed stability were checked with seeds 42 and 123 without held-out final test use.
-- Original/paper-like all6 gate sensitivity was checked at `candidate_max_gap=0.16` and `0.18`; `gap <= 0.18` stabilized CV at 0.7945 across seeds and avoided one-model collapse, but remained RF-dominant.
-- Figures 6-10 were generated for the expanded split.
-- Original/paper-like all-model ensemble-size/model-family-cap variants were evaluated from saved candidates; `ens6_nocap_majority` was selected as the tentative all-model-pool candidate for Figure 5.
-- Figures 1-10, figure captions, and two Methods drafts were packaged into `reports/eeg_pd_figures_methods.docx`.
-- A document-editing handoff was created at `reports/document_editing_handoff.md` for continuing report writing outside this session.
-- Behavior-preserving refactor split the drop-mode comparison pipeline into helper modules through `param/model/evaluate/ensemble/final_test/drop runner/drop comparison/CLI args`.
-- `rerun_manual_band_k_from_auto.py` was split into manual-band rerun helpers and CLI args; baseline `manualk_refactor_baseline` and check `manualk_refactor_check` matched.
-- `evaluate_saved_ensemble_variants.py` was split into saved-ensemble evaluation helpers and CLI args; baseline `savedensemble_refactor_baseline` and check `savedensemble_refactor_check` matched for 41 CSV outputs.
-- `make_report_figures.py` was split into report plotting and caption helpers; 10 figure PNG files and `figure_captions.md` matched SHA-256 snapshots after refactor.
-- Runtime warning/output setup was centralized in `scripts/pipeline_runtime.py`.
-- Active script CLI argument parsing was centralized in `scripts/pipeline_cli_args.py` and checked with before/after `--help` diffs.
-- Lightweight checks now cover active CLI scripts and pipeline helper imports.
-- Payload rebuild internals were refactored through signal-processing helper extraction with temporary rebuild + snapshot validation.
-- Notebook markdown workflow notes were added to `preprocess.ipynb`, `Adversarial_Validatio.ipynb`, `tune2.ipynb`, and `tune3.ipynb` without deleting or reordering executable cells.
+- Unit alignment, 0.3-30 Hz filtering, Hjorth feature extraction, and
+  train-fitted robust scaling candidates were evaluated.
+- Artifact/QC policies and retention feasibility were audited before formal
+  model-wise training.
+- Formal model-wise train-CV was run for original and expanded datasets.
+- Near-tie and seed-stability checks were run before freezing final-test
+  candidates.
+- Within-model ensemble size-curve selected `k=1`; best-single candidates were
+  used for final testing.
+- Approved 16-row held-out final-test batch completed and was consolidated.
+- Final figures, EPS exports, and professor-facing Word report were produced.
 
 ## Known Leakage Risks
 
-- Test set must not influence window/step, band count, channel count, hyperparameters, ensemble membership, or threshold.
-- Adversarial validation uses train/test site labels to identify domain-separating channels. This must be framed as domain-harmonization/channel-removal analysis and frozen before disease model selection.
-- Segment-level data from the same subject are highly correlated; all validation must split by subject.
-- Repeated measurements such as `REST1` and `_1/_2` require careful subject identity handling.
-- Site-wise scaling must not use held-out test information to tune training transformations unless explicitly defined as a transductive harmonization protocol.
+- Reopening held-out test results for tuning or debugging would invalidate the
+  closed evaluation.
+- Historical drop/recdrop or site-wise/transductive outputs remain in the
+  repository and must not be confused with primary evidence.
+- Older notebooks and reports may describe superseded grouped GB3/all6 plans.
 
 ## Known Reproducibility Risks
 
-- Several notebooks contain historical exploratory cells and may not be linear/reproducible end-to-end.
-- Some scripts still use legacy `jim/iowa` keys as train/test aliases.
-- Large generated files in `data/processed/` may have similar names; use exact tags.
-- Some experiments were run with manual band count decisions based on visual review.
-- Random seeds and candidate counts affect model selection stability.
-- Local raw-data variants for UNM/Jim include OFF, eyes-open, and eyes-closed ambiguity.
+- Large raw logs and QC report directories are intentionally not committed.
+- `data/processed/` artifacts are ignored by git because they are large.
+- Some historical outputs remain for provenance, so future readers should use
+  this status file and `reports/reference_paper_alignment_audit.md` to identify
+  the current final package.
 
 ## Known Maintainability Issues
 
-- `run_drop_mode_comparison.py` accepts one custom drop list per invocation, so custom drop4/drop5/drop6/drop7 comparisons require separate runs.
-- Preset drop-mode names do not include `drop5`; workarounds currently use `drop4` mode name with custom indices and run tags.
-- Notebooks contain old outputs and historical exploratory logic.
-- Some output filenames encode legacy drop names that do not exactly match recursive drop count.
-- Report figure generation and expanded split figure numbering should be kept synchronized.
-- `all6_regularized ens6` has higher CV accuracy than frozen GB3 but lower held-out test performance; report wording should describe this as an internal-CV vs external-site generalization tradeoff.
-- Payload rebuild internals remain behavior-sensitive even after refactor; future changes still require payload snapshot/schema/count checks and user approval if preprocessing or split assumptions could be touched.
+- The repository still contains exploratory notebooks and historical scripts.
+- No refactoring was performed during project closure by user request.
+- Generated reports and provenance files are numerous; use
+  `docs/handoff.md` as the short navigation layer.
 
 ## Next 3 Recommended Actions
 
-1. Finalize metric ordering and site-wise harmonization wording in `reports/experiment_design_preflight.md`.
-2. Start Stage A artifact/leakage audit for all four tracks under `reports/literature_aligned_rewind_plan.md`.
-3. Reproduce or update baseline/window/drop/channel/band stage-freeze evidence before model-family tuning; do not regenerate final figures or run held-out tests yet.
+1. For submission/reporting, use the Word report and EPS files listed above.
+2. If a new study phase is opened, create a new plan before changing any
+   preprocessing, model-selection, or final-test logic.
+3. Before any future training, rerun lightweight alignment checks and confirm
+   which result artifacts are considered active.
 
 ## Do Not Do / Caution List
 
-- Do not use held-out test performance to tune thresholds or select models without explicitly labeling the result as exploratory.
-- Do not change labels, split logic, Hjorth feature definition, frequency candidate set, scaling protocol, or metric definitions without user approval.
-- Do not run expensive training unless explicitly requested.
-- Do not silently substitute batch top-k channel removal for recursive one-by-one removal.
-- Do not compare expanded split directly to the paper without stating that the train/test direction and cohort sizes differ.
-- Do not treat `ens6_nocap_majority` as fully final without noting that it is currently tentative and checked over limited seeds.
+- Do not run expensive training as part of this closure state.
+- Do not change final-test targets after seeing final-test results.
+- Do not tune from the held-out test table.
+- Do not treat historical exploratory outputs as current primary evidence.
+- Do not delete large provenance files unless the user explicitly asks.
+

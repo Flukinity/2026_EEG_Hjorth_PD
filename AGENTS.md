@@ -36,6 +36,32 @@ For exploratory work, still state the planned experimental factor before changin
 - If the user asks for something that violates these rules, warn once clearly and propose a safer alternative.
 - If a faster shortcut changes the research logic, ask before doing it.
 
+## Pre-Training Execution Gate
+
+Before starting any expensive training, formal train-CV batch, model-wise grid,
+ensemble search, or held-out evaluation:
+
+1. Read `docs/project_status.md`.
+2. Read `docs/working_memory.md`.
+3. Read `docs/experiment_state.md`.
+4. Read `docs/decisions.md`.
+5. Read `docs/decision_log.md` for recent human-controlled decisions.
+6. Read the relevant active checklist or TODO in `reports/*`, especially
+   `reports/preprocessing_audit/script_alignment_checklist.md` if present.
+7. Confirm that status/memory documents agree with the active checklist and
+   decision files. If `project_status.md` or `working_memory.md` is stale,
+   update it before proceeding.
+8. Confirm that the execution script paths, raw payload paths, feature DB paths,
+   QC branch, exclusion policy, metric, split, and final-test setting match the
+   current decisions.
+9. If any checklist says training is paused, alignment is in progress, or a
+   formal run is blocked, do not start training. Report the blocker instead.
+10. If a user says "진행시켜" or similar while a checklist is incomplete, treat it
+   as permission to continue the checklist/alignment work, not permission to
+   bypass the gate.
+11. Runs started before this gate is satisfied must be labeled invalidated or
+   exploratory and excluded from formal figures/tables.
+
 ## Human-Controlled Decisions
 
 Ask the user for these decisions when they are ambiguous or would change the study design:

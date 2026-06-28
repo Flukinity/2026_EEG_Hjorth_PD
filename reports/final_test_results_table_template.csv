@@ -1,0 +1,1 @@
+dataset,scaler_scope,model_group,model,config,channel_rule,band_rule,n_channels_selected,n_bands_selected,selected_bands,cv_balanced_accuracy,cv_std,best_candidate_gap,final_threshold,test_acc,test_balanced_accuracy,test_hc_recall,test_pd_recall,test_hc_f1,test_pd_f1,result_status,notes

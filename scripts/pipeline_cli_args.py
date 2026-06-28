@@ -264,6 +264,7 @@ def parse_build_unified_features_args() -> argparse.Namespace:
             "off",
             "minimal_no_extra_rejection",
             "robust_window_qc_mild",
+            "robust_window_qc_retention_rescue",
             "robust_window_qc_standard",
             "robust_window_qc_strict",
         ],

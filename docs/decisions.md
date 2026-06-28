@@ -42,31 +42,59 @@ This file is a compact index of confirmed design decisions. The formal human-con
   MAD z 4.0, bad-channel fraction window rejection at 0.20, subject-channel bad
   window fraction 0.30, minimum retained windows 3, and minimum retained
   fraction 0.50. These are bounded candidates, not EEG-PD standards.
-- Promote `robust_window_qc_standard` to the primary artifact-QC branch for the
-  next formal preprocessing rebuild. Keep `minimal_no_extra_rejection`,
-  `robust_window_qc_mild`, and `robust_window_qc_strict` as sensitivity or
-  diagnostic branches.
+- `robust_window_qc_standard` was promoted as the initial primary artifact-QC
+  branch for the formal preprocessing rebuild, but the SOS feature rebuild
+  showed retention-feasibility problems: every standard-QC feature DB/config
+  left at least one subject with zero retained windows. Treat the exact
+  standard constants as under pre-model retention review. Keep
+  `minimal_no_extra_rejection`, `robust_window_qc_mild`, and
+  `robust_window_qc_strict` as pre-specified sensitivity/diagnostic branches.
+  Any switch from standard to mild primary must be based on QC retention and
+  leakage-safety diagnostics, not held-out classifier performance.
+- Use an ordered artifact-QC retention ladder rather than ad hoc loosening:
+  `robust_window_qc_standard` -> `robust_window_qc_mild` ->
+  `robust_window_qc_retention_rescue` -> `minimal_no_extra_rejection`. Stop at
+  the first branch that yields zero training subjects with zero retained
+  windows and acceptable pre-model QC balance diagnostics. Exact branch
+  constants are bounded candidates, not EEG standards.
 - Replace the legacy group-based `GB3`/`all6` final-comparison plan with
   model-wise pipeline selection for each pre-specified classifier.
 - Include ExtraTrees in the primary model-wise candidate list, interpreted with
   RF as the bagged/randomized tree family.
 - Use bounded train-CV feature-setting grids for KNN/GaussianNB rather than
   native feature-importance extraction.
+- Use the stop-rule-selected `w20_s5` config for KNN/GaussianNB all-feature
+  grids in the current formal rerun. Do not use all window configs for these
+  models unless a future zero-window-safe all-window policy is explicitly
+  approved.
 - Run cross-model ensemble only as secondary/sensitivity after per-model
   candidates are frozen.
 - Report the best single candidate as the primary model result; evaluate
   ensembles only as a size-curve/pruning sensitivity after candidate pools are
   frozen.
+- Formal train-CV-only within-model ensemble size-curve selected `k=1` for all
+  16 eligible per-model candidates under the smallest-within-one-SE parsimony
+  rule. Treat best-single as the frozen within-model result; do not promote
+  within-model ensembles to final-test targets unless a new user-approved
+  sensitivity plan is created.
+- Do not include cross-model ensemble in the current formal held-out final-test
+  target set. Keep it out of the primary analysis because the approved goal is
+  model-wise comparison and cross-model ensembling would add a weakly justified
+  secondary sensitivity target before final testing.
 - Treat capped/diversity ensemble selection as not pursued unless re-approved; no-cap model-pool selection remains the default for broad model pools.
 - Treat GSP extension files as phase-2/future-use references rather than a replacement for the current Hjorth/GDBM pipeline.
+- Close the current EEG-Hjorth-PD report package as of 2026-06-28. Treat the
+  Word report, EPS exports, final-test table, and reference-alignment audit as
+  the final package for this phase. Any additional tuning, new final-test
+  targets, canonical-band experiments, 0.3-40 Hz sensitivity, GSP work, or
+  report-scope changes require a new explicitly approved phase.
 
 ## Open / Needs User Input
 
-- Final formal model/config claim strength after revised model-wise grids.
-- Whether to proceed with canonical-band artifact generation before or after the
-  train-fitted 2-Hz primary feature DB rebuild.
-- Whether to track `reports/report_figures_eps/` in git.
-- Whether to delete or archive duplicate refactoring instruction files after all running batches finish.
+- None for the closed report package.
+- Future study extensions require fresh approval before changing clinical claim
+  strength, preprocessing, feature representation, model-selection policy, or
+  final-test targets.
 
 ## Conflict Notes
 

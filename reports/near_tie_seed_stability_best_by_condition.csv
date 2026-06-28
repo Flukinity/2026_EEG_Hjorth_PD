@@ -1,0 +1,5 @@
+target_index,condition,model,config,channel_rule,band_rule,n_seed_rows,n_completed_seed_rows,statuses,mean_cv_balanced_accuracy,seed_sd_cv_balanced_accuracy,min_cv_balanced_accuracy,max_cv_balanced_accuracy,range_cv_balanced_accuracy,mean_fold_cv_std,mean_best_candidate_gap,all_final_test_skipped,has_timeout_or_quarantine
+1,expanded_channel,ExtraTrees,w20_s5,chcum80min10,bandk3,3,3,42:base_complete|123:complete|2026:complete,0.8255555555555555,1.3597399555105182e-16,0.8255555555555556,0.8255555555555556,0.0,0.0711739150651871,0.05908269605638026,True,False
+23,expanded_global,ExtraTrees,w20_s5,chcum80min10,bandk3,3,3,42:base_complete|123:complete|2026:complete,0.8322222222222223,0.005773502691896262,0.8255555555555556,0.8355555555555556,0.010000000000000009,0.06782220499267623,0.054916029389713496,True,False
+35,paper_channel,LDA,w20_s5,chelbowmin10,bandk4,3,3,42:base_complete|123:complete|2026:complete,0.89,0.0,0.89,0.89,0.0,0.0454606056566195,0.10402597402597398,True,False
+39,paper_global,LDA,w20_s5,chelbowmin10,bandk4,3,3,42:base_complete|123:complete|2026:complete,0.89,0.0,0.89,0.89,0.0,0.0454606056566195,0.10402597402597398,True,False

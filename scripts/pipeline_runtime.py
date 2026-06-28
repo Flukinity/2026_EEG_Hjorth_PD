@@ -6,6 +6,7 @@ import warnings
 
 def configure_runtime(*, matplotlib_backend: bool = False, suppress_common_warnings: bool = True) -> None:
     os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/matplotlib")
+    os.environ.setdefault("PYTHONWARNINGS", "ignore")
     if matplotlib_backend:
         os.environ.setdefault("MPLBACKEND", "Agg")
 

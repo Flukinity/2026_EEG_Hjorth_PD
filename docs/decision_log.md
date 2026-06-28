@@ -311,6 +311,22 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** The branch was pre-specified from the evidence-expanded artifact-QC policy as the central leakage-safe, channel-wise train-derived threshold candidate. The minimal/no-extra-QC, mild, and strict branches remain available as sensitivity or diagnostic comparisons.
 - **Owner:** User
 - **Impact:** The next formal preprocessing rebuild should use `robust_window_qc_standard` as the primary QC setting before model-wise train-CV. Held-out test data must remain blind to QC threshold fitting, scaler fitting, feature selection, model selection, and hyperparameter tuning.
+- **Status:** Superseded / under retention-feasibility review as of 2026-06-14
+
+### 2026-06-14
+
+- **Decision:** Put the exact `robust_window_qc_standard` constants under pre-model retention-feasibility review.
+- **Reason:** Formal SOS feature rebuilds using `robust_window_qc_standard` produced at least one zero-retained subject in every checked feature DB/configuration. The threshold family remains literature-grounded, but exact constants are bounded candidates rather than EEG standards.
+- **Owner:** User / Codex
+- **Impact:** Do not proceed to model-wise training on standard-QC feature DBs until the user approves either QC-failed subject handling, a milder pre-specified QC branch, or another leakage-safe preprocessing policy. Compare standard and mild using QC retention diagnostics only, not held-out classifier performance.
+- **Status:** Needs user input
+
+### 2026-06-14 — Artifact-QC retention ladder
+
+- **Decision:** Use an ordered pre-model retention-feasibility ladder for artifact QC: `robust_window_qc_standard` -> `robust_window_qc_mild` -> `robust_window_qc_retention_rescue` -> `minimal_no_extra_rejection`.
+- **Reason:** EEG methods literature supports bounded, data-specific artifact threshold selection but does not provide universal constants for this EEG-Hjorth-PD setting. A small ordered ladder with a stop rule is more defensible than ad hoc loosening or a large unconstrained performance-tuned grid.
+- **Owner:** User / Codex
+- **Impact:** QC looseness is selected before model training using retained-window diagnostics only. Stop at the first branch with zero training subjects having zero retained windows and acceptable group/site retention balance. Held-out classifier performance cannot be used to select the QC branch.
 - **Status:** Approved
 
 ### 2026-05-30
@@ -319,4 +335,12 @@ This log records human-controlled clinical/research decisions. If uncertain, kee
 - **Reason:** External held-out performance is modest and domain shift remains.
 - **Owner:** User
 - **Impact:** Determines report wording and limitations.
-- **Status:** Open
+- **Status:** Superseded by the closed 2026-06-28 report package wording; reopen only in a new manuscript/report phase.
+
+### 2026-06-28
+
+- **Decision:** Close the current EEG-Hjorth-PD report package.
+- **Reason:** User requested that this project be wrapped up here, with markdown/memory files cleaned enough for future understanding and no refactoring or additional training.
+- **Owner:** User
+- **Impact:** The final Word report, EPS figures, final held-out result table, and reference-paper alignment audit are the final artifacts for this phase. Future tuning, new final-test targets, new feature representations, GSP extensions, or manuscript-scope changes require a new approved phase.
+- **Status:** Approved

@@ -25,7 +25,7 @@ def python_segment_hjorth(data: np.ndarray, *, fs: int, window_samples: int, ste
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run a one-recording Julia/Python Hjorth smoke parity check.")
-    parser.add_argument("--recording", type=Path, default=Path("data/interim/raw/PD1811.vhdr"))
+    parser.add_argument("--recording", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, default=Path("/private/tmp/eeg_hjorth_julia_real_smoke"))
     parser.add_argument("--channels", type=int, default=8)
     parser.add_argument("--samples", type=int, default=5_000)
@@ -104,4 +104,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

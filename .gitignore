@@ -26,10 +26,21 @@ eeg_pd_newdata/data/
 *.fdt
 
 # Generated reports can be large; keep notebooks as the source of truth.
+*.log
+*.stdout
 *.html
 reports/run_logs/
 reports/figures/
+reports/qc/
+reports/*_render/
+reports/*_render_v*/
+reports/payload_outlier_audit_trainfit/
+reports/scaling_diagnostics/
+reports/scaling_diagnostics_trainfit_payloads/
 reports/scaling_diagnostics_smoke/
+reports/preprocessing_audit/filter_overflow_diagnostic*.csv
+reports/preprocessing_audit/expanded_*_rescue_qcfail_excluded_subjects.csv
+reports/preprocessing_audit/expanded_*_rescue_qcfail_exclusion_meta.json
 reports/eeg_pd_figures.docx
 Codex Refactoring Overnight Instructio.md
 

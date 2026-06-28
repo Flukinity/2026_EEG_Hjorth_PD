@@ -44,6 +44,15 @@ def qc_config_for_mode(mode: str) -> ArtifactQCConfig:
             bad_channel_fraction_to_reject_window=0.30,
             max_bad_channel_fraction_per_window=0.30,
         )
+    if mode == "robust_window_qc_retention_rescue":
+        return ArtifactQCConfig(
+            within_window_quantile=0.9995,
+            train_tail_quantile=0.9975,
+            mad_z=6.0,
+            mad_multiplier=6.0,
+            bad_channel_fraction_to_reject_window=0.40,
+            max_bad_channel_fraction_per_window=0.40,
+        )
     if mode == "robust_window_qc_standard":
         return ArtifactQCConfig()
     if mode == "robust_window_qc_strict":

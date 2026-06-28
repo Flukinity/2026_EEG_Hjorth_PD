@@ -12,6 +12,11 @@ add_project_paths(__file__)
 from pipeline_io import load_pickle
 
 
+def is_window_config(feature_db: dict, key: str) -> bool:
+    value = feature_db.get(key)
+    return isinstance(value, dict) and "jim" in value and "iowa" in value
+
+
 def config_sort_key(config: str) -> tuple[float, float, str]:
     try:
         window_text, step_text = config.split("_")
@@ -30,10 +35,21 @@ def main() -> None:
     parser.add_argument("--base-features", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prefix", default="", help="Optional setting_id prefix.")
+    parser.add_argument(
+        "--configs",
+        default="",
+        help="Optional comma-separated config allow-list, e.g. w20_s5. Empty means all window configs.",
+    )
     args = parser.parse_args()
 
     feature_db = load_pickle(args.base_features)
-    configs = sorted([key for key in feature_db if key != "common_channels"], key=config_sort_key)
+    configs = sorted([key for key in feature_db if is_window_config(feature_db, key)], key=config_sort_key)
+    if args.configs:
+        requested = [item.strip() for item in args.configs.split(",") if item.strip()]
+        missing = [item for item in requested if item not in configs]
+        if missing:
+            raise ValueError(f"Requested configs not found in feature DB: {missing}")
+        configs = requested
     if not configs:
         raise ValueError(f"No window/step configs found in {args.base_features}")
 

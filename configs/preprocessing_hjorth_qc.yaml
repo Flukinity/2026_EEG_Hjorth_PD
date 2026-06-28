@@ -49,6 +49,24 @@ artifact_qc:
   catastrophic_bad_subject_channel_ratio: 0.30
   catastrophic_bad_window_ratio: 0.50
   sensitivity_threshold_families:
+    # Ordered retention-feasibility ladder:
+    # 1. Try the most conservative robust branch first.
+    # 2. If it is not feasible before model training because subjects have zero
+    #    retained windows, move one step looser.
+    # 3. Stop at the first branch that satisfies pre-specified retention and
+    #    balance diagnostics.
+    # 4. Do not choose a branch by held-out classifier performance.
+    ordered_retention_ladder:
+      - robust_window_qc_standard
+      - robust_window_qc_mild
+      - robust_window_qc_retention_rescue
+      - minimal_no_extra_rejection
+    retention_feasibility_stop_rule:
+      zero_retained_train_subjects: 0
+      min_retained_windows_per_train_subject: 1
+      check_group_site_retention_balance: true
+      choose_first_feasible_ladder_step: true
+      heldout_classifier_performance_allowed: false
     minimal_no_extra_rejection:
       threshold_mode: none
       status: sensitivity_reference
@@ -69,6 +87,20 @@ artifact_qc:
       min_retained_fraction: 0.50
       catastrophic_bad_subject_channel_ratio: 0.30
       catastrophic_bad_window_ratio: 0.50
+    robust_window_qc_retention_rescue:
+      status: retention_feasibility_rescue
+      threshold_mode: robust_quantile_mad
+      threshold_scope: channelwise
+      within_window_quantile: 0.9995
+      train_tail_quantile: 0.9975
+      mad_z: 6.0
+      bad_channel_fraction_to_reject_window: 0.40
+      subject_channel_bad_window_fraction: 0.50
+      min_retained_windows_abs: 3
+      min_retained_fraction: 0.40
+      catastrophic_bad_subject_channel_ratio: 0.30
+      catastrophic_bad_window_ratio: 0.50
+      interpretation: pre_model_retention_rescue_between_mild_and_minimal
     robust_window_qc_standard:
       status: primary_formal_qc_branch
       threshold_mode: robust_quantile_mad

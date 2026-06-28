@@ -1,0 +1,17 @@
+dataset,scaler,qc_mode,split,configs,min_zero_subjects,median_zero_subjects,max_zero_subjects,max_min_windows,median_total_windows
+expanded,channel,mild,test,20,0,1.0,1,8,482.0
+expanded,channel,standard,test,20,1,2.0,3,0,414.0
+expanded,channel,mild,train,20,1,2.0,4,0,610.5
+expanded,channel,standard,train,20,3,8.5,12,0,531.0
+expanded,global,mild,test,20,0,1.0,1,8,481.5
+expanded,global,standard,test,20,1,2.0,3,0,413.0
+expanded,global,mild,train,20,1,2.0,4,0,610.5
+expanded,global,standard,train,20,3,8.5,12,0,531.5
+paper,channel,mild,test,20,0,1.0,1,4,192.0
+paper,channel,standard,test,20,2,3.0,4,0,164.0
+paper,channel,mild,train,20,0,0.0,0,6,451.0
+paper,channel,standard,train,20,1,1.0,2,0,404.0
+paper,global,mild,test,20,0,1.0,1,4,192.0
+paper,global,standard,test,20,2,3.0,4,0,164.0
+paper,global,mild,train,20,0,0.0,0,6,451.0
+paper,global,standard,train,20,1,1.0,2,0,404.5

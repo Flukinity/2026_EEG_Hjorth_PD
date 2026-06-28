@@ -1,322 +1,291 @@
-from pathlib import Path
-import glob
-import textwrap
+from __future__ import annotations
 
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+import seaborn as sns
 
 from script_bootstrap import add_project_paths
 
-PROJECT_ROOT = add_project_paths(__file__)
+add_project_paths(__file__)
 
-from pipeline_report_plotting import (
-    format_model_list,
-    make_band_importance_figure,
-    make_window_step_heatmap,
-    pct,
-    save_table,
-)
-from pipeline_report_captions import FIGURE_CAPTIONS_TEXT
+from pipeline_report_plotting import pct, save_figure, save_table
 
 
 ROOT = Path(".")
-DATA = ROOT / "data" / "processed"
-OUT = ROOT / "reports" / "report_figures"
+REPORTS = ROOT / "reports"
+OUT = REPORTS / "report_figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
-GB3_STEP1 = DATA / "step1_window_step_results_0p3_30hz_0_30hz_drop7_auto.csv"
-GB3_BAND = DATA / "step3_band_importance_0p3_30hz_0_30hz_drop7_cfg_w40_s20_q25.csv"
-GB3_STABILITY_GLOB = str(DATA / "drop_compare_summary_0p3_30hz_0_30hz_stab_n*_seed*.csv")
-GB3_FULL_VARIANTS = DATA / "ensemble_variant_summary_0p3_30hz_0_30hz_drop7_cfg_w40_s20_full.csv"
-ALL6_STEP1 = DATA / "step1_window_step_results_0p3_30hz_0_30hz_drop7_all6_auto.csv"
-ALL6_BAND = DATA / "step3_band_importance_0p3_30hz_0_30hz_drop7_all6_auto.csv"
-ALL6_SUMMARY = DATA / "drop_compare_summary_0p3_30hz_0_30hz_all6_auto.csv"
-ALL6_TUNED_SUMMARY = DATA / "all6_candidate_tuning_summary.csv"
-ALL6_ENS_VARIANT = DATA / "ensemble_variant_summary_0p3_30hz_0_30hz_drop7_all6_tuned_n25_seed42.csv"
-ALL6_ENS_AGG = DATA / "ensemble_variant_summary_0p3_30hz_0_30hz_drop7_all6_tuned_n25_seeds42_123_agg.csv"
+FREEZE_PATH = REPORTS / "formal_modelwise_best_per_model_freeze_candidates.csv"
+ENSEMBLE_PATH = REPORTS / "formal_traincv_ensemble_freeze_candidates.csv"
+FINAL_TEST_PATH = REPORTS / "final_test_results_table.csv"
 
-EXP_GB3_STEP1 = DATA / "step1_window_step_results_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_gb3_k3.csv"
-EXP_GB3_BAND = DATA / "step3_band_importance_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_gb3_k4_chcum60_n25_seed42_ens3.csv"
-EXP_ALL6_STEP1 = DATA / "step1_window_step_results_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_all6_auto_chcum60_k4_n25_seed42_ens6.csv"
-EXP_ALL6_BAND = DATA / "step3_band_importance_expanded_iowa_train_jim_test_uv_aligned_0p3_30_0_30hz_drop6_recdrop6_all6_w40s10_chcum60_k4_reg_n25_seed42_ens4.csv"
-EXP_FINAL_SUMMARY = DATA / "expanded_final_gb3_all6_summary.csv"
+MODEL_ORDER = [
+    "GNB",
+    "KNN",
+    "LogReg",
+    "LDA",
+    "SVM",
+    "RF",
+    "ExtraTrees",
+    "LGBM",
+    "XGB",
+    "CatBoost",
+]
+MODEL_FAMILY_COLORS = {
+    "all_feature_baseline": "#8c8c8c",
+    "classical": "#4c78a8",
+    "boosted": "#d9480f",
+}
 
-FINAL_CONFIG = "w40_s20"
-FINAL_BANDS = ["8-10Hz", "6-8Hz", "22-24Hz"]
-ALL6_CONFIG = "w60_s30"
-ALL6_BANDS = ["8-10Hz", "2-4Hz", "4-6Hz"]
-EXP_GB3_CONFIG = "w60_s45"
-EXP_GB3_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "14-16Hz"]
-EXP_ALL6_CONFIG = "w40_s10"
-EXP_ALL6_BANDS = ["6-8Hz", "8-10Hz", "2-4Hz", "4-6Hz"]
-def make_figure1():
-    grouped, path = make_window_step_heatmap(
-        GB3_STEP1,
-        title="Figure 1. Window/step selection using LGBM, XGBoost, and CatBoost",
-        output_name="figure1_gb3_window_step_heatmap.png",
-        final_config=FINAL_CONFIG,
-        out_dir=OUT,
+
+def _load_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    freeze = pd.read_csv(FREEZE_PATH)
+    ensemble = pd.read_csv(ENSEMBLE_PATH)
+    final = pd.read_csv(FINAL_TEST_PATH)
+    return freeze, ensemble, final
+
+
+def _condition(df: pd.DataFrame, dataset: str) -> pd.DataFrame:
+    out = df[df["dataset"].eq(dataset)].copy()
+    if "model" in out.columns:
+        out["model"] = pd.Categorical(out["model"], MODEL_ORDER, ordered=True)
+        out = out.sort_values(["scaler_scope", "model"])
+    return out
+
+
+def _fmt_bands(value: object, width: int = 22) -> str:
+    if pd.isna(value) or str(value).strip() == "":
+        return ""
+    parts = str(value).split("|")
+    lines = []
+    line = ""
+    for part in parts:
+        add = part if not line else f", {part}"
+        if len(line) + len(add) > width and line:
+            lines.append(line)
+            line = part
+        else:
+            line += add
+    if line:
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _display_name(dataset: str) -> str:
+    return "Original / paper-like" if dataset == "paper" else "Expanded"
+
+
+def make_config_heatmap(freeze: pd.DataFrame, dataset: str, number: int) -> Path:
+    sub = _condition(freeze, dataset)
+    eligible = sub[sub["freeze_status"].eq("candidate_selected")].copy()
+    matrix = eligible.pivot_table(
+        index="model",
+        columns="scaler_scope",
+        values="cv_balanced_accuracy",
+        aggfunc="first",
+    ).reindex(MODEL_ORDER)
+    annot = eligible.assign(
+        label=lambda x: x["config"].fillna("")
+        + "\n"
+        + x["channel_rule"].fillna("")
+        + "\n"
+        + x["band_rule"].fillna("")
+    ).pivot_table(index="model", columns="scaler_scope", values="label", aggfunc="first").reindex(MODEL_ORDER)
+
+    fig, ax = plt.subplots(figsize=(8.5, 7.5))
+    sns.heatmap(
+        matrix,
+        annot=annot,
+        fmt="",
+        cmap="YlGnBu",
+        vmin=0.75,
+        vmax=0.91,
+        linewidths=0.5,
+        linecolor="white",
+        cbar_kws={"label": "Train-CV balanced accuracy"},
+        ax=ax,
     )
-    best = grouped.iloc[0]
-    final = grouped[grouped["Config"] == FINAL_CONFIG].iloc[0]
-    print("[Figure 1 설명]")
-    print("Gap은 Train_Acc - Avg_CV_Acc로 계산했습니다. 값이 클수록 train 쪽 과적합 가능성이 큽니다.")
-    print("Selection_Score는 CV 정확도에서 gap penalty와 segment가 너무 촘촘한 window penalty를 뺀 값입니다.")
-    print(
-        f"전체 score 1위는 {best.Config}였지만 평균 segment가 {best.Mean_Segments_Per_Subject:.1f}개/피험자로 많고 overlap이 큽니다."
+    ax.set_title(
+        f"Figure {number}. {_display_name(dataset)} model-wise pipeline selection",
+        loc="left",
+        fontsize=14,
+        fontweight="bold",
+        pad=12,
     )
-    print(
-        f"최종 선정은 {FINAL_CONFIG}: CV={final.Avg_CV_Acc:.3f}, gap={final.Gap:.3f}, "
-        f"평균 segment={final.Mean_Segments_Per_Subject:.1f}개/피험자라 외부 test 안정성과 해석 가능성을 같이 고려했습니다."
-    )
-    print(f"Saved: {path}")
-    return grouped, path
-
-
-def make_figure2():
-    band, path = make_band_importance_figure(
-        GB3_BAND,
-        title="Figure 2. Band importance using LGBM, XGBoost, and CatBoost",
-        output_name="figure2_gb3_band_importance.png",
-        selected_bands=FINAL_BANDS,
-        out_dir=OUT,
-    )
-
-    top_text = ", ".join(FINAL_BANDS)
-    print("\n[Figure 2 설명]")
-    print("밴드 중요도는 세 gradient boosting 모델의 feature importance를 band 단위로 합산한 뒤 비교했습니다.")
-    print(f"elbow 지점과 최소 3개 band 조건을 같이 적용해 최종 band는 {top_text}로 정했습니다.")
-    print("상위 3개 이후부터 중요도 증가가 완만해져 feature 수를 늘리는 이득보다 과적합 위험이 커질 수 있다고 판단했습니다.")
-    print(f"Saved: {path}")
-    return band, path
-
-
-def make_figure3():
-    if not ALL6_STEP1.exists():
-        print("\n[Figure 3 안내] all-on step1 결과가 아직 없습니다.")
-        return None, None
-    grouped, path = make_window_step_heatmap(
-        ALL6_STEP1,
-        title="Figure 3. Window/step selection using all six models",
-        output_name="figure3_all6_window_step_heatmap.png",
-        final_config=ALL6_CONFIG,
-        out_dir=OUT,
-    )
-    best = grouped.iloc[0]
-    final = grouped[grouped["Config"] == ALL6_CONFIG].iloc[0]
-    print("\n[Figure 3 설명]")
-    print("RF, SVM, Logistic Regression까지 포함한 6개 모델 평균 Selection_Score heatmap입니다.")
-    print(
-        f"최종 all-on window/step은 {ALL6_CONFIG}: CV={final.Avg_CV_Acc:.3f}, gap={final.Gap:.3f}, "
-        f"평균 segment={final.Mean_Segments_Per_Subject:.1f}개/피험자입니다."
-    )
-    print(f"score 기준 1위는 {best.Config}입니다.")
-    print(f"Saved: {path}")
-    return grouped, path
-
-
-def make_figure4():
-    if not ALL6_BAND.exists():
-        print("\n[Figure 4 안내] all-on band importance 결과가 아직 없습니다.")
-        return None, None
-    band, path = make_band_importance_figure(
-        ALL6_BAND,
-        title="Figure 4. Band importance using all six models",
-        output_name="figure4_all6_band_importance.png",
-        selected_bands=ALL6_BANDS,
-        out_dir=OUT,
-    )
-    print("\n[Figure 4 설명]")
-    print("6개 모델의 feature importance를 band 단위로 정규화/가중 합산해 비교했습니다.")
-    print(f"manual top-3 기준으로 최종 band는 {', '.join(ALL6_BANDS)}입니다.")
-    print(f"Saved: {path}")
-    return band, path
-
-
-def make_figure5():
-    stability_paths = sorted(glob.glob(GB3_STABILITY_GLOB))
-    stability = pd.concat([pd.read_csv(p).assign(result_file=Path(p).name) for p in stability_paths], ignore_index=True)
-
-    best_idx = stability.sort_values(["test_acc", "test_pd_recall", "test_hc_recall"], ascending=False).index[0]
-    best_gb3 = stability.loc[best_idx]
-    rows = [
-        {
-            "Experiment": "GB3\nbest",
-            "Models": best_gb3.ensemble_models,
-            "Window/Step": best_gb3.config,
-            "Channels": int(best_gb3.n_channels_selected),
-            "Bands": int(best_gb3.n_bands_selected),
-            "CV Acc (%)": pct(best_gb3.ensemble_cv_acc),
-            "Test Acc (%)": pct(best_gb3.test_acc),
-            "Specificity HC (%)": pct(best_gb3.test_hc_recall),
-            "Sensitivity PD (%)": pct(best_gb3.test_pd_recall),
-            "F1 HC / PD (%)": f"{pct(best_gb3.test_hc_f1)} / {pct(best_gb3.test_pd_f1)}",
-        }
-    ]
-
-    if ALL6_ENS_VARIANT.exists() and ALL6_ENS_AGG.exists():
-        all6_variant = pd.read_csv(ALL6_ENS_VARIANT)
-        all6_agg = pd.read_csv(ALL6_ENS_AGG)
-        best_all6 = all6_variant[all6_variant["variant"] == "ens6_nocap_majority"].iloc[0]
-        best_all6_agg = all6_agg[all6_agg["variant"] == "ens6_nocap_majority"].iloc[0]
-        rows.append(
-            {
-                "Experiment": "All-model\nens6 nocap",
-                "Models": best_all6.ensemble_models,
-                "Window/Step": ALL6_CONFIG,
-                "Channels": 37,
-                "Bands": 3,
-                "CV Acc (%)": pct(best_all6_agg.cv_mean),
-                "Test Acc (%)": pct(best_all6_agg.test_mean),
-                "Specificity HC (%)": pct(best_all6_agg.hc_recall_mean),
-                "Sensitivity PD (%)": pct(best_all6_agg.pd_recall_mean),
-                "F1 HC / PD (%)": f"{pct(best_all6.test_hc_f1)} / {pct(best_all6.test_pd_f1)}",
-            }
-        )
-
-    perf = pd.DataFrame(rows)
-    perf["Models"] = perf["Models"].map(format_model_list)
-    perf["Experiment"] = perf["Experiment"].map(lambda x: "\n".join(textwrap.wrap(str(x), width=14)))
-    path = OUT / "figure5_gb3_performance_table.png"
-    save_table(
-        perf,
-        "Figure 5. Performance comparison between GB3 and all-model-pool ensembles",
-        "",
-        path,
-        col_widths=[0.12, 0.24, 0.08, 0.06, 0.05, 0.085, 0.085, 0.10, 0.10, 0.08],
-        font_size=7,
-        row_height=1.25,
-        fig_width=16,
-        cell_alignments={1: "center"},
-    )
-
-    print("\n[Figure 5 설명]")
-    print("GB3 ensemble과 all-model-pool ensemble의 최종 성능을 한 표에서 비교했습니다.")
-    print(f"GB3 best는 4개 stability 결과 중 test accuracy, PD recall, HC recall 순서로 가장 좋은 run입니다: {best_gb3.experiment_tag}")
-    if ALL6_ENS_VARIANT.exists() and ALL6_ENS_AGG.exists():
-        print("All-model-pool은 ens6_nocap_majority를 잠정 최종으로 사용했습니다.")
-    print("외부 test는 모델 선택에 쓰지 않은 기관 분리 test 결과이므로, 보고서에서는 CV 안정성과 함께 제시하는 편이 안전합니다.")
-    print(f"Saved: {path}")
-    return perf, path
-
-
-def make_figure6():
-    grouped, path = make_window_step_heatmap(
-        EXP_GB3_STEP1,
-        title="Figure 6. Expanded split GB3 window/step selection",
-        output_name="figure6_expanded_gb3_window_step_heatmap.png",
-        final_config=EXP_GB3_CONFIG,
-        out_dir=OUT,
-    )
-    print(f"\n[Figure 6] Saved: {path}")
-    return grouped, path
-
-
-def make_figure7():
-    band, path = make_band_importance_figure(
-        EXP_GB3_BAND,
-        title="Figure 7. Expanded split GB3 band importance",
-        output_name="figure7_expanded_gb3_band_importance.png",
-        selected_bands=EXP_GB3_BANDS,
-        out_dir=OUT,
-    )
-    print(f"\n[Figure 7] Saved: {path}")
-    return band, path
-
-
-def make_figure8():
-    grouped, path = make_window_step_heatmap(
-        EXP_ALL6_STEP1,
-        title="Figure 8. Expanded split all-model window/step selection",
-        output_name="figure8_expanded_all6_window_step_heatmap.png",
-        final_config=EXP_ALL6_CONFIG,
-        out_dir=OUT,
-    )
-    print(f"\n[Figure 8] Saved: {path}")
-    return grouped, path
-
-
-def make_figure9():
-    band, path = make_band_importance_figure(
-        EXP_ALL6_BAND,
-        title="Figure 9. Expanded split all-model band importance",
-        output_name="figure9_expanded_all6_band_importance.png",
-        selected_bands=EXP_ALL6_BANDS,
-        out_dir=OUT,
-    )
-    print(f"\n[Figure 9] Saved: {path}")
-    return band, path
-
-
-def make_figure10():
-    summary = pd.read_csv(EXP_FINAL_SUMMARY)
-    keep = summary[summary["label"].isin(["GB3 frozen", "All6 regularized ens6"])].copy()
-    label_map = {
-        "GB3 frozen": "GB3\nfrozen",
-        "All6 regularized ens6": "All-model\nstability",
-    }
-    keep["Experiment"] = keep["label"].map(label_map)
-    perf = pd.DataFrame(
-        {
-            "Experiment": keep["Experiment"],
-            "Models": keep["ensemble_models"],
-            "Window/Step": keep["config"],
-            "Channels": keep["n_channels_selected"].astype(int),
-            "Bands": keep["selected_bands"].map(lambda x: "\n".join(str(x).split("|"))),
-            "CV Acc (%)": keep["ensemble_cv_acc"].map(pct),
-            "CV SD (%)": keep["ensemble_cv_std"].map(pct),
-            "Test Acc (%)": keep["test_acc"].map(pct),
-            "Specificity HC (%)": keep["test_hc_recall"].map(pct),
-            "Sensitivity PD (%)": keep["test_pd_recall"].map(pct),
-            "F1 HC / PD (%)": [
-                f"{pct(hc)} / {pct(pd_)}" for hc, pd_ in zip(keep["test_hc_f1"], keep["test_pd_f1"])
-            ],
-        }
-    )
-    perf["Models"] = perf["Models"].map(format_model_list)
-    path = OUT / "figure10_expanded_performance_table.png"
-    save_table(
-        perf,
-        "Figure 10. Expanded split performance comparison",
-        "",
-        path,
-        col_widths=[0.10, 0.16, 0.08, 0.06, 0.13, 0.075, 0.075, 0.085, 0.10, 0.10, 0.08],
-        font_size=6.6,
-        row_height=1.55,
-        fig_width=17,
-        cell_alignments={1: "center", 4: "center"},
-    )
-    print(f"\n[Figure 10] Saved: {path}")
-    return perf, path
-
-
-def write_caption_file():
-    path = OUT / "figure_captions.md"
-    path.write_text(FIGURE_CAPTIONS_TEXT, encoding="utf-8")
-    print(f"\nCaption file saved: {path}")
+    ax.set_xlabel("Train-fitted scaler scope")
+    ax.set_ylabel("Model")
+    fig.tight_layout()
+    path = OUT / f"figure{number}_{dataset}_modelwise_config_heatmap.png"
+    save_figure(fig, path, dpi=220, bbox_inches="tight")
+    plt.close(fig)
     return path
 
 
-def all_on_note():
-    print("\n[Figure 3/4 안내]")
-    if ALL6_STEP1.exists() and ALL6_BAND.exists() and ALL6_SUMMARY.exists():
-        print("all-on 결과 파일을 찾았고 Figure 3/4와 Figure 5의 all-model-pool 비교 행까지 생성했습니다.")
-    else:
-        print("all-on 결과가 일부 없어 Figure 3/4 또는 Figure 5의 all-model-pool 비교 행이 빠질 수 있습니다.")
+def make_feature_selection_summary(freeze: pd.DataFrame, dataset: str, number: int) -> Path:
+    sub = _condition(freeze, dataset)
+    eligible = sub[sub["freeze_status"].eq("candidate_selected")].copy()
+    band_counts: dict[str, int] = {}
+    for bands in eligible["selected_bands"].dropna():
+        for band in str(bands).split("|"):
+            band_counts[band] = band_counts.get(band, 0) + 1
+    band_df = pd.DataFrame(
+        {"band": list(band_counts.keys()), "count": list(band_counts.values())}
+    ).sort_values(["count", "band"], ascending=[False, True])
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.8), gridspec_kw={"width_ratios": [1.25, 1]})
+    colors = [MODEL_FAMILY_COLORS.get(v, "#4c78a8") for v in eligible["model_group"]]
+    sns.barplot(
+        data=eligible,
+        y="model",
+        x="n_channels_selected",
+        hue="scaler_scope",
+        order=[m for m in MODEL_ORDER if m in eligible["model"].astype(str).tolist()],
+        ax=axes[0],
+    )
+    axes[0].set_title("Selected channel count")
+    axes[0].set_xlabel("Number of channels")
+    axes[0].set_ylabel("Model")
+    axes[0].grid(axis="x", alpha=0.25)
+    axes[0].legend(title="Scaler", loc="lower right")
+
+    axes[1].bar(band_df["band"], band_df["count"], color="#4c78a8")
+    axes[1].set_title("Selected band occurrence")
+    axes[1].set_xlabel("2-Hz band")
+    axes[1].set_ylabel("Count across eligible rows")
+    axes[1].tick_params(axis="x", rotation=45)
+    axes[1].grid(axis="y", alpha=0.25)
+
+    fig.suptitle(
+        f"Figure {number}. {_display_name(dataset)} channel and band selection summary",
+        x=0.01,
+        ha="left",
+        fontsize=14,
+        fontweight="bold",
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    path = OUT / f"figure{number}_{dataset}_channel_band_summary.png"
+    save_figure(fig, path, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    return path
 
 
-def main():
-    make_figure1()
-    make_figure2()
-    make_figure3()
-    make_figure4()
-    make_figure5()
-    make_figure6()
-    make_figure7()
-    make_figure8()
-    make_figure9()
-    make_figure10()
-    write_caption_file()
-    all_on_note()
+def make_train_cv_table(freeze: pd.DataFrame, dataset: str, number: int) -> Path:
+    sub = _condition(freeze, dataset).copy()
+    table = pd.DataFrame(
+        {
+            "Scaler": sub["scaler_scope"],
+            "Family": sub["model_group"].fillna(""),
+            "Model": sub["model"].astype(str),
+            "Status": sub["freeze_status"].replace(
+                {"candidate_selected": "selected", "no_eligible_candidate": "ineligible"}
+            ),
+            "Config": sub["config"].fillna(""),
+            "Ch rule": sub["channel_rule"].fillna(""),
+            "Band rule": sub["band_rule"].fillna(""),
+            "CV BA (%)": sub["cv_balanced_accuracy"].map(pct),
+            "Gap": sub["best_candidate_gap"].map(lambda x: "" if pd.isna(x) else f"{float(x):.3f}"),
+        }
+    )
+    path = OUT / f"figure{number}_{dataset}_train_cv_ranking_table.png"
+    save_table(
+        table,
+        f"Figure {number}. {_display_name(dataset)} train-CV freeze table",
+        "Ineligible rows are retained as audit evidence under the pre-specified gates.",
+        path,
+        col_widths=[0.08, 0.11, 0.10, 0.12, 0.09, 0.13, 0.13, 0.08, 0.07],
+        font_size=6.5,
+        row_height=0.33,
+        fig_width=15,
+    )
+    return path
+
+
+def make_ensemble_table(ensemble: pd.DataFrame, dataset: str, number: int) -> Path:
+    sub = _condition(ensemble, dataset).copy()
+    table = pd.DataFrame(
+        {
+            "Scaler": sub["scaler_scope"],
+            "Model": sub["model"].astype(str),
+            "Config": sub["config"],
+            "Gate-pass N": sub["n_gate_passing_candidates"].astype(int),
+            "Selected k": sub["k"].astype(int),
+            "Best k": sub["best_k"].astype(int),
+            "Selected CV BA (%)": sub["cv_selected_balanced_accuracy"].map(pct),
+            "Best CV BA (%)": sub["best_cv_selected_balanced_accuracy"].map(pct),
+            "Rule": "smallest within 1-SE",
+        }
+    )
+    path = OUT / f"figure{number}_{dataset}_ensemble_size_curve_table.png"
+    save_table(
+        table,
+        f"Figure {number}. {_display_name(dataset)} within-model ensemble size-curve",
+        "The train-CV-only parsimony rule selected k=1 for every eligible per-model pool.",
+        path,
+        col_widths=[0.09, 0.11, 0.09, 0.09, 0.08, 0.07, 0.12, 0.11, 0.18],
+        font_size=7,
+        row_height=0.42,
+        fig_width=14,
+    )
+    return path
+
+
+def make_final_test_table(final: pd.DataFrame, dataset: str, number: int) -> Path:
+    sub = _condition(final, dataset).copy()
+    sub = sub.sort_values(
+        ["scaler_scope", "test_balanced_accuracy", "test_acc", "test_pd_recall"],
+        ascending=[True, False, False, False],
+    )
+    table = pd.DataFrame(
+        {
+            "Scaler": sub["scaler_scope"],
+            "Family": sub["model_group"],
+            "Model": sub["model"].astype(str),
+            "Config": sub["config"],
+            "Channels": sub["n_channels_selected"].astype(int),
+            "Bands": sub["n_bands_selected"].astype(int),
+            "Selected bands": sub["selected_bands"].map(_fmt_bands),
+            "CV BA (%)": sub["cv_balanced_accuracy"].map(pct),
+            "Test BA (%)": sub["test_balanced_accuracy"].map(pct),
+            "Acc (%)": sub["test_acc"].map(pct),
+            "HC recall (%)": sub["test_hc_recall"].map(pct),
+            "PD recall (%)": sub["test_pd_recall"].map(pct),
+        }
+    )
+    path = OUT / f"figure{number}_{dataset}_heldout_final_test_table.png"
+    save_table(
+        table,
+        f"Figure {number}. {_display_name(dataset)} held-out final-test performance",
+        "Rows are exactly the pre-approved per-model best-single final-test targets.",
+        path,
+        col_widths=[0.07, 0.08, 0.09, 0.08, 0.06, 0.05, 0.17, 0.07, 0.08, 0.07, 0.08, 0.08],
+        font_size=6.3,
+        row_height=0.62,
+        fig_width=17,
+    )
+    return path
+
+
+def main() -> None:
+    freeze, ensemble, final = _load_inputs()
+    generated = [
+        make_config_heatmap(freeze, "paper", 1),
+        make_feature_selection_summary(freeze, "paper", 2),
+        make_train_cv_table(freeze, "paper", 3),
+        make_ensemble_table(ensemble, "paper", 4),
+        make_final_test_table(final, "paper", 5),
+        make_config_heatmap(freeze, "expanded", 6),
+        make_feature_selection_summary(freeze, "expanded", 7),
+        make_train_cv_table(freeze, "expanded", 8),
+        make_ensemble_table(ensemble, "expanded", 9),
+        make_final_test_table(final, "expanded", 10),
+    ]
+    print("Generated report figures:")
+    for path in generated:
+        print(f"- {path}")
 
 
 if __name__ == "__main__":

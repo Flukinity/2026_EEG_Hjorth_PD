@@ -26,8 +26,8 @@ def parse_args() -> argparse.Namespace:
             "feature-builder backends with primary QC, and compare outputs."
         )
     )
-    parser.add_argument("--train-recording", type=Path, default=Path("data/interim/raw/PD1811.vhdr"))
-    parser.add_argument("--test-recording", type=Path, default=Path("data/interim/raw/Control1371.vhdr"))
+    parser.add_argument("--train-recording", type=Path, required=True)
+    parser.add_argument("--test-recording", type=Path, required=True)
     parser.add_argument("--train-label", default="PD")
     parser.add_argument("--test-label", default="HC")
     parser.add_argument("--train-site", default="real_smoke_brainvision")

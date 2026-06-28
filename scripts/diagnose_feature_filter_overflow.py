@@ -26,11 +26,7 @@ def parse_args() -> argparse.Namespace:
         "--recording",
         action="append",
         type=Path,
-        default=[
-            Path("data/interim/raw/PD1811.vhdr"),
-            Path("data/interim/raw/Control1371.vhdr"),
-            Path("data/interim/raw/825_2_PD_REST1.mat"),
-        ],
+        required=True,
     )
     parser.add_argument("--samples", type=int, default=30_000)
     parser.add_argument("--channels", type=int, default=8)
